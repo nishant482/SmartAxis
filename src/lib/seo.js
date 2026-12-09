@@ -13,7 +13,7 @@ export const pageMetadata = {
   '/blogs': ['Blogs & Guides by Category | SmartXApp Studio', 'Read articles about Sanatan bhakti and devotional content, games, study material and studio updates.'],
   '/about': ['About SmartXApp Studio | Design & Software Development Studio', 'Meet SmartXApp Studio, an independent digital studio combining product strategy, UI/UX design and engineering to build websites, apps and software.'],
   '/contact': ['Contact SmartXApp Studio | Discuss Your Website or App Project', 'Tell SmartXApp Studio about your website, mobile app, e-commerce or software project. Share your goals and requirements through our project inquiry form.'],
-  '/privacy': ['Privacy Policy | SmartXApp Studio', 'Learn how SmartXApp Studio handles project inquiries, portfolio images and administrator sessions.'],
+  '/privacy': ['Privacy Policy | SmartXApp Studio', 'Read the SmartXApp Studio privacy policy for Google Play apps, games and wallpapers, including data use, advertising, permissions and privacy requests.'],
   '/terms': ['Website Terms | SmartXApp Studio', 'Read the terms for using the SmartXApp Studio website, portfolio and project inquiry form.'],
 }
 for(const page of devotionalPages)pageMetadata[page.path]=[page.seoTitle,page.description]
