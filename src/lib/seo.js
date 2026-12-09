@@ -4,7 +4,7 @@ import { devotionalPages,bhaktiStoreUrl } from '../data/devotional.js'
 
 export const siteUrl = 'https://smartxapp-studio.vercel.app'
 export const pageMetadata = {
-  '/': ['Website & App Development for Businesses in India | SmartXApp Studio', 'Build your next digital product with SmartXApp Studio. We build websites, mobile apps, online stores and software for businesses in India.'],
+  '/': ['SmartXApp Studio | Android Apps, Websites & Software Development', 'Build your next digital product with SmartXApp Studio. We build websites, mobile apps, online stores and software for businesses in India.'],
   '/services': ['Web & App Development Services in India | SmartXApp Studio', 'Explore SmartXApp Studio services for businesses in India: websites, mobile apps, UI/UX design, e-commerce, SaaS, custom software and API integrations.'],
   '/solutions': ['Digital Solutions for Your Business | SmartXApp Studio', 'Discover web, mobile and software solutions from SmartXApp Studio, designed around your business workflows, customers and growth plans.'],
   '/websites': ['Website Development Portfolio | SmartXApp Studio', 'Explore business websites, online stores and web platforms designed and developed by SmartXApp Studio.'],
@@ -19,7 +19,7 @@ export const pageMetadata = {
 for(const page of devotionalPages)pageMetadata[page.path]=[page.seoTitle,page.description]
 pageMetadata['/apps/games']=['Android Puzzle & Casual Games | SmartXApp Studio','Explore Fruit Drop, block puzzles, emoji games and more Android games from SmartAxis. Open official Google Play links and see clearly marked testing games.']
 for (const service of services) pageMetadata[`/services/${service.slug}`] = [`${service.title} Services in India | SmartXApp Studio`, service.detail]
-for (const project of portfolio.filter(project=>project.id!=='sanatan-bhakti')) pageMetadata[`/portfolio/${project.id}`] = [`${project.displayTitle||project.title} | SmartXApp Studio Products`,project.summary||project.description]
+for (const project of portfolio.filter(project=>project.id!=='sanatan-bhakti')) pageMetadata[`/portfolio/${project.id}`] = [`${project.displayTitle||project.title} | SmartXApp Studio`,project.summary||project.description]
 
 export function metadataFor(path) {
   const info = pageMetadata[path]
@@ -44,6 +44,19 @@ export function structuredData(path, metadata) {
     graph.push({'@type':'BreadcrumbList',itemListElement:crumbs.map(([name,url],index)=>({'@type':'ListItem',position:index+1,name,item:siteUrl+url}))})
   }
   if(path==='/apps/games')graph.push({'@type':'ItemList',name:'Android games by SmartAxis',itemListElement:portfolio.filter(app=>app.genre==='Games'&&app.releaseStage!=='testing').map((app,index)=>({'@type':'ListItem',position:index+1,name:app.title,url:app.link}))})
+  if(!devotional){
+    const project=portfolio.find(project=>path===`/portfolio/${project.id}`)
+    const crumbs=[['Home','/']]
+    if(service)crumbs.push(['Services','/services'],[service.title,path])
+    else if(project)crumbs.push([project.category==='Mobile apps'?'Apps':'Websites',project.category==='Mobile apps'?'/apps':'/websites'],[project.displayTitle||project.title,path])
+    else if(path==='/apps/games')crumbs.push(['Apps','/apps'],['Games',path])
+    else if(path!=='/'&&pageMetadata[path])crumbs.push([metadata.title.split(' | ')[0],path])
+    if(crumbs.length>1)graph.push({'@type':'BreadcrumbList',itemListElement:crumbs.map(([name,url],index)=>({'@type':'ListItem',position:index+1,name,item:siteUrl+(url==='/'?'':url)}))})
+  }
+  if(path==='/privacy'){
+    graph[2].dateModified='2026-12-09'
+    graph[2].about={'@id':organization['@id']}
+  }
   return {'@context':'https://schema.org','@graph':graph}
 }
 export function updateMetadata(path, overrides={}) {

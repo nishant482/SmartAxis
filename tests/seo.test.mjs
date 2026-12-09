@@ -62,3 +62,26 @@ test('prerendered routes, metadata, sitemap and crawler responses', async()=>{
     assert.equal((await fetch(base+'/social-card.png')).status,200)
   } finally { await new Promise(resolve=>server.close(resolve)) }
 })
+
+
+test('Vercel serves prerendered project HTML before the dynamic shell', async()=>{
+  const config=JSON.parse(await readFile('vercel.json','utf8'))
+  const fallback=config.rewrites.findIndex(rule=>rule.source==='/portfolio/:id')
+  assert.ok(fallback>=0)
+  for(const route of Object.keys(pageMetadata).filter(route=>route.startsWith('/portfolio/'))){
+    const index=config.rewrites.findIndex(rule=>rule.source===route)
+    assert.ok(index>=0&&index<fallback,route+' must be served before the shell fallback')
+    assert.equal(config.rewrites[index].destination,route+'.html')
+    const html=await readFile('dist'+route+'.html','utf8')
+    assert.match(html,/<h1[ >]/)
+    assert.ok(html.includes('BreadcrumbList'),route)
+    assert.ok(html.includes('href="'+siteUrl+route+'"'),route)
+  }
+  const redirect=config.redirects.find(rule=>rule.has?.some(condition=>condition.type==='host'&&condition.value==='smart-axis.vercel.app'))
+  assert.equal(redirect?.destination,siteUrl+'/:path*')
+  assert.equal(redirect?.permanent,true)
+  const privacy=await readFile('dist/privacy.html','utf8')
+  assert.ok(privacy.includes('Last Updated: December 9, 2026'))
+  assert.ok(privacy.includes('ayush501garg@gmail.com'))
+  assert.ok(privacy.includes('11. Contact Us'))
+})
