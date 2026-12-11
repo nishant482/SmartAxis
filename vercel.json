@@ -10,6 +10,18 @@
   },
   "rewrites": [
     {
+      "source": "/games",
+      "destination": "/games.html"
+    },
+    {
+      "source": "/play",
+      "destination": "/play.html"
+    },
+    {
+      "source": "/play/magnet-shift",
+      "destination": "/play/magnet-shift.html"
+    },
+    {
       "source": "/portfolio/vbike",
       "destination": "/portfolio/vbike.html"
     },
@@ -249,6 +261,15 @@
         {
           "key": "X-Robots-Tag",
           "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/playable/:path*",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, follow"
         }
       ]
     }

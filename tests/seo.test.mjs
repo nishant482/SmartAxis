@@ -32,8 +32,10 @@ test('prerendered routes, metadata, sitemap and crawler responses', async()=>{
     assert.ok(sanatan.includes('SoftwareApplication'))
     assert.ok(sanatan.includes('com.sanatan.hindu.wallpapers'))
     const sitemap=await readFile('dist/sitemap-pages.xml','utf8')
-    assert.ok(sitemap.includes('/apps/sanatan-wallpapers'))
-    assert.ok(sitemap.includes('/websites'))
+    assert.ok(sitemap.includes('/games'))
+    assert.ok(!sitemap.includes('/apps/sanatan-wallpapers'))
+    assert.ok(sitemap.includes('/play/magnet-shift'))
+    assert.ok(!sitemap.includes('/websites'))
     assert.ok(!(await (await fetch(base+'/websites')).text()).includes('class="app-card'))
     const legacy=await fetch(base+'/portfolio',{redirect:'manual'})
     assert.equal(legacy.status,301)
@@ -43,7 +45,7 @@ test('prerendered routes, metadata, sitemap and crawler responses', async()=>{
       assert.equal(response.status,200,page.path)
       assert.ok(html.includes(bhaktiStoreUrl),page.path)
       assert.ok(html.includes('SoftwareApplication')&&html.includes('BreadcrumbList'),page.path)
-      assert.ok(sitemap.includes(page.path),page.path)
+      assert.ok(!sitemap.includes(page.path),'legacy devotional URLs stay accessible without entering the gaming sitemap')
       assert.ok(!html.includes('noindex, follow'),page.path)
     }
     for(const filename of ['googlead15a3ab7be7ceed.html','google14fccd8fe753ec91.html']){
@@ -52,13 +54,24 @@ test('prerendered routes, metadata, sitemap and crawler responses', async()=>{
       assert.equal(await verification.text(),await readFile('public/'+filename,'utf8'))
     }
     assert.match(await (await fetch(base+'/apps/games')).text(),/ItemList/)
+    for(const route of ['/games','/play','/play/magnet-shift']){
+      const response=await fetch(base+route,{redirect:'manual'})
+      assert.equal(response.status,200,route)
+      const html=await response.text()
+      assert.ok(html.includes('MAGNET SHIFT'),route)
+      if(route==='/play/magnet-shift')assert.ok(html.includes('VideoGame'))
+    }
+    const game=await fetch(base+'/playable/magnet-shift/index.html')
+    assert.equal(game.status,200)
+    assert.equal(game.headers.get('x-robots-tag'),'noindex, follow')
+    assert.ok((await game.text()).includes('<base href="/playable/magnet-shift/">'))
     const admin=await fetch(base+'/admin/projects')
     assert.equal(admin.status,200)
     assert.equal(admin.headers.get('x-robots-tag'),'noindex, nofollow')
     assert.equal((await fetch(base+'/not-a-real-page')).status,404)
     assert.equal((await fetch(base+'/services/not-a-service')).status,404)
     assert.ok((await (await fetch(base+'/sitemap-projects.xml')).text()).includes('0123456789abcdef01234567'))
-    assert.ok((await readFile('dist/sitemap-pages.xml','utf8')).includes('/services/web-development'))
+    assert.ok(!(await readFile('dist/sitemap-pages.xml','utf8')).includes('/services/web-development'))
     assert.equal((await fetch(base+'/social-card.png')).status,200)
   } finally { await new Promise(resolve=>server.close(resolve)) }
 })

@@ -2,7 +2,7 @@ import { build } from 'vite'
 import { readFile, writeFile, mkdir } from 'node:fs/promises'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { metadataFor, pageMetadata, structuredData, siteUrl } from '../src/lib/seo.js'
+import { metadataFor, pageMetadata, structuredData, siteUrl, gamingSitemapRoutes } from '../src/lib/seo.js'
 
 await build({build:{ssr:'src/entry-server.jsx',outDir:'.prerender',emptyOutDir:true}})
 const { render }=await import(pathToFileURL(path.resolve('.prerender/entry-server.js')))
@@ -36,5 +36,5 @@ await writeFile('dist/404.html',documentFor('/404',render('/404')))
 // Dynamic project/admin routes retain the client shell without a misleading
 // homepage canonical or homepage content.
 await writeFile('dist/shell.html',template)
-await writeFile('dist/sitemap-pages.xml',`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${Object.keys(pageMetadata).map(route=>`<url><loc>${siteUrl}${route==='/'?'':route}</loc></url>`).join('')}</urlset>`)
+await writeFile('dist/sitemap-pages.xml',`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${gamingSitemapRoutes.map(route=>`<url><loc>${siteUrl}${route==='/'?'':route}</loc></url>`).join('')}</urlset>`)
 console.log(`Prerendered ${Object.keys(pageMetadata).length} public pages and 404.`)

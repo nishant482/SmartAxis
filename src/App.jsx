@@ -6,11 +6,11 @@ import { updateMetadata } from './lib/seo'
 import { initializeAnalytics } from './lib/analytics'
 import Header from './components/Header'
 import Footer from './components/Footer'
-import WhatsAppButton from './components/WhatsAppButton'
+import GameLibrary from './pages/GameLibrary'
+import PlayGame from './pages/PlayGame'
+import GameSupport from './pages/GameSupport'
 import Home from './pages/Home'
-import Apps from './pages/Apps'
 import DevotionalApp from './pages/DevotionalApp'
-import Games from './pages/Games'
 import { devotionalPages } from './data/devotional'
 import SanatanWallpapers from './pages/SanatanWallpapers'
 import Blogs from './pages/Blogs'
@@ -21,7 +21,6 @@ import Solutions from './pages/Solutions'
 import Portfolio from './pages/Portfolio'
 import ProjectDetail from './pages/ProjectDetail'
 import About from './pages/About'
-import Contact from './pages/Contact'
 import Privacy from './pages/Privacy'
 import Terms from './pages/Terms'
 import NotFound from './pages/NotFound'
@@ -32,9 +31,12 @@ const Admin = lazy(() => import('./pages/Admin'))
 const devotionalRoutes=Object.fromEntries(devotionalPages.map(page=>[page.path,[()=> <DevotionalApp path={page.path}/>,page.title]]))
 const pages = {
   ...devotionalRoutes,
-  '/apps/games': [Games, 'Android Games'],
+  '/games': [GameLibrary, 'Our games'],
+  '/play': [() => <GameLibrary onlineOnly/>, 'Play online'],
+  '/play/magnet-shift': [PlayGame, 'Play MAGNET SHIFT'],
+  '/apps/games': [GameLibrary, 'Android Games'],
   '/': [Home, 'Digital experiences. Real impact.'],
-  '/apps': [Apps, 'Our apps'],
+  '/apps': [GameLibrary, 'Our games'],
   '/apps/sanatan-wallpapers': [SanatanWallpapers, 'Sanatan Wallpapers'],
   '/websites': [Portfolio, 'Our websites'],
   '/blogs': [Blogs, 'Studio blog'],
@@ -42,7 +44,7 @@ const pages = {
   '/solutions': [Solutions, 'Solutions for your business'],
   '/portfolio': [Portfolio, 'Successful Delivered Products'],
   '/about': [About, 'The studio'],
-  '/contact': [Contact, 'Let’s talk'],
+  '/contact': [GameSupport, 'Let’s talk'],
   '/privacy': [Privacy, 'Privacy'],
   '/terms': [Terms, 'Terms'],
 }
@@ -65,7 +67,7 @@ function Site() {
   }, [path, title, serviceSlug, projectSlug, isAdmin])
 
   if (isAdmin) return <Suspense fallback={<div className="resource-state">Loading admin…</div>}><Admin/></Suspense>
-  return <div className="light-site"><a href="#main" className="skip-link">Skip to content</a><Header/><main ref={main} id="main" tabIndex={-1}>{serviceSlug ? <ServiceDetail key={path} slug={serviceSlug}/> : projectSlug ? <ProjectDetail key={path} slug={projectSlug}/> : blogSlug ? <BlogDetail key={path} slug={blogSlug}/> : <Page key={path}/>}</main><Footer/><WhatsAppButton floating/></div>
+  return <div className="light-site gaming-site"><a href="#main" className="skip-link">Skip to content</a><Header/><main ref={main} id="main" tabIndex={-1}>{serviceSlug ? <ServiceDetail key={path} slug={serviceSlug}/> : projectSlug ? <ProjectDetail key={path} slug={projectSlug}/> : blogSlug ? <BlogDetail key={path} slug={blogSlug}/> : <Page key={path}/>}</main><Footer/></div>
 }
 
 export default function App({ initialPath }) { return <Router initialPath={initialPath}><Site/></Router> }
@@ -84,3 +86,5 @@ import './styles/content.css'
 import './styles/daylight.css'
 import './styles/banners.css'
 import './styles/devotional.css'
+
+import './styles/gaming.css'

@@ -1,20 +1,24 @@
+import { studioGames } from '../data/games.js'
 import { services } from '../data/site.js'
 import { portfolio } from '../data/portfolio.js'
 import { devotionalPages,bhaktiStoreUrl } from '../data/devotional.js'
 
 export const siteUrl = 'https://smartxapp-studio.vercel.app'
 export const pageMetadata = {
-  '/': ['SmartXApp Studio | Android Apps, Websites & Software Development', 'Build your next digital product with SmartXApp Studio. We build websites, mobile apps, online stores and software for businesses in India.'],
+  '/': ['SmartXApp Studio | Playful Puzzles & Online Games', 'Discover puzzle, merge and arcade games by SmartXApp Studio. Play MAGNET SHIFT free in your browser or explore our Android games on Google Play.'],
+  '/games': ['Games | SmartXApp Studio', 'Discover SmartXApp Studio puzzle, merge, arcade and board games. Play MAGNET SHIFT in your browser or open our Android games on Google Play.'],
+  '/play': ['Play Online Games Free | SmartXApp Studio', 'Play MAGNET SHIFT online with no download or account. Explore 30 magnetic physics puzzle levels with keyboard and touch controls.'],
+  '/play/magnet-shift': ['Play MAGNET SHIFT Online - Magnetic Physics Puzzle | SmartXApp Studio', 'Play MAGNET SHIFT free in your browser. Pull and push steel spheres, collect cores and solve 30 levels across three worlds. Keyboard and touch controls.'],
   '/services': ['Web & App Development Services in India | SmartXApp Studio', 'Explore SmartXApp Studio services for businesses in India: websites, mobile apps, UI/UX design, e-commerce, SaaS, custom software and API integrations.'],
   '/solutions': ['Digital Solutions for Your Business | SmartXApp Studio', 'Discover web, mobile and software solutions from SmartXApp Studio, designed around your business workflows, customers and growth plans.'],
   '/websites': ['Website Development Portfolio | SmartXApp Studio', 'Explore business websites, online stores and web platforms designed and developed by SmartXApp Studio.'],
   '/apps/sanatan-wallpapers': ['Sanatan Wallpapers: Hindu Devotional Android App | SmartXApp Studio', 'Discover Sanatan Wallpaper: Hindu Gods, an Android devotional wallpaper app. Preview official screenshots and download from Google Play.'],
-  '/apps': ['Apps by Category | SmartXApp Studio', 'Explore Sanatan bhakti and devotional apps, games, study material and more Android experiences from SmartXApp Studio.'],
+  '/apps': ['Android & Browser Game Collection | SmartXApp Studio', 'Browse puzzle, merge, arcade and board games by SmartXApp Studio. Find Google Play downloads and play MAGNET SHIFT online.'],
   '/blogs': ['Blogs & Guides by Category | SmartXApp Studio', 'Read articles about Sanatan bhakti and devotional content, games, study material and studio updates.'],
-  '/about': ['About SmartXApp Studio | Design & Software Development Studio', 'Meet SmartXApp Studio, an independent digital studio combining product strategy, UI/UX design and engineering to build websites, apps and software.'],
-  '/contact': ['Contact SmartXApp Studio | Discuss Your Website or App Project', 'Tell SmartXApp Studio about your website, mobile app, e-commerce or software project. Share your goals and requirements through our project inquiry form.'],
+  '/about': ['About SmartXApp Studio | Independent Game Studio', 'Meet SmartXApp Studio, an independent game studio creating colourful puzzles, casual games and browser adventures for everyday play.'],
+  '/contact': ['Player Support & Contact | SmartXApp Studio', 'Contact SmartXApp Studio for game support, bug reports, privacy requests and enquiries. Get help with MAGNET SHIFT and our Android games.'],
   '/privacy': ['Privacy Policy | SmartXApp Studio', 'Read the SmartXApp Studio privacy policy for Google Play apps, games and wallpapers, including data use, advertising, permissions and privacy requests.'],
-  '/terms': ['Website Terms | SmartXApp Studio', 'Read the terms for using the SmartXApp Studio website, portfolio and project inquiry form.'],
+  '/terms': ['Website & Game Information | SmartXApp Studio', 'Information about using SmartXApp Studio games, browser progress, Google Play links and player support.'],
 }
 for(const page of devotionalPages)pageMetadata[page.path]=[page.seoTitle,page.description]
 pageMetadata['/apps/games']=['Android Puzzle & Casual Games | SmartXApp Studio','Explore Fruit Drop, block puzzles, emoji games and more Android games from SmartAxis. Open official Google Play links and see clearly marked testing games.']
@@ -44,11 +48,14 @@ export function structuredData(path, metadata) {
     graph.push({'@type':'BreadcrumbList',itemListElement:crumbs.map(([name,url],index)=>({'@type':'ListItem',position:index+1,name,item:siteUrl+url}))})
   }
   if(path==='/apps/games')graph.push({'@type':'ItemList',name:'Android games by SmartAxis',itemListElement:portfolio.filter(app=>app.genre==='Games'&&app.releaseStage!=='testing').map((app,index)=>({'@type':'ListItem',position:index+1,name:app.title,url:app.link}))})
+  if(['/games','/play','/'].includes(path))graph.push({'@type':'ItemList',name:path==='/play'?'Browser games by SmartXApp Studio':'Games by SmartXApp Studio',itemListElement:studioGames.filter(game=>(path!=='/play'||game.online)&&game.releaseStage!=='testing').map((game,index)=>({'@type':'ListItem',position:index+1,name:game.title,url:game.online?siteUrl+'/play/magnet-shift':game.link}))})
+  if(path==='/play/magnet-shift')graph.push({'@type':'VideoGame',name:'MAGNET SHIFT',url:metadata.canonical,image:siteUrl+'/games/magnet-shift.webp',description:metadata.description,genre:['Physics','Puzzle'],gamePlatform:'Web browser',playMode:'SinglePlayer',isAccessibleForFree:true,publisher:{'@id':organization['@id']}})
   if(!devotional){
     const project=portfolio.find(project=>path===`/portfolio/${project.id}`)
     const crumbs=[['Home','/']]
     if(service)crumbs.push(['Services','/services'],[service.title,path])
     else if(project)crumbs.push([project.category==='Mobile apps'?'Apps':'Websites',project.category==='Mobile apps'?'/apps':'/websites'],[project.displayTitle||project.title,path])
+    else if(path==='/play/magnet-shift')crumbs.push(['Play online','/play'],['MAGNET SHIFT',path])
     else if(path==='/apps/games')crumbs.push(['Apps','/apps'],['Games',path])
     else if(path!=='/'&&pageMetadata[path])crumbs.push([metadata.title.split(' | ')[0],path])
     if(crumbs.length>1)graph.push({'@type':'BreadcrumbList',itemListElement:crumbs.map(([name,url],index)=>({'@type':'ListItem',position:index+1,name,item:siteUrl+(url==='/'?'':url)}))})
@@ -76,3 +83,7 @@ export function updateMetadata(path, overrides={}) {
   if(!schema){schema=document.createElement('script');schema.id='structured-data';schema.type='application/ld+json';document.head.appendChild(schema)}
   schema.textContent=JSON.stringify(structuredData(path,metadata))
 }
+
+// Keep the discovery sitemap focused on the active gaming site. Legacy app
+// and client portfolio URLs remain available for existing external links.
+export const gamingSitemapRoutes=Object.keys(pageMetadata).filter(route=>['/','/games','/play','/play/magnet-shift','/about','/contact','/privacy','/terms'].includes(route)||studioGames.some(game=>route==='/portfolio/'+game.id))

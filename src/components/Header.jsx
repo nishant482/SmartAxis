@@ -38,16 +38,16 @@ export default function Header() {
     window.addEventListener('resize', onResize)
     return () => { document.body.style.overflow = previous; document.removeEventListener('keydown', onKey); window.removeEventListener('resize', onResize) }
   }, [open, setOpen])
-  const links = [['Home', '/'], ['Apps', '/apps'], ['Websites', '/websites'], ['Services', '/services'], ['Blogs', '/blogs'], ['About', '/about']]
-  return <header className={`site-header header-shell ${open ? 'header-menu-open' : ''}`}>
-    <div className="container navigation">
+  const links = [['Our games', '/games'], ['Play online', '/play'], ['The studio', '/about']]
+  return <header className={`gaming-header ${open ? 'header-menu-open' : ''}`}>
+    <div className="gaming-container g-navigation">
       <Brand />
-      <nav ref={navigation} id="main-navigation" className={`nav-links ${open ? 'is-open' : ''}`} aria-label="Main navigation">
+      <nav ref={navigation} id="main-navigation" className={`g-nav-links ${open ? 'is-open' : ''}`} aria-label="Main navigation">
         {links.map(([label, to]) => <Link key={to} to={to} aria-current={(to === '/' ? path === '/' : path.startsWith(to)) ? 'page' : undefined} onClick={() => setOpen(false)}>{label}</Link>)}
-        <Link to="/contact" className="mobile-contact" onClick={() => setOpen(false)}>Contact us</Link>
+        <Link to="/contact" className="g-mobile-contact" onClick={() => setOpen(false)}>Player support</Link>
       </nav>
-      <Link to="/contact" className="header-contact" aria-current={path === '/contact' ? 'page' : undefined} onClick={() => setOpen(false)}><span className="contact-label-desktop">Let’s talk</span><span className="contact-label-mobile">Let’s talk</span></Link>
-      <button ref={toggle} className="menu-toggle" aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} aria-controls="main-navigation" onClick={() => setOpen(!open)}>{open ? '✕' : <><span/><span/></>}</button>
+      <Link to="/play/magnet-shift" className="g-header-play" aria-current={path === '/play/magnet-shift' ? 'page' : undefined} onClick={() => setOpen(false)}><span className="contact-label-desktop">Play now</span><span className="contact-label-mobile">Play now</span></Link>
+      <button ref={toggle} className="g-menu-toggle" aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} aria-controls="main-navigation" onClick={() => setOpen(!open)}>{open ? <span className="g-menu-close"/> : <><span/><span/></>}</button>
     </div>
   </header>
 }

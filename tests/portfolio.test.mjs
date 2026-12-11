@@ -32,7 +32,7 @@ test('portfolio-only startup serves projects and rejects unsaved contact/admin w
     assert.equal(contact.status,503)
     assert.match((await contact.json()).error,/No message has been saved/)
     assert.equal((await fetch(base+'/api/admin/session')).status,503)
-    assert.match(await (await fetch(base+'/sitemap-projects.xml')).text(),/portfolio\/vbike/)
+    assert.match(await (await fetch(base+'/sitemap-projects.xml')).text(),/portfolio\/fruit-drop/)
     assert.equal(databaseCalls,0)
   }finally{await new Promise(resolve=>server.close(resolve))}
 })

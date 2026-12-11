@@ -111,7 +111,7 @@ export function createApp({getDb, uploadDir, origins, production = false, distDi
   app.get('/sitemap-projects.xml',async (req,res)=>{
     const db=databaseConfigured?await getDb():null
     const projects=db?await db.collection('projects').find({published:true},{projection:{_id:1}}).sort({_id:1}).limit(45000).toArray():[]
-    const ids=[...new Set([...curatedProjects.filter(project=>project.id!=='sanatan-bhakti').map(project=>project.id),...projects.map(project=>project._id.toString())])]
+    const ids=[...new Set([...curatedProjects.filter(project=>project.genre==='Games').map(project=>project.id),...projects.map(project=>project._id.toString())])]
     res.type('application/xml').set('Cache-Control','public, max-age=300').send(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${ids.map(projectId=>`<url><loc>https://smartxapp-studio.vercel.app/portfolio/${encodeURIComponent(projectId)}</loc></url>`).join('')}</urlset>`)
   })
   app.get('/api/projects',async (req,res) => {
@@ -233,6 +233,9 @@ export function createApp({getDb, uploadDir, origins, production = false, distDi
   } else app.use('/uploads',express.static(uploadDir,{dotfiles:'deny',index:false,maxAge:'1d',fallthrough:false,setHeaders:res=>res.set('X-Content-Type-Options','nosniff')}))
   if (distDir) {
     app.use('/admin',(req,res,next)=>{res.set('X-Robots-Tag','noindex, nofollow');next()})
+    app.get('/games',(req,res)=>res.sendFile(path.join(distDir,'games.html')))
+    app.get('/play',(req,res)=>res.sendFile(path.join(distDir,'play.html')))
+    app.use('/playable',(req,res,next)=>{res.set('X-Robots-Tag','noindex, follow');next()})
     app.get('/services',(req,res)=>res.sendFile(path.join(distDir,'services.html')))
     app.get('/portfolio',(req,res)=>res.redirect(301,'/websites'))
     app.get('/websites',(req,res)=>res.sendFile(path.join(distDir,'websites.html')))
