@@ -1,4 +1,4 @@
-import { studioGames } from '../data/games.js'
+import { studioGames,androidGames } from '../data/games.js'
 import { services } from '../data/site.js'
 import { portfolio } from '../data/portfolio.js'
 import { devotionalPages,bhaktiStoreUrl } from '../data/devotional.js'
@@ -47,8 +47,10 @@ export function structuredData(path, metadata) {
     if(path!=='/apps/sanatan-bhakti')crumbs.push([devotional.title,path])
     graph.push({'@type':'BreadcrumbList',itemListElement:crumbs.map(([name,url],index)=>({'@type':'ListItem',position:index+1,name,item:siteUrl+url}))})
   }
-  if(path==='/apps/games')graph.push({'@type':'ItemList',name:'Android games by SmartAxis',itemListElement:portfolio.filter(app=>app.genre==='Games'&&app.releaseStage!=='testing').map((app,index)=>({'@type':'ListItem',position:index+1,name:app.title,url:app.link}))})
-  if(['/games','/play','/'].includes(path))graph.push({'@type':'ItemList',name:path==='/play'?'Browser games by SmartXApp Studio':'Games by SmartXApp Studio',itemListElement:studioGames.filter(game=>(path!=='/play'||game.online)&&game.releaseStage!=='testing').map((game,index)=>({'@type':'ListItem',position:index+1,name:game.title,url:game.online?siteUrl+'/play/magnet-shift':game.link}))})
+  if(path==='/apps/games')graph.push({'@type':'ItemList',name:'Android games by SmartXApp Studio',itemListElement:androidGames.filter(app=>app.genre==='Games').map((app,index)=>({'@type':'ListItem',position:index+1,name:app.title,url:app.link}))})
+  if(['/games','/play','/'].includes(path))graph.push({'@type':'ItemList',name:path==='/play'?'Browser games by SmartXApp Studio':'Games and apps by SmartXApp Studio',itemListElement:studioGames.filter(game=>(path!=='/play'||game.online)&&game.releaseStage!=='testing').map((game,index)=>({'@type':'ListItem',position:index+1,name:game.title,url:game.online?siteUrl+'/play/magnet-shift':game.link}))})
+  const androidGame=androidGames.find(game=>path==='/portfolio/'+game.id)
+  if(androidGame)graph.push({'@type':'SoftwareApplication',name:androidGame.title,operatingSystem:'Android',applicationCategory:androidGame.genre==='Games'?'GameApplication':'LifestyleApplication',url:metadata.canonical,installUrl:androidGame.link,image:siteUrl+androidGame.image,publisher:{'@id':organization['@id']}})
   if(path==='/play/magnet-shift')graph.push({'@type':'VideoGame',name:'MAGNET SHIFT',url:metadata.canonical,image:siteUrl+'/games/magnet-shift.webp',description:metadata.description,genre:['Physics','Puzzle'],gamePlatform:'Web browser',playMode:'SinglePlayer',isAccessibleForFree:true,publisher:{'@id':organization['@id']}})
   if(!devotional){
     const project=portfolio.find(project=>path===`/portfolio/${project.id}`)

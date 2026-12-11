@@ -1,5 +1,214 @@
-import { catalogueApps } from './portfolio.js'
-export const magnetShift={id:'magnet-shift',title:'MAGNET SHIFT',genre:'Physics',platform:'Browser',description:'Pull. Push. Escape. Solve 30 magnetic physics puzzles across three worlds.',image:'/games/magnet-shift.webp',online:true,category:'Physics'}
-const categories={'fruit-drop':'Merge','block-blast':'Puzzle','number-puzzle':'Puzzle','emoji-puzzle':'Puzzle','guess-emoji':'Puzzle','fruit-cutting':'Arcade','knife-hit':'Arcade','arrow-puzzle':'Puzzle','roll-dice':'Board'}
-export const studioGames=[magnetShift,...catalogueApps.filter(app=>app.genre==='Games').map(app=>({...app,platform:'Android',category:categories[app.id]||'Puzzle',online:false}))]
-export const gameCategories=['All games','Puzzle','Physics','Merge','Arcade','Board']
+// Owner-selected catalogue. Names and artwork checked against Google Play.
+export const magnetShift={id:'magnet-shift',title:'MAGNET SHIFT',genre:'Games',platform:'Browser',description:'Pull. Push. Escape. Solve 30 magnetic physics puzzles across three worlds.',image:'/games/magnet-shift.webp',cover:'/games/magnet-shift.webp',online:true,category:'Physics'}
+export const androidGames=[
+  {
+    "id": "hole-in",
+    "title": "Hole In: City Eater",
+    "packageId": "com.hole.in.city.eater",
+    "description": "Eat the city, grow bigger, battle online and become the ultimate hole!",
+    "image": "/games/catalogue/hole-in-icon.webp",
+    "cover": "/games/catalogue/hole-in-cover.webp",
+    "platform": "Android",
+    "category": "Arcade",
+    "genre": "Games",
+    "online": false,
+    "link": "https://play.google.com/store/apps/details?id=com.hole.in.city.eater"
+  },
+  {
+    "id": "hungry-ball",
+    "title": "Hungry Ball: Dig & Draw Puzzle",
+    "packageId": "com.hungryball.digpuzzle",
+    "description": "Draw to dig the sand, feed the hungry ball & solve 2000+ fun brain puzzles!",
+    "image": "/games/catalogue/hungry-ball-icon.webp",
+    "cover": "/games/catalogue/hungry-ball-cover.webp",
+    "platform": "Android",
+    "category": "Puzzle",
+    "genre": "Games",
+    "online": false,
+    "link": "https://play.google.com/store/apps/details?id=com.hungryball.digpuzzle"
+  },
+  {
+    "id": "arrow-puzzle-io",
+    "title": "arrow puzzle",
+    "packageId": "com.arrow.puzzle.io",
+    "description": "Arrow Puzzle – Unblock arrows, solve puzzles, and test your brain!",
+    "image": "/games/catalogue/arrow-puzzle-io-icon.webp",
+    "cover": "/games/catalogue/arrow-puzzle-io-cover.webp",
+    "platform": "Android",
+    "category": "Puzzle",
+    "genre": "Games",
+    "online": false,
+    "link": "https://play.google.com/store/apps/details?id=com.arrow.puzzle.io"
+  },
+  {
+    "id": "water-sort",
+    "title": "Water Sort Puzzle: Bottle Sort",
+    "packageId": "com.water.sort.asmr.matching",
+    "description": "Relaxing ASMR water sort puzzle! Overcome fun obstacles & pack orders!",
+    "image": "/games/catalogue/water-sort-icon.webp",
+    "cover": "/games/catalogue/water-sort-cover.webp",
+    "platform": "Android",
+    "category": "Puzzle",
+    "genre": "Games",
+    "online": false,
+    "link": "https://play.google.com/store/apps/details?id=com.water.sort.asmr.matching"
+  },
+  {
+    "id": "swarm-blaster",
+    "title": "Swarm Blaster : Cannon Game",
+    "packageId": "com.swarm.blaster.game",
+    "description": "Aim your cannon, multiply your crowd through portals, and overwhelm enemy bases.",
+    "image": "/games/catalogue/swarm-blaster-icon.webp",
+    "cover": "/games/catalogue/swarm-blaster-cover.webp",
+    "platform": "Android",
+    "category": "Arcade",
+    "genre": "Games",
+    "online": false,
+    "link": "https://play.google.com/store/apps/details?id=com.swarm.blaster.game"
+  },
+  {
+    "id": "tidy-house",
+    "title": "Tidy House : Find Objects",
+    "packageId": "com.tidyroom.homesort",
+    "description": "Find objects in a sorting puzzle. Which group should you finish first? Find out.",
+    "image": "/games/catalogue/tidy-house-icon.webp",
+    "cover": "/games/catalogue/tidy-house-cover.webp",
+    "platform": "Android",
+    "category": "Puzzle",
+    "genre": "Games",
+    "online": false,
+    "link": "https://play.google.com/store/apps/details?id=com.tidyroom.homesort"
+  },
+  {
+    "id": "worm-fight",
+    "title": "Worm Fight: Monster Worm Game",
+    "packageId": "com.wormfight.game",
+    "description": "Be the giant monster worm! Burst from the ground and eat everything in sight.",
+    "image": "/games/catalogue/worm-fight-icon.webp",
+    "cover": "/games/catalogue/worm-fight-cover.webp",
+    "platform": "Android",
+    "category": "Action",
+    "genre": "Games",
+    "online": false,
+    "link": "https://play.google.com/store/apps/details?id=com.wormfight.game"
+  },
+  {
+    "id": "arrow-puzzle",
+    "title": "Arrow Puzzle",
+    "packageId": "com.arrows.puzzle.game",
+    "description": "Tap away arrows, solve maze puzzles, challenge your brain with fun logic levels!",
+    "image": "/games/catalogue/arrow-puzzle-icon.webp",
+    "cover": "/games/catalogue/arrow-puzzle-cover.webp",
+    "platform": "Android",
+    "category": "Puzzle",
+    "genre": "Games",
+    "online": false,
+    "link": "https://play.google.com/store/apps/details?id=com.arrows.puzzle.game"
+  },
+  {
+    "id": "knife-hit",
+    "title": "Knife Hit",
+    "packageId": "com.knife.hit.king",
+    "description": "Throw knives,hit spinning targets,beat bosses,become the ultimate Knife Hit King",
+    "image": "/games/catalogue/knife-hit-icon.webp",
+    "cover": "/games/catalogue/knife-hit-cover.webp",
+    "platform": "Android",
+    "category": "Arcade",
+    "genre": "Games",
+    "online": false,
+    "link": "https://play.google.com/store/apps/details?id=com.knife.hit.king"
+  },
+  {
+    "id": "cannon-clash",
+    "title": "Castle Destroyer: Cannon Blast",
+    "packageId": "com.cannonclash.game",
+    "description": "Aim, fire, and demolish the enemy castle in epic PvP battles!",
+    "image": "/games/catalogue/cannon-clash-icon.webp",
+    "cover": "/games/catalogue/cannon-clash-cover.webp",
+    "platform": "Android",
+    "category": "Action",
+    "genre": "Games",
+    "online": false,
+    "link": "https://play.google.com/store/apps/details?id=com.cannonclash.game"
+  },
+  {
+    "id": "fruit-wallpapers",
+    "title": "Fruit Wallpapers: Aesthetic",
+    "packageId": "com.fruit.wallpapers.com",
+    "description": "Aesthetic fruit wallpapers in 4K. Discover colorful glass & crystal fruit art.",
+    "image": "/games/catalogue/fruit-wallpapers-icon.webp",
+    "cover": "/games/catalogue/fruit-wallpapers-cover.webp",
+    "platform": "Android",
+    "category": "Wallpapers",
+    "genre": "Personalization",
+    "online": false,
+    "link": "https://play.google.com/store/apps/details?id=com.fruit.wallpapers.com"
+  },
+  {
+    "id": "alien-evolution",
+    "title": "Alien Evolution: Spider",
+    "packageId": "com.alienevolution.spider",
+    "description": "Launch your alien, smash everything, devour humans, and evolve to go further!",
+    "image": "/games/catalogue/alien-evolution-icon.webp",
+    "cover": "/games/catalogue/alien-evolution-cover.webp",
+    "platform": "Android",
+    "category": "Action",
+    "genre": "Games",
+    "online": false,
+    "link": "https://play.google.com/store/apps/details?id=com.alienevolution.spider"
+  },
+  {
+    "id": "rotate-rings",
+    "title": "Rotate Ring: Escape Puzzle",
+    "packageId": "com.rotate.rings.challenge",
+    "description": "Rotate rings, align gaps & escape and unlock every circle,relaxing logic puzzle!",
+    "image": "/games/catalogue/rotate-rings-icon.webp",
+    "cover": "/games/catalogue/rotate-rings-cover.webp",
+    "platform": "Android",
+    "category": "Puzzle",
+    "genre": "Games",
+    "online": false,
+    "link": "https://play.google.com/store/apps/details?id=com.rotate.rings.challenge"
+  },
+  {
+    "id": "blockade",
+    "title": "Blockade : Strategy Board Game",
+    "packageId": "com.mindflicker.puzzle",
+    "description": "Race across the board, place walls, and outsmart bots or a friend.",
+    "image": "/games/catalogue/blockade-icon.webp",
+    "cover": "/games/catalogue/blockade-cover.webp",
+    "platform": "Android",
+    "category": "Strategy",
+    "genre": "Games",
+    "online": false,
+    "link": "https://play.google.com/store/apps/details?id=com.mindflicker.puzzle"
+  },
+  {
+    "id": "emoji-puzzle",
+    "title": "Emoji Puzzle - Fun Emoji Game",
+    "packageId": "com.emojigame.emojipuzzle",
+    "description": "Match & Connect emojis, solve brain puzzles, train your mind & have fun offline!",
+    "image": "/games/catalogue/emoji-puzzle-icon.webp",
+    "cover": "/games/catalogue/emoji-puzzle-cover.webp",
+    "platform": "Android",
+    "category": "Puzzle",
+    "genre": "Games",
+    "online": false,
+    "link": "https://play.google.com/store/apps/details?id=com.emojigame.emojipuzzle"
+  },
+  {
+    "id": "fruit-drop",
+    "title": "Fruit Drop",
+    "packageId": "com.fruitdrop.juicymerge.blast",
+    "description": "Drop, merge and match fruits in a fun and relaxing puzzle game!",
+    "image": "/games/catalogue/fruit-drop-icon.webp",
+    "cover": "/games/catalogue/fruit-drop-cover.webp",
+    "platform": "Android",
+    "category": "Merge",
+    "genre": "Games",
+    "online": false,
+    "link": "https://play.google.com/store/apps/details?id=com.fruitdrop.juicymerge.blast"
+  }
+]
+export const studioGames=[magnetShift,...androidGames]
+export const gameCategories=['All games','Puzzle','Arcade','Action','Strategy','Merge','Physics','Wallpapers']

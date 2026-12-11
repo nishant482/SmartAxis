@@ -1,5 +1,6 @@
 // Project names and live URLs supplied by the owner.
 // App source: https://play.google.com/store/apps/developer?id=SmartAxis
+import { androidGames } from './games.js'
 import { previews } from './previews.js'
 export const developerUrl = 'https://play.google.com/store/apps/developer?id=SmartAxis'
 export const ownedProjects = [
@@ -68,7 +69,7 @@ export const testingApps=[
   {id:'roll-dice',title:'Roll Dice Multiplayer',packageId:'com.roll.dice.multiplayer',description:'A multiplayer dice game currently in testing.',displayTitle:'Multiplayer dice game'},
 ].map((app,index)=>({...app,kind:'app',category:'Apps in testing',genre:'Games',appCategory:'games',releaseStage:'testing',summary:app.description,previewType:'mobile',theme:'violet',link:`https://play.google.com/store/apps/details?id=${app.packageId}`,order:50+index,image:null}))
 export const catalogueApps=[...publishedApps,...testingApps]
-export const portfolio = [...ownedProjects,...catalogueApps]
+export const portfolio = [...ownedProjects,...catalogueApps.filter(app=>app.genre!=='Games'),...androidGames.map((game,index)=>({...game,kind:'app',category:'Published apps',displayTitle:game.title,summary:game.description,previewType:'mobile',order:20+index}))]
 export function mergePortfolio(managed=[]) {
   const records=new Map(portfolio.map(project=>[project.title.toLowerCase(),project]))
   for(const project of managed){const key=project.title.toLowerCase();records.set(key,{...records.get(key),...project})}

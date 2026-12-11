@@ -22,142 +22,6 @@
       "destination": "/play/magnet-shift.html"
     },
     {
-      "source": "/portfolio/vbike",
-      "destination": "/portfolio/vbike.html"
-    },
-    {
-      "source": "/portfolio/rajothreads",
-      "destination": "/portfolio/rajothreads.html"
-    },
-    {
-      "source": "/portfolio/halox",
-      "destination": "/portfolio/halox.html"
-    },
-    {
-      "source": "/portfolio/bmtindiatech",
-      "destination": "/portfolio/bmtindiatech.html"
-    },
-    {
-      "source": "/portfolio/thlsemi",
-      "destination": "/portfolio/thlsemi.html"
-    },
-    {
-      "source": "/portfolio/vbike-mobile",
-      "destination": "/portfolio/vbike-mobile.html"
-    },
-    {
-      "source": "/portfolio/vbike-hrms",
-      "destination": "/portfolio/vbike-hrms.html"
-    },
-    {
-      "source": "/portfolio/vbike-dms",
-      "destination": "/portfolio/vbike-dms.html"
-    },
-    {
-      "source": "/portfolio/rajothreads-admin",
-      "destination": "/portfolio/rajothreads-admin.html"
-    },
-    {
-      "source": "/portfolio/vbike-hr-mobile",
-      "destination": "/portfolio/vbike-hr-mobile.html"
-    },
-    {
-      "source": "/portfolio/vbike-backend",
-      "destination": "/portfolio/vbike-backend.html"
-    },
-    {
-      "source": "/portfolio/sanatan-wallpaper",
-      "destination": "/portfolio/sanatan-wallpaper.html"
-    },
-    {
-      "source": "/portfolio/learn-java",
-      "destination": "/portfolio/learn-java.html"
-    },
-    {
-      "source": "/portfolio/learn-flutter",
-      "destination": "/portfolio/learn-flutter.html"
-    },
-    {
-      "source": "/portfolio/fruit-drop",
-      "destination": "/portfolio/fruit-drop.html"
-    },
-    {
-      "source": "/portfolio/block-blast",
-      "destination": "/portfolio/block-blast.html"
-    },
-    {
-      "source": "/portfolio/sanatan-status",
-      "destination": "/portfolio/sanatan-status.html"
-    },
-    {
-      "source": "/portfolio/learn-python",
-      "destination": "/portfolio/learn-python.html"
-    },
-    {
-      "source": "/portfolio/learn-cpp",
-      "destination": "/portfolio/learn-cpp.html"
-    },
-    {
-      "source": "/portfolio/learn-javascript",
-      "destination": "/portfolio/learn-javascript.html"
-    },
-    {
-      "source": "/portfolio/aptitude-quiz",
-      "destination": "/portfolio/aptitude-quiz.html"
-    },
-    {
-      "source": "/portfolio/english-grammar",
-      "destination": "/portfolio/english-grammar.html"
-    },
-    {
-      "source": "/portfolio/number-puzzle",
-      "destination": "/portfolio/number-puzzle.html"
-    },
-    {
-      "source": "/portfolio/emoji-puzzle",
-      "destination": "/portfolio/emoji-puzzle.html"
-    },
-    {
-      "source": "/portfolio/guess-emoji",
-      "destination": "/portfolio/guess-emoji.html"
-    },
-    {
-      "source": "/portfolio/islamic-wallpapers",
-      "destination": "/portfolio/islamic-wallpapers.html"
-    },
-    {
-      "source": "/portfolio/learn-c",
-      "destination": "/portfolio/learn-c.html"
-    },
-    {
-      "source": "/portfolio/logical-reasoning",
-      "destination": "/portfolio/logical-reasoning.html"
-    },
-    {
-      "source": "/portfolio/shiva-wallpapers",
-      "destination": "/portfolio/shiva-wallpapers.html"
-    },
-    {
-      "source": "/portfolio/gk-current-affairs",
-      "destination": "/portfolio/gk-current-affairs.html"
-    },
-    {
-      "source": "/portfolio/fruit-cutting",
-      "destination": "/portfolio/fruit-cutting.html"
-    },
-    {
-      "source": "/portfolio/knife-hit",
-      "destination": "/portfolio/knife-hit.html"
-    },
-    {
-      "source": "/portfolio/arrow-puzzle",
-      "destination": "/portfolio/arrow-puzzle.html"
-    },
-    {
-      "source": "/portfolio/roll-dice",
-      "destination": "/portfolio/roll-dice.html"
-    },
-    {
       "source": "/apps/sanatan-bhakti",
       "destination": "/apps/sanatan-bhakti.html"
     },
@@ -220,6 +84,170 @@
     {
       "source": "/admin/:path*",
       "destination": "/shell.html"
+    },
+    {
+      "source": "/portfolio/vbike",
+      "destination": "/portfolio/vbike.html"
+    },
+    {
+      "source": "/portfolio/rajothreads",
+      "destination": "/portfolio/rajothreads.html"
+    },
+    {
+      "source": "/portfolio/halox",
+      "destination": "/portfolio/halox.html"
+    },
+    {
+      "source": "/portfolio/bmtindiatech",
+      "destination": "/portfolio/bmtindiatech.html"
+    },
+    {
+      "source": "/portfolio/thlsemi",
+      "destination": "/portfolio/thlsemi.html"
+    },
+    {
+      "source": "/portfolio/vbike-mobile",
+      "destination": "/portfolio/vbike-mobile.html"
+    },
+    {
+      "source": "/portfolio/vbike-hrms",
+      "destination": "/portfolio/vbike-hrms.html"
+    },
+    {
+      "source": "/portfolio/vbike-dms",
+      "destination": "/portfolio/vbike-dms.html"
+    },
+    {
+      "source": "/portfolio/rajothreads-admin",
+      "destination": "/portfolio/rajothreads-admin.html"
+    },
+    {
+      "source": "/portfolio/vbike-hr-mobile",
+      "destination": "/portfolio/vbike-hr-mobile.html"
+    },
+    {
+      "source": "/portfolio/vbike-backend",
+      "destination": "/portfolio/vbike-backend.html"
+    },
+    {
+      "source": "/portfolio/sanatan-wallpaper",
+      "destination": "/portfolio/sanatan-wallpaper.html"
+    },
+    {
+      "source": "/portfolio/learn-java",
+      "destination": "/portfolio/learn-java.html"
+    },
+    {
+      "source": "/portfolio/learn-flutter",
+      "destination": "/portfolio/learn-flutter.html"
+    },
+    {
+      "source": "/portfolio/sanatan-status",
+      "destination": "/portfolio/sanatan-status.html"
+    },
+    {
+      "source": "/portfolio/learn-python",
+      "destination": "/portfolio/learn-python.html"
+    },
+    {
+      "source": "/portfolio/learn-cpp",
+      "destination": "/portfolio/learn-cpp.html"
+    },
+    {
+      "source": "/portfolio/learn-javascript",
+      "destination": "/portfolio/learn-javascript.html"
+    },
+    {
+      "source": "/portfolio/aptitude-quiz",
+      "destination": "/portfolio/aptitude-quiz.html"
+    },
+    {
+      "source": "/portfolio/english-grammar",
+      "destination": "/portfolio/english-grammar.html"
+    },
+    {
+      "source": "/portfolio/islamic-wallpapers",
+      "destination": "/portfolio/islamic-wallpapers.html"
+    },
+    {
+      "source": "/portfolio/learn-c",
+      "destination": "/portfolio/learn-c.html"
+    },
+    {
+      "source": "/portfolio/logical-reasoning",
+      "destination": "/portfolio/logical-reasoning.html"
+    },
+    {
+      "source": "/portfolio/shiva-wallpapers",
+      "destination": "/portfolio/shiva-wallpapers.html"
+    },
+    {
+      "source": "/portfolio/gk-current-affairs",
+      "destination": "/portfolio/gk-current-affairs.html"
+    },
+    {
+      "source": "/portfolio/hole-in",
+      "destination": "/portfolio/hole-in.html"
+    },
+    {
+      "source": "/portfolio/hungry-ball",
+      "destination": "/portfolio/hungry-ball.html"
+    },
+    {
+      "source": "/portfolio/arrow-puzzle-io",
+      "destination": "/portfolio/arrow-puzzle-io.html"
+    },
+    {
+      "source": "/portfolio/water-sort",
+      "destination": "/portfolio/water-sort.html"
+    },
+    {
+      "source": "/portfolio/swarm-blaster",
+      "destination": "/portfolio/swarm-blaster.html"
+    },
+    {
+      "source": "/portfolio/tidy-house",
+      "destination": "/portfolio/tidy-house.html"
+    },
+    {
+      "source": "/portfolio/worm-fight",
+      "destination": "/portfolio/worm-fight.html"
+    },
+    {
+      "source": "/portfolio/arrow-puzzle",
+      "destination": "/portfolio/arrow-puzzle.html"
+    },
+    {
+      "source": "/portfolio/knife-hit",
+      "destination": "/portfolio/knife-hit.html"
+    },
+    {
+      "source": "/portfolio/cannon-clash",
+      "destination": "/portfolio/cannon-clash.html"
+    },
+    {
+      "source": "/portfolio/fruit-wallpapers",
+      "destination": "/portfolio/fruit-wallpapers.html"
+    },
+    {
+      "source": "/portfolio/alien-evolution",
+      "destination": "/portfolio/alien-evolution.html"
+    },
+    {
+      "source": "/portfolio/rotate-rings",
+      "destination": "/portfolio/rotate-rings.html"
+    },
+    {
+      "source": "/portfolio/blockade",
+      "destination": "/portfolio/blockade.html"
+    },
+    {
+      "source": "/portfolio/emoji-puzzle",
+      "destination": "/portfolio/emoji-puzzle.html"
+    },
+    {
+      "source": "/portfolio/fruit-drop",
+      "destination": "/portfolio/fruit-drop.html"
     },
     {
       "source": "/portfolio/:id",
@@ -299,6 +327,11 @@
     {
       "source": "/portfolio/sanatan-bhakti",
       "destination": "/apps/sanatan-bhakti",
+      "permanent": true
+    },
+    {
+      "source": "/portfolio/number-puzzle",
+      "destination": "/portfolio/blockade",
       "permanent": true
     }
   ]
