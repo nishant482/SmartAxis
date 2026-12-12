@@ -21,7 +21,7 @@ try{
     assert.equal(await page.locator('.play-next').count(),1,'recommendations beside the player')
     assert.equal(await page.locator('.player-help').getAttribute('open'),null,'instructions stay collapsed')
     if(width>=1100){assert.ok(stage.width/stage.height>=16/9-.01,'wide desktop stage');assert.ok(stage.height<=640,'desktop player height is capped')}
-    if(width<=390&&await page.locator('.wide-stage.is-portrait').count())assert.ok(Math.abs(stage.width/stage.height-9/16)<.02,'mobile portrait game retains its ratio')
+    if(width<=390&&await page.locator('.wide-stage.is-portrait,.wide-stage.is-mobile-portrait').count())assert.ok(Math.abs(stage.width/stage.height-9/16)<.02,'mobile portrait game retains its ratio')
    }
    const cardLayoutErrors=await page.locator('.game-card').evaluateAll(cards=>cards.flatMap(card=>{
     const logo=card.querySelector('.portal-title-logo'),title=card.querySelector('h3')

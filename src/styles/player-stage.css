@@ -29,6 +29,7 @@
 @media(max-width:760px){
  .play-layout{gap:20px}.gaming-site .wide-stage{max-height:none;min-height:0;aspect-ratio:16/9}
  .gaming-site .wide-stage.is-portrait{aspect-ratio:9/16;max-width:430px;margin-inline:auto;height:auto}
+ .gaming-site .wide-stage.is-mobile-portrait{aspect-ratio:9/16;max-width:430px;margin-inline:auto;height:auto}
  .player-actionbar{padding:11px;gap:12px}.gaming-site .player-game-title h1{font-size:14px}.player-game-title>img{width:28px;height:28px}.player-actions{width:100%;justify-content:flex-start;gap:7px}.player-actions button,.player-actions a{font-size:10px;padding:8px 10px}
  .play-next-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 9px}.play-next .game-card .portal-title-logo{width:22px;height:22px}.gaming-site .play-next .game-card h3{font-size:9px}.play-next .card-studio{font-size:7px}.player-help{padding:15px}.player-help p,.player-help dl{font-size:11px}.stage-start{padding:12px 19px;font-size:13px}
 }
