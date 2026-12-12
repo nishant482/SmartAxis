@@ -1,0 +1,26 @@
+# Deploy the website and compiled games, excluding local builds and private sources.
+.git
+.git/**
+node_modules
+node_modules/**
+qa
+qa/**
+dist
+dist/**
+dist-ssr
+dist-ssr/**
+.prerender
+.prerender/**
+.npm-cache
+.npm-cache/**
+.vercel
+.vercel/**
+.env
+.env.*
+*.local
+tests
+tests/**
+scripts/browser-ports
+scripts/browser-ports/**
+server/uploads/**
+*.log
