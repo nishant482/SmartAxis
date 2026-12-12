@@ -5,9 +5,9 @@ import { devotionalPages,bhaktiStoreUrl } from '../data/devotional.js'
 
 export const siteUrl = 'https://smartxapp-studio.vercel.app'
 export const pageMetadata = {
-  '/': ['SmartXApp Studio | Playful Puzzles & Online Games', 'Discover puzzle, merge and arcade games by SmartXApp Studio. Play fruit, chess, water sort and emoji games free in your browser, or explore our Android games on Google Play.'],
-  '/games': ['Games | SmartXApp Studio', 'Discover SmartXApp Studio puzzle, merge, arcade and board games. Play fruit, chess, water sort and emoji puzzles in your browser, or open our Android games on Google Play.'],
-  '/play': ['Play Online Games Free | SmartXApp Studio', 'Play Fruit Drop, Chess, Water Sort, Emoji Match and MAGNET SHIFT online. Free browser games with touch and mouse controls.'],
+  '/': ['SmartXApp Studio | Free Browser Games', 'Play Fruit Drop, Hole In, Chess, Water Sort, Emoji Match, Roll Dice and MAGNET SHIFT in your browser. Explore more SmartXApp Studio games on Google Play.'],
+  '/games': ['Play Store Games | SmartXApp Studio', 'Browse Android puzzle, arcade, merge and board games by SmartXApp Studio. Open the official Google Play listings directly from the collection.'],
+  '/play': ['Offline Games — Browser Arcade | SmartXApp Studio', 'Explore our Offline Games collection: Fruit Drop, Hole In, Chess, Water Sort, Emoji Match, Roll Dice and MAGNET SHIFT. Play directly in your browser.'],
   '/play/magnet-shift': ['Play MAGNET SHIFT Online - Magnetic Physics Puzzle | SmartXApp Studio', 'Play MAGNET SHIFT free in your browser. Pull and push steel spheres, collect cores and solve 30 levels across three worlds. Keyboard and touch controls.'],
   '/services': ['Web & App Development Services in India | SmartXApp Studio', 'Explore SmartXApp Studio services for businesses in India: websites, mobile apps, UI/UX design, e-commerce, SaaS, custom software and API integrations.'],
   '/solutions': ['Digital Solutions for Your Business | SmartXApp Studio', 'Discover web, mobile and software solutions from SmartXApp Studio, designed around your business workflows, customers and growth plans.'],
@@ -52,7 +52,7 @@ export function structuredData(path, metadata) {
     graph.push({'@type':'BreadcrumbList',itemListElement:crumbs.map(([name,url],index)=>({'@type':'ListItem',position:index+1,name,item:siteUrl+url}))})
   }
   if(path==='/apps/games')graph.push({'@type':'ItemList',name:'Android games by SmartXApp Studio',itemListElement:androidGames.filter(app=>app.genre==='Games').map((app,index)=>({'@type':'ListItem',position:index+1,name:app.title,url:app.link}))})
-  if(['/games','/play','/'].includes(path)){const games=path==='/play'?browserGames:androidGames;graph.push({'@type':'ItemList',name:path==='/play'?'Online games by SmartXApp Studio':'Google Play games by SmartXApp Studio',itemListElement:games.map((game,index)=>({'@type':'ListItem',position:index+1,name:game.title,url:path==='/play'?siteUrl+game.playPath:game.link}))})}
+  if(['/games','/play','/'].includes(path)){const games=path==='/games'?androidGames:browserGames;graph.push({'@type':'ItemList',name:path==='/games'?'Google Play games by SmartXApp Studio':'Browser games by SmartXApp Studio',itemListElement:games.map((game,index)=>({'@type':'ListItem',position:index+1,name:game.title,url:path==='/games'?game.link:siteUrl+game.playPath}))})}
   const androidGame=androidGames.find(game=>path==='/portfolio/'+game.id)
   if(androidGame)graph.push({'@type':'SoftwareApplication',name:androidGame.title,operatingSystem:'Android',applicationCategory:androidGame.genre==='Games'?'GameApplication':'LifestyleApplication',url:metadata.canonical,installUrl:androidGame.link,image:siteUrl+androidGame.image,publisher:{'@id':organization['@id']}})
   const browserGame=browserGames.find(game=>game.playPath===path)

@@ -9,13 +9,20 @@ page.on('pageerror',error=>errors.push(error.message))
 try{
  for(const width of [1440,768,390,320]){
   await page.setViewportSize({width,height:900})
-  for(const route of ['/','/games','/play','/play/magnet-shift','/play/chess','/play/water-sort','/play/fruit-merge-drop','/play/emoji-match','/about','/contact','/privacy']){
+  for(const route of ['/','/games','/play','/play/magnet-shift','/play/chess','/play/water-sort','/play/fruit-merge-drop','/play/emoji-match','/play/hole-in','/play/roll-dice','/about','/contact','/privacy']){
    await page.goto(base+route,{waitUntil:'domcontentloaded'})
    await page.locator('h1').waitFor()
    assert.equal(await page.locator('h1').count(),1,route)
    assert.equal(await page.locator('.gaming-site').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(16, 16, 24)','dark theme on '+route)
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,route+' overflow at '+width)
    assert.equal(await page.locator('header.gaming-header a[href="/websites"]').count(),0)
+   if(route.startsWith('/play/')){
+    const stage=await page.locator('.wide-stage').boundingBox()
+    assert.equal(await page.locator('.play-next').count(),1,'recommendations beside the player')
+    assert.equal(await page.locator('.player-help').getAttribute('open'),null,'instructions stay collapsed')
+    if(width>=1100){assert.ok(stage.width/stage.height>=16/9-.01,'wide desktop stage');assert.ok(stage.height<=640,'desktop player height is capped')}
+    if(width<=390&&await page.locator('.wide-stage.is-portrait').count())assert.ok(Math.abs(stage.width/stage.height-9/16)<.02,'mobile portrait game retains its ratio')
+   }
    const cardLayoutErrors=await page.locator('.game-card').evaluateAll(cards=>cards.flatMap(card=>{
     const logo=card.querySelector('.portal-title-logo'),title=card.querySelector('h3')
     const errors=[]
@@ -36,7 +43,7 @@ try{
   assert.equal(await page.locator('.game-filters').count(),0,'no genre categories above the games')
   assert.equal(await page.locator('.portal-page-heading').count(),0,'no large catalogue intro')
   assert.ok((await page.locator('.game-card').evaluateAll(cards=>cards.map(card=>card.href))).every(href=>href.startsWith('https://play.google.com/store/apps/details?id=')),'store cards open Google Play even when a browser version exists')
-  await page.getByRole('navigation',{name:'Game platform'}).getByRole('link',{name:'Online Games',exact:true}).click()
+  await page.getByRole('navigation',{name:'Game platform'}).getByRole('link',{name:'Offline Games',exact:true}).click()
   assert.equal(await page.locator('.game-card').count(),browserGames.length)
   assert.ok((await page.locator('.game-card').evaluateAll(cards=>cards.map(card=>card.getAttribute('href')))).every(href=>href.startsWith('/play/')),'online cards open their own browser players')
   await page.getByRole('navigation',{name:'Game platform'}).getByRole('link',{name:'Play Store Games',exact:true}).click()
@@ -62,7 +69,7 @@ try{
  }
  await page.setViewportSize({width:1440,height:1000})
  await page.goto(base+'/',{waitUntil:'domcontentloaded'})
- await page.getByRole('searchbox',{name:'Search games'}).fill('Hungry')
+ await page.getByRole('searchbox',{name:'Search games'}).fill('Chess')
  assert.equal(await page.locator('.portal-featured').count(),0,'home has no promotional banner')
  assert.equal(await page.locator('.game-card').count(),1)
  await page.getByRole('searchbox',{name:'Search games'}).fill('')
@@ -89,5 +96,5 @@ try{
  await page.getByRole('button',{name:'Close game',exact:true}).click()
  assert.equal(await page.locator('iframe').count(),0,'closing stops and unloads the game')
  assert.deepEqual(errors,[])
- console.log('Gaming browser checks passed: 4 widths, 11 routes, dark theme, single-image cards, two platform tabs and correct destinations, compact icon rail, search, 3 mobile columns, menu and real game launch.')
+ console.log('Gaming browser checks passed: 4 widths, 13 routes, dark theme, single-image cards, two platform tabs and correct destinations, compact icon rail, search, 3 mobile columns, menu and real game launch.')
 }finally{await browser.close()}

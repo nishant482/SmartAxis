@@ -159,4 +159,10 @@ Validate with npm run lint, npm run build, node --test tests/game-catalogue.test
 
 New browser and Android detail pages are prerendered with canonical URLs, structured game/application metadata and sitemap entries. Verification files, privacy content and analytics route guards remain intact.
 
-The discovery layout now starts directly with Online Games / Play Store Games links. The default homepage and /games show the 29 Google Play titles with direct store links; /play lists the five browser games. Genre chips and the marketing introduction are removed. The desktop sidebar defaults to an 84px icon rail with tooltips and can expand to show labels; mobile uses a dismissible drawer.
+The discovery layout uses Offline Games / Play Store Games tabs. Offline Games is the owner-selected label for the hosted browser collection. The homepage and /play show seven browser games; /games keeps the 29 exact Google Play titles and direct store links. Genre chips and the marketing introduction are removed. The desktop sidebar defaults to an 84px icon rail with tooltips; mobile uses a dismissible drawer.
+
+Desktop game pages now use a wide 16:9 stage capped at 640px, a compact title/control bar, Play next cards and collapsed instructions. Portrait runtimes stay centred at 9:16 inside the wide stage; mobile retains the portrait player. Landscape games fill the stage. Restart, fullscreen, direct opening and Close work for every game.
+
+The added Roll Dice browser edition uses the owner's RollDice project and bundled original artwork. The original Hole In City Three.js runtime is imported with scripts/import-hole-in.mjs SOURCE_PROJECT; its browser adapter provides level progression, pause/resume and results without mobile platform bridges. The browser version defaults to the source game's low graphics preset for lighter rendering. Runtime/vendor licences are retained.
+
+Run scripts/check-added-games.mjs to exercise a real dice roll/history and the 3D game's drag movement, pause and resume. The responsive portal script now covers thirteen routes at four widths, including the desktop stage cap and mobile portrait ratio.

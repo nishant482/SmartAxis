@@ -8,6 +8,7 @@ const source=path.resolve(sourceArg),destination=path.resolve('public/playable',
 await stat(path.join(source,'main.dart.js'))
 await mkdir(destination,{recursive:true})
 for(const name of ['assets','flutter.js','main.dart.js'])await cp(path.join(source,name),path.join(destination,name),{recursive:true,force:true})
+try{await cp(path.join(source,'version.json'),path.join(destination,'version.json'))}catch(error){if(error.code!=='ENOENT')throw error}
 // All games use the same Flutter engine as MAGNET SHIFT, so share its renderer.
 let bootstrap=await readFile(path.join(source,'flutter_bootstrap.js'),'utf8')
 const marker=bootstrap.lastIndexOf('_flutter.loader.load(')

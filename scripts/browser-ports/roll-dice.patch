@@ -1,0 +1,420 @@
+diff --git a/pubspec.yaml b/pubspec.yaml
+index 921c9ca..7ed0d40 100644
+--- a/pubspec.yaml
++++ b/pubspec.yaml
+@@ -22,13 +22,6 @@ dependencies:
+   audioplayers: ^6.5.1
+   package_info_plus: ^9.0.0
+   in_app_review: ^2.0.12
+-  flutter_local_notifications: ^22.0.1
+-  timezone: ^0.11.1
+-  app_settings: ^5.1.1
+-  flutter_timezone: ^4.1.1
+-  hive_flutter: ^1.1.0
+-  google_mobile_ads: ^9.1.0
+-  gma_mediation_unity: ^1.11.0
+ 
+ dev_dependencies:
+   flutter_test:
+diff --git a/lib/services/notification_service.dart b/lib/services/notification_service.dart
+index 431a4d6..ce2a277 100644
+--- a/lib/services/notification_service.dart
++++ b/lib/services/notification_service.dart
+@@ -1,273 +1 @@
+-import 'dart:math';
+-
+-import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+-import 'package:flutter_timezone/flutter_timezone.dart';
+-import 'package:timezone/data/latest.dart' as tz;
+-import 'package:timezone/timezone.dart' as tz;
+-
+-class NotificationService {
+-  NotificationService._();
+-
+-  static final NotificationService instance = NotificationService._();
+-
+-  final FlutterLocalNotificationsPlugin _plugin =
+-      FlutterLocalNotificationsPlugin();
+-
+-  final Random _random = Random();
+-
+-  static const int _morningNotificationId = 1;
+-  static const int _afternoonNotificationId = 2;
+-  static const int _eveningNotificationId = 3;
+-
+-  // ============================================================
+-  // 🌅 MORNING MESSAGES (6:30 AM)
+-  // ============================================================
+-
+-  final List<Map<String, String>> morningMessages = [
+-    {
+-      "title": "🎲 Good morning, roller!",
+-      "body": "Fresh dice are ready. Start your day with a lucky roll!",
+-    },
+-    {
+-      "title": "🎲 Your dice are waiting",
+-      "body": "Beat your best roll before breakfast. Tap to roll now.",
+-    },
+-    {
+-      "title": "☀️ Roll into the day",
+-      "body": "A quick roll always sets the mood. Try your luck!",
+-    },
+-    {
+-      "title": "🎲 Morning luck check",
+-      "body": "Will today be a six? Shake to find out.",
+-    },
+-    {
+-      "title": "✨ New day, new roll",
+-      "body": "The dice are cold. Give them a shake and warm them up.",
+-    },
+-    {
+-      "title": "🎲 Rise and roll",
+-      "body": "Your daily roll is waiting. Tap and see what fate says.",
+-    },
+-    {
+-      "title": "🍀 Lucky morning",
+-      "body": "Shake your phone to roll the dice. Quick and fun!",
+-    },
+-    {
+-      "title": "🎲 Sharpen your luck",
+-      "body": "A few rolls before coffee — best way to start the day.",
+-    },
+-    {
+-      "title": "⚡ Combo time?",
+-      "body": "Roll multiple dice and check your automatic total.",
+-    },
+-    {
+-      "title": "🔥 Morning shake",
+-      "body": "Roll Dice is ready. Shake it. Tap it. Roll it.",
+-    },
+-  ];
+-
+-  // ============================================================
+-  // ☀️ AFTERNOON MESSAGES (3:15 PM)
+-  // ============================================================
+-
+-  final List<Map<String, String>> afternoonMessages = [
+-    {
+-      "title": "🎲 Midday roll break",
+-      "body": "A quick dice roll resets the brain. 10 seconds, go!",
+-    },
+-    {
+-      "title": "⚡ Feeling lucky?",
+-      "body": "Tap the Roll button and see what the dice say.",
+-    },
+-    {
+-      "title": "🎲 Multiplayer ready",
+-      "body": "Playing with friends? Switch to 2, 3, or 4 players.",
+-    },
+-    {
+-      "title": "🍀 Beat your last roll",
+-      "body": "Your roll history remembers. Can you top it?",
+-    },
+-    {
+-      "title": "🎲 Board game time",
+-      "body": "Monopoly, Ludo, Yahtzee? Roll Dice has you covered.",
+-    },
+-    {
+-      "title": "✨ Customize your dice",
+-      "body": "New colors and themes are waiting. Make it yours.",
+-    },
+-    {
+-      "title": "🎲 Shake it up",
+-      "body": "Shake your phone for a more natural roll.",
+-    },
+-    {
+-      "title": "☀️ Afternoon luck",
+-      "body": "Roll a few dice and check the automatic total.",
+-    },
+-    {
+-      "title": "🎲 Quick roll, big fun",
+-      "body": "Perfect for a board game or a tabletop RPG session.",
+-    },
+-    {
+-      "title": "🔥 RPG session?",
+-      "body": "D&D, Risk, Backgammon — roll dice for any game.",
+-    },
+-  ];
+-
+-  // ============================================================
+-  // 🌙 EVENING MESSAGES (8:45 PM)
+-  // ============================================================
+-
+-  final List<Map<String, String>> eveningMessages = [
+-    {
+-      "title": "🌙 Evening roll",
+-      "body": "Wind down with a calm dice roll before bed.",
+-    },
+-    {
+-      "title": "🎲 One last roll?",
+-      "body": "Squeeze in a final roll before you sleep.",
+-    },
+-    {
+-      "title": "🍀 Late-night luck",
+-      "body": "The best rolls happen after dark. Try yours.",
+-    },
+-    {
+-      "title": "🎲 Family game night",
+-      "body": "Grab the dice and roll for game night!",
+-    },
+-    {
+-      "title": "✨ Beat today's best",
+-      "body": "You can still top your best roll before midnight.",
+-    },
+-    {
+-      "title": "🎲 Chill roll session",
+-      "body": "A few taps, a satisfying roll, and you're done.",
+-    },
+-    {
+-      "title": "🌙 Board game ready",
+-      "body": "Monopoly, Yahtzee, Ludo — your dice are here.",
+-    },
+-    {
+-      "title": "🎲 Tomorrow's game night",
+-      "body": "Warm up your dice for tomorrow's session.",
+-    },
+-    {
+-      "title": "🍀 Sweet dreams, roller",
+-      "body": "One quick roll to finish the day with a smile.",
+-    },
+-    {
+-      "title": "🔥 Final shake",
+-      "body": "Shake your phone and roll the dice one last time.",
+-    },
+-  ];
+-
+-  // ============================================================
+-  // INIT
+-  // ============================================================
+-
+-  Future<void> init() async {
+-    tz.initializeTimeZones();
+-    final timezone = await FlutterTimezone.getLocalTimezone();
+-    tz.setLocalLocation(tz.getLocation(timezone));
+-
+-    const androidInit = AndroidInitializationSettings('@mipmap/launcher_icon');
+-    const initializationSettings = InitializationSettings(android: androidInit);
+-
+-    await _plugin.initialize(settings: initializationSettings);
+-
+-    final androidImpl = _plugin
+-        .resolvePlatformSpecificImplementation<
+-            AndroidFlutterLocalNotificationsPlugin>();
+-
+-    await androidImpl?.requestNotificationsPermission();
+-  }
+-
+-  // ============================================================
+-  // SCHEDULE DAILY
+-  // ============================================================
+-
+-  Future<void> scheduleDailyNotifications() async {
+-    await _plugin.cancelAll();
+-
+-    final morningMessage = _getRandomMessage(morningMessages);
+-    final afternoonMessage = _getRandomMessage(afternoonMessages);
+-    final eveningMessage = _getRandomMessage(eveningMessages);
+-
+-    // 🌅 Morning - 6:30 AM
+-    await _plugin.zonedSchedule(
+-      id: _morningNotificationId,
+-      title: morningMessage['title']!,
+-      body: morningMessage['body']!,
+-      scheduledDate: _nextInstanceOf(hour: 6, minute: 30),
+-      notificationDetails: _notificationDetails(),
+-      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+-      matchDateTimeComponents: DateTimeComponents.time,
+-    );
+-
+-    // ☀️ Afternoon - 3:15 PM
+-    await _plugin.zonedSchedule(
+-      id: _afternoonNotificationId,
+-      title: afternoonMessage['title']!,
+-      body: afternoonMessage['body']!,
+-      scheduledDate: _nextInstanceOf(hour: 15, minute: 15),
+-      notificationDetails: _notificationDetails(),
+-      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+-      matchDateTimeComponents: DateTimeComponents.time,
+-    );
+-
+-    // 🌙 Evening - 8:45 PM
+-    await _plugin.zonedSchedule(
+-      id: _eveningNotificationId,
+-      title: eveningMessage['title']!,
+-      body: eveningMessage['body']!,
+-      scheduledDate: _nextInstanceOf(hour: 20, minute: 45),
+-      notificationDetails: _notificationDetails(),
+-      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+-      matchDateTimeComponents: DateTimeComponents.time,
+-    );
+-  }
+-
+-  Map<String, String> _getRandomMessage(List<Map<String, String>> messages) {
+-    return messages[_random.nextInt(messages.length)];
+-  }
+-
+-  Future<void> cancelDailyNotifications() async {
+-    await _plugin.cancel(id: _morningNotificationId);
+-    await _plugin.cancel(id: _afternoonNotificationId);
+-    await _plugin.cancel(id: _eveningNotificationId);
+-  }
+-
+-  Future<List<PendingNotificationRequest>> pendingNotifications() {
+-    return _plugin.pendingNotificationRequests();
+-  }
+-
+-  NotificationDetails _notificationDetails() {
+-    return const NotificationDetails(
+-      android: AndroidNotificationDetails(
+-        'daily_channel',
+-        'Daily Roll Dice Reminders',
+-        channelDescription: 'Reminders to roll dice, shake, and beat your best',
+-        importance: Importance.max,
+-        priority: Priority.high,
+-      ),
+-    );
+-  }
+-
+-  tz.TZDateTime _nextInstanceOf({required int hour, required int minute}) {
+-    final now = tz.TZDateTime.now(tz.local);
+-
+-    var scheduled = tz.TZDateTime(
+-      tz.local,
+-      now.year,
+-      now.month,
+-      now.day,
+-      hour,
+-      minute,
+-    );
+-
+-    if (scheduled.isBefore(now)) {
+-      scheduled = scheduled.add(const Duration(days: 1));
+-    }
+-
+-    return scheduled;
+-  }
+-}
+\ No newline at end of file
++class NotificationService {static final instance=NotificationService(); Future<void> init() async{} Future<void> scheduleDailyNotifications() async{} Future<void> cancelDailyNotifications() async{} Future<List<dynamic>> pendingNotifications() async=>[]; Future<bool> areEnabled() async=>false; Future<bool> requestPermission() async=>false;}
+\ No newline at end of file
+diff --git a/lib/services/NotificationPermissionService.dart b/lib/services/NotificationPermissionService.dart
+index 1b14271..870f0e3 100644
+--- a/lib/services/NotificationPermissionService.dart
++++ b/lib/services/NotificationPermissionService.dart
+@@ -1,87 +1 @@
+-import 'package:app_settings/app_settings.dart';
+-import 'package:flutter/material.dart';
+-import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+-import 'package:flutter_riverpod/flutter_riverpod.dart';
+-
+-import '../../services/notification_service.dart';
+-
+-class NotificationPermissionState {
+-  const NotificationPermissionState({
+-    this.enabled = true,
+-    this.loading = false,
+-  });
+-
+-  final bool enabled;
+-  final bool loading;
+-
+-  NotificationPermissionState copyWith({bool? enabled, bool? loading}) {
+-    return NotificationPermissionState(
+-      enabled: enabled ?? this.enabled,
+-      loading: loading ?? this.loading,
+-    );
+-  }
+-}
+-
+-class NotificationPermissionNotifier
+-    extends Notifier<NotificationPermissionState> {
+-  final FlutterLocalNotificationsPlugin _plugin =
+-      FlutterLocalNotificationsPlugin();
+-
+-  AndroidFlutterLocalNotificationsPlugin? get _android =>
+-      _plugin.resolvePlatformSpecificImplementation<
+-          AndroidFlutterLocalNotificationsPlugin>();
+-
+-  @override
+-  NotificationPermissionState build() {
+-    Future.microtask(load);
+-    return const NotificationPermissionState();
+-  }
+-
+-  Future<bool> _isNotificationEnabled() async {
+-    return (await _android?.areNotificationsEnabled()) ?? false;
+-  }
+-
+-  Future<void> load() async {
+-    final enabled = await _isNotificationEnabled();
+-    state = state.copyWith(enabled: enabled, loading: false);
+-  }
+-
+-  Future<void> requestPermission(BuildContext context) async {
+-    state = state.copyWith(loading: true);
+-
+-    var enabled = await _isNotificationEnabled();
+-
+-    if (!enabled) {
+-      await _android?.requestNotificationsPermission();
+-      await Future.delayed(const Duration(milliseconds: 500));
+-      enabled = await _isNotificationEnabled();
+-
+-      if (!enabled) {
+-        await AppSettings.openAppSettings(
+-          type: AppSettingsType.notification,
+-        );
+-      }
+-    }
+-
+-    if (enabled) {
+-      await NotificationService.instance.scheduleDailyNotifications();
+-    }
+-
+-    state = NotificationPermissionState(enabled: enabled, loading: false);
+-  }
+-
+-  Future<void> refresh() async {
+-    final enabled = await _isNotificationEnabled();
+-
+-    if (enabled) {
+-      await NotificationService.instance.scheduleDailyNotifications();
+-    }
+-
+-    state = state.copyWith(enabled: enabled, loading: false);
+-  }
+-}
+-
+-final notificationPermissionProvider = NotifierProvider<
+-    NotificationPermissionNotifier, NotificationPermissionState>(
+-  NotificationPermissionNotifier.new,
+-);
+\ No newline at end of file
++import 'package:flutter/material.dart';import 'package:flutter_riverpod/flutter_riverpod.dart';class NotificationPermissionState {const NotificationPermissionState({this.enabled=false,this.loading=false});final bool enabled;final bool loading;NotificationPermissionState copyWith({bool? enabled,bool? loading})=>NotificationPermissionState(enabled:enabled??this.enabled,loading:loading??this.loading);}class NotificationPermissionNotifier extends Notifier<NotificationPermissionState>{@override NotificationPermissionState build()=>const NotificationPermissionState();Future<void> load() async{}Future<void> refresh() async{}Future<void> requestPermission(BuildContext context) async{ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Notifications are available in the Android app.')));}}final notificationPermissionProvider=NotifierProvider<NotificationPermissionNotifier,NotificationPermissionState>(NotificationPermissionNotifier.new);
+\ No newline at end of file
+diff --git a/lib/features/splash/presentation/splash_screen.dart b/lib/features/splash/presentation/splash_screen.dart
+index f33ff0f..a8732bf 100644
+--- a/lib/features/splash/presentation/splash_screen.dart
++++ b/lib/features/splash/presentation/splash_screen.dart
+@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
+ import 'package:flutter/services.dart';
+ import 'package:flutter_riverpod/flutter_riverpod.dart';
+ import 'package:go_router/go_router.dart';
+-import 'package:google_mobile_ads/google_mobile_ads.dart';
++
+ import 'package:hive_ce_flutter/hive_flutter.dart';
+ import 'package:roll_dice/services/app_review.dart';
+ import 'package:roll_dice/services/notification_service.dart';
+diff --git a/lib/core/theme/app_theme.dart b/lib/core/theme/app_theme.dart
+index 3338a2c..75694d0 100644
+--- a/lib/core/theme/app_theme.dart
++++ b/lib/core/theme/app_theme.dart
+@@ -173,7 +173,7 @@ abstract final class AppTheme {
+       pageTransitionsTheme: const PageTransitionsTheme(
+         builders: {
+           TargetPlatform.android: FadeForwardsPageTransitionsBuilder(),
+-          TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
++          TargetPlatform.iOS: FadeForwardsPageTransitionsBuilder(),
+         },
+       ),
+     );

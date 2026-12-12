@@ -10,6 +10,14 @@
   },
   "rewrites": [
     {
+      "source": "/play/roll-dice",
+      "destination": "/play/roll-dice.html"
+    },
+    {
+      "source": "/play/hole-in",
+      "destination": "/play/hole-in.html"
+    },
+    {
       "source": "/play/fruit-merge-drop",
       "destination": "/play/fruit-merge-drop.html"
     },

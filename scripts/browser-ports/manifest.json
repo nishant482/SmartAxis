@@ -30,5 +30,19 @@
     "flutter": "3.50.2",
     "dart": "3.14.2",
     "patch": "scripts/browser-ports/emoji-match.patch"
+  },
+  {
+    "slug": "roll-dice",
+    "sourceRepository": "Ayush-Garg-1/RollDice",
+    "revision": "f1f90e3c3239835b51b1cc6b76d9c01c539ae1c4",
+    "flutter": "3.50.2",
+    "dart": "3.14.2",
+    "patch": "scripts/browser-ports/roll-dice.patch"
+  },
+  {
+    "slug": "hole-in",
+    "sourceRepository": "Ayush-Garg-1/CityInHole",
+    "revision": "fde1ee5f038749570b60bc477b838f0735589dc6",
+    "runtime": "Original Three.js game with browser bridge adapter"
   }
 ]

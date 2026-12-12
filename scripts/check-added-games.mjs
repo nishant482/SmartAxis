@@ -1,0 +1,36 @@
+import {chromium} from 'playwright'
+import assert from 'node:assert/strict'
+const base=process.env.BROWSER_BASE_URL||'http://127.0.0.1:5173'
+const browser=await chromium.launch({headless:true,executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',args:['--disable-gpu','--enable-unsafe-swiftshader']})
+const page=await browser.newPage({viewport:{width:1000,height:640}}),errors=[]
+page.on('pageerror',error=>errors.push(error.message))
+try{
+ await page.goto(base+'/playable/roll-dice/index.html',{waitUntil:'domcontentloaded'})
+ await page.locator('flutter-view').waitFor({timeout:60000})
+ await page.locator('#game-startup').waitFor({state:'detached',timeout:60000})
+ await page.waitForTimeout(5500)
+ await page.locator('flt-semantics-placeholder').evaluateAll(elements=>elements.forEach(element=>element.click()))
+ await page.getByRole('button',{name:'Continue',exact:true}).click({force:true})
+ await page.getByRole('button',{name:'Roll dice button',exact:true}).click({force:true})
+ await page.waitForTimeout(1800)
+ await page.getByRole('button',{name:/^History/}).click({force:true})
+ await page.waitForTimeout(700)
+ assert.match(await page.locator('body').innerText(),/Dice \d\. Total \d/,'a real dice roll is saved in history')
+ console.log('Roll Dice: language selection, actual roll and saved history passed.')
+ await page.setViewportSize({width:800,height:500})
+ await page.goto(base+'/playable/hole-in/index.html',{waitUntil:'domcontentloaded'})
+ await page.waitForFunction(()=>window.CIH?.mode==='play',null,{timeout:60000})
+ await page.waitForFunction(()=>window.CIH?.session?.countdown<=0,null,{timeout:60000})
+ const before=await page.evaluate(()=>({x:window.CIH.session.player.x,y:window.CIH.session.player.y}))
+ await page.mouse.move(350,260);await page.mouse.down();await page.mouse.move(500,320,{steps:12})
+ await page.waitForFunction(origin=>Math.hypot(window.CIH.session.player.x-origin.x,window.CIH.session.player.y-origin.y)>.2,before,{timeout:15000})
+ await page.mouse.up()
+ const after=await page.evaluate(()=>({x:window.CIH.session.player.x,y:window.CIH.session.player.y}))
+ assert.ok(Math.hypot(after.x-before.x,after.y-before.y)>.2,'drag input moves the hole')
+ await page.keyboard.press('Escape')
+ await page.getByRole('heading',{name:'Paused',exact:true}).waitFor()
+ await page.getByRole('button',{name:'Resume',exact:true}).click({force:true})
+ assert.equal(await page.evaluate(()=>window.CIH.session.paused),false)
+ assert.deepEqual(errors,[])
+ console.log('Hole In: original 3D scene, drag movement, pause and resume passed.')
+}finally{await browser.close()}
