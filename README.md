@@ -152,3 +152,9 @@ The owner-selected catalogue contains 29 exact Google Play packages in src/data/
 Browser games use original owner source ports, isolated saves and a shared CanvasKit renderer. See scripts/browser-ports/README.md for source revisions and rebuild instructions.
 
 The homepage and /play contain nine browser games, with Offline Games / Play Store Games tabs. /games retains the 29 exact Play Store titles. Desktop navigation uses a labelled 224px sidebar; mobile uses a dismissible drawer. Games start directly from catalogue cards, with a loading indicator, wide view, restart, fullscreen and close controls.
+
+## Theme and Google tags
+
+Light is the default theme; the header toggle saves an optional dark preference under smartxapp:theme. theme-init.js runs before the app styles to restore it without a dark flash on fresh visits. Desktop navigation can collapse; mobile navigation stays a labelled drawer.
+
+The existing GA4 Google tag G-5B8S4H1W11 remains active when VITE_GTM_CONTAINER_ID is blank. To use Google Tag Manager, configure that GA4 Google tag in the owner’s web container, then set its real GTM- container ID in Vercel and redeploy. GTM replaces the direct Google tag loader, avoiding duplicate page views. Admin/contact documents exclude GTM; entering those routes from a tracked document forces a fresh load. A GTM account, published container and Search Console indexing requests require the owner’s signed-in access; a deployment does not perform those account actions.

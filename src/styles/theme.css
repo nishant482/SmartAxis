@@ -1,0 +1,88 @@
+/* A white arcade by default, with the same layout in the optional dark theme. */
+:root[data-theme=light]{color-scheme:light;background:#f6f7fb;color:#252638;--portal-surface:#fff;--portal-border:#e7e8f0;--portal-ink:#292a40;--portal-muted:#70748a;--portal-accent:#7152dc;--portal-hover:#f4f1ff;--portal-selected:#eee8ff}
+:root[data-theme=dark]{color-scheme:dark;--portal-surface:#181820;--portal-border:#2a2938;--portal-ink:#eee9fa;--portal-muted:#aaa5bc;--portal-accent:#b99be9;--portal-hover:#26212f;--portal-selected:#30243f}
+html[data-theme=light] body{background:#f6f7fb;color:#252638}
+.theme-toggle,.desktop-sidebar-toggle{display:inline-flex;align-items:center;justify-content:center;gap:8px;flex:none;height:39px;padding:0 12px;border:1px solid var(--portal-border);border-radius:11px;background:var(--portal-surface);color:var(--portal-ink);font-size:11px;font-weight:650;cursor:pointer}
+.theme-toggle:hover,.desktop-sidebar-toggle:hover{background:var(--portal-hover);border-color:var(--portal-accent)}
+.desktop-sidebar-toggle{width:36px;padding:8px;flex-direction:column;gap:4px;border:0}
+.desktop-sidebar-toggle span{display:block;width:19px;height:2px;background:currentColor;border-radius:2px}
+.desktop-sidebar-toggle span:nth-child(2){width:13px;align-self:flex-start}
+.portal-topbar{gap:18px}
+.portal-sidebar.restored-sidebar{padding:19px 12px;background:var(--portal-surface);border-right:1px solid var(--portal-border);scrollbar-width:thin;scrollbar-color:var(--portal-border) transparent}
+.restored-sidebar .rail-item>a,.restored-sidebar .rail-item>button{border:0;min-height:45px;border-radius:10px;color:var(--portal-muted);font-size:12px;transition:background .15s,color .15s}
+.restored-sidebar .rail-item svg{color:var(--portal-accent);width:21px;height:21px}
+.restored-sidebar .rail-item>a.selected,.restored-sidebar .rail-item>button[aria-pressed=true]{background:var(--portal-selected);color:var(--portal-accent);font-weight:750}
+.restored-sidebar .rail-item>a.selected svg,.restored-sidebar .rail-item>button[aria-pressed=true] svg{color:var(--portal-accent)}
+.restored-sidebar .rail-item>a:hover,.restored-sidebar .rail-item>button:hover{background:var(--portal-hover);color:var(--portal-accent)}
+.restored-sidebar .rail-separated{border-color:var(--portal-border)}
+.sidebar-section-label{color:var(--portal-muted);font-size:9px;letter-spacing:1.2px;padding-top:28px}
+html[data-theme=light] .light-site.gaming-site{background:#f6f7fb;color:#292a40;--game-paper:#f6f7fb;--game-ink:#292a40;--game-muted:#70748a;--game-orange:#7152dc;--line:#e7e8f0;--ink:#292a40;--muted:#70748a}
+html[data-theme=light] .gaming-site h1,html[data-theme=light] .gaming-site h2,html[data-theme=light] .gaming-site h3{color:#292a40}
+html[data-theme=light] .gaming-site p{color:#70748a}
+html[data-theme=light] .gaming-site em{color:#7152dc}
+html[data-theme=light] .portal-header{background:#fff;border-color:#e7e8f0;box-shadow:0 2px 12px #27233b04}
+html[data-theme=light] .gaming-brand{color:#27283e}
+html[data-theme=light] .gaming-brand-icon{background:#7952e8;color:#fff}
+html[data-theme=light] .gaming-brand-sub{color:#77738d}
+html[data-theme=light] .portal-menu-toggle{color:#625d79}
+html[data-theme=light] .portal-menu-toggle span{background:currentColor}
+html[data-theme=light] .portal-menu-toggle:hover{background:#f3efff}
+html[data-theme=light] .portal-search{background:#f5f6fa;border-color:#e9eaf2;box-shadow:none}
+html[data-theme=light] .portal-search input{color:#36364c}
+html[data-theme=light] .portal-search input::placeholder{color:#777c91}
+html[data-theme=light] .portal-search button,html[data-theme=light] .portal-search svg{color:#77708d}
+html[data-theme=light] .portal-search:focus-within{border-color:#a58be9;box-shadow:0 0 0 3px #7952e810}
+html[data-theme=light] .portal-online-button{background:#7450df;color:#fff}
+html[data-theme=light] .portal-online-button:hover{background:#603aca}
+html[data-theme=light] .platform-tabs a{color:#727188;border-color:#e4e3ee;background:#fff}
+html[data-theme=light] .platform-tabs a[aria-current=page]{background:#ece6fc;color:#6743ca;border-color:#ddd1f8}
+html[data-theme=light] .platform-tabs a:hover{color:#6743ca;border-color:#a68ce8}
+html[data-theme=light] .store-tab-mark{color:#45a573}
+html[data-theme=light] .gaming-site .game-art{background:#fff!important;border-color:#e6e4ee;box-shadow:0 3px 10px #34304d0d}
+html[data-theme=light] .gaming-site .game-card:hover .game-art{border-color:#a58be9;box-shadow:0 8px 20px #6743ca16}
+html[data-theme=light] .gaming-site .game-card h3{color:#303044}
+html[data-theme=light] .gaming-site .portal-title-logo{box-shadow:0 2px 5px #24213b16}
+html[data-theme=light] .card-studio{color:#77748a}
+html[data-theme=light] .card-play-badge{background:#eee8fd;color:#7952dc}
+html[data-theme=light] .portal-footer{background:#f6f7fb;border-color:#e7e8f0;color:#77748a}
+html[data-theme=light] .portal-footer a{color:#69617c}
+html[data-theme=light] .gaming-site .gaming-button{background:#7450df;color:#fff}
+html[data-theme=light] .gaming-site .gaming-outline-button{background:#fff;border-color:#ddd4ef;color:#7152dc}
+html[data-theme=light] .support-panel,html[data-theme=light] .gaming-empty,html[data-theme=light] .gaming-site .legal-copy{background:#fff;border-color:#e5dfef;color:#626479}
+html[data-theme=light] .gaming-site .legal-copy p,html[data-theme=light] .gaming-site .legal-copy li{color:#626479}
+html[data-theme=light] .gaming-site .legal-copy a,html[data-theme=light] .support-panel>a{color:#6743ca}
+html[data-theme=light] .legal-copy strong,html[data-theme=light] .support-faq summary{color:#373247}
+html[data-theme=light] .support-faq details,html[data-theme=light] .gaming-about-values,html[data-theme=light] .gaming-about-cta{border-color:#e5dfef}
+html[data-theme=light] .support-faq p,html[data-theme=light] .gaming-about-values p,html[data-theme=light] .gaming-page-intro p{color:#70748a}
+html[data-theme=light] .player-box{border-color:#dddde8;background:#fff;box-shadow:0 3px 16px #34304d08}
+html[data-theme=light] .gaming-site .wide-stage{background:#eeeaf7}
+html[data-theme=light] .stage-backdrop{background:radial-gradient(circle at 50% 30%,#d7c8ed66,transparent 65%),radial-gradient(#d4cce0 1px,transparent 1px);background-size:auto,22px 22px}
+html[data-theme=light] .player-actionbar{background:#fff}
+html[data-theme=light] .player-actions button,html[data-theme=light] .player-actions a{background:#f2eff9;color:#675b7d}
+html[data-theme=light] .player-actions button:hover,html[data-theme=light] .player-actions a:hover{background:#e9e1f7;color:#6743ca}
+html[data-theme=light] .player-help{background:#fff;border-color:#e5dfef}
+html[data-theme=light] .player-help summary,html[data-theme=light] .player-help>a,html[data-theme=light] .play-next-all{color:#7152dc}
+html[data-theme=light] .player-help dt{color:#777087}
+html[data-theme=light] .player-help dd{color:#474057}
+html[data-theme=light] .player-help dl>div{border-color:#ede8f5}
+html[data-theme=light] .wide-stage .player-loading{background:#f6f3fd;color:#777087}
+html[data-theme=light] .player-loading>strong{color:#393047}
+html[data-theme=light] .stage-start,html[data-theme=light] .player-loading>button{background:#7450df;color:#fff;border-color:#8f72dc}
+html[data-theme=light] .stage-start:hover{background:#603aca}
+html[data-theme=light] .gaming-site a:focus-visible,html[data-theme=light] .gaming-site button:focus-visible{outline-color:#7952dc}
+@media(min-width:761px){
+ .portal-header.is-collapsed .restored-sidebar{width:84px;padding-inline:12px}
+ .portal-header.is-collapsed .rail-item>a,.portal-header.is-collapsed .rail-item>button{width:59px;padding-inline:12px;justify-content:center}
+ .portal-header.is-collapsed .rail-label,.portal-header.is-collapsed .sidebar-section-label{display:none}
+ .portal-header.is-collapsed+main,.portal-header.is-collapsed~.portal-footer{margin-left:84px}
+}
+@media(max-width:760px){
+ .desktop-sidebar-toggle{display:none}
+ .theme-toggle{width:33px;height:33px;border-radius:9px;padding:0;margin-left:auto}
+ .theme-toggle>span{display:none}
+ .portal-topbar{gap:10px}
+ .portal-online-button{margin-left:0}
+ .portal-search{order:5}
+}
+@media(max-width:370px){.portal-topbar{gap:7px}.theme-toggle{width:29px;height:31px}.portal-online-button{padding-inline:9px;font-size:9px}}
+@media(prefers-reduced-motion:reduce){.restored-sidebar .rail-item>a,.restored-sidebar .rail-item>button{transition:none}}

@@ -19,11 +19,11 @@ function documentFor(route,content) {
     <meta property="og:title" content="${escape(m.title)}" />
     <meta property="og:description" content="${escape(m.description)}" />
     <meta property="og:url" content="${escape(m.canonical)}" />
-    <meta property="og:image" content="${siteUrl}/social-card.png" />
+    <meta property="og:image" content="${escape(m.image||siteUrl+'/social-card.png')}" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="${escape(m.title)}" />
     <meta name="twitter:description" content="${escape(m.description)}" />
-    <meta name="twitter:image" content="${siteUrl}/social-card.png" />
+    <meta name="twitter:image" content="${escape(m.image||siteUrl+'/social-card.png')}" />
     <script id="structured-data" type="application/ld+json">${JSON.stringify(structuredData(route,m)).replaceAll('<','\\u003c')}</script>`
   return template.replace(/<title>.*?<\/title>/s,'').replace(/<meta name="description"[^>]*>/,'').replace('</head>',`${head}</head>`).replace('<div id="root"></div>',`<div id="root">${content}</div>`)
 }
@@ -36,5 +36,5 @@ await writeFile('dist/404.html',documentFor('/404',render('/404')))
 // Dynamic project/admin routes retain the client shell without a misleading
 // homepage canonical or homepage content.
 await writeFile('dist/shell.html',template)
-await writeFile('dist/sitemap-pages.xml',`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${gamingSitemapRoutes.map(route=>`<url><loc>${siteUrl}${route==='/'?'':route}</loc></url>`).join('')}</urlset>`)
+await writeFile('dist/sitemap-pages.xml',`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">${gamingSitemapRoutes.map(route=>{const metadata=metadataFor(route);return `<url><loc>${escape(metadata.canonical)}</loc>${metadata.image&&!metadata.image.endsWith('/social-card.png')?`<image:image><image:loc>${escape(metadata.image)}</image:loc></image:image>`:''}</url>`}).join('')}</urlset>`)
 console.log(`Prerendered ${Object.keys(pageMetadata).length} public pages and 404.`)

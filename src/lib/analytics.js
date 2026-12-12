@@ -1,4 +1,5 @@
 import { initializeClarity } from './clarity'
+import { initializeTagManager } from './tag-manager'
 
 export const measurementId = 'G-5B8S4H1W11'
 let initialized = false
@@ -13,6 +14,8 @@ export function setAnalyticsPage(path) {
 
 export function initializeAnalytics(path) {
   initializeClarity(path)
+  // A configured GTM container owns the Google tag; do not load it twice.
+  if (initializeTagManager(path)) { setAnalyticsPage(path); return }
   if (!setAnalyticsPage(path) || initialized) return
   initialized = true
   window.dataLayer = window.dataLayer || []

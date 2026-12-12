@@ -4,7 +4,7 @@ import { androidGames,browserGames } from '../src/data/games.js'
 const base=process.env.BROWSER_BASE_URL||'http://127.0.0.1:5173'
 const browser=await chromium.launch({headless:true,executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',args:['--disable-gpu']})
 const errors=[]
-const page=await browser.newPage()
+const page=await browser.newPage({colorScheme:'dark'})
 page.on('pageerror',error=>errors.push(error.message))
 try{
  for(const width of [1440,768,390,320]){
@@ -13,7 +13,7 @@ try{
    await page.goto(base+route,{waitUntil:'domcontentloaded'})
    await page.locator('h1').waitFor()
    assert.equal(await page.locator('h1').count(),1,route)
-   assert.equal(await page.locator('.gaming-site').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(16, 16, 24)','dark theme on '+route)
+   assert.equal(await page.locator('.gaming-site').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(246, 247, 251)','default light theme on '+route)
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,route+' overflow at '+width)
    assert.equal(await page.locator('header.gaming-header a[href="/websites"]').count(),0)
    if(route.startsWith('/play/')){
@@ -54,8 +54,23 @@ try{
   if(width>760){
    assert.equal(await page.locator('.icon-sidebar').evaluate(el=>el.getBoundingClientRect().width),224)
    assert.equal(await page.locator('.icon-sidebar').evaluate(el=>el.getBoundingClientRect().width),224)
-   assert.equal(await page.evaluate(()=>document.body.style.overflow),'','desktop expansion does not lock scrolling')
+   await page.getByRole('button',{name:'Collapse sidebar',exact:true}).click()
+   assert.equal(await page.locator('.icon-sidebar').evaluate(el=>el.getBoundingClientRect().width),84)
+   await page.getByRole('button',{name:'Expand sidebar',exact:true}).click()
+   assert.equal(await page.locator('.icon-sidebar').evaluate(el=>el.getBoundingClientRect().width),224)
+   assert.equal(await page.evaluate(()=>document.body.style.overflow),'','desktop collapse does not lock scrolling')
    await page.keyboard.press('Escape')
+  }
+  if(width===1440||width===390){
+   await page.getByRole('button',{name:'Switch to dark theme',exact:true}).click()
+   assert.equal(await page.locator('html').getAttribute('data-theme'),'dark')
+   await page.reload({waitUntil:'domcontentloaded'})
+   assert.equal(await page.locator('html').getAttribute('data-theme'),'dark','dark preference survives reload')
+   assert.equal(await page.locator('.gaming-site').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(16, 16, 24)')
+   await page.getByRole('button',{name:'Switch to light theme',exact:true}).click()
+   await page.reload({waitUntil:'domcontentloaded'})
+   assert.equal(await page.locator('html').getAttribute('data-theme'),'light','light preference survives reload')
+   await page.screenshot({path:'qa/light-'+width+'.png',fullPage:true})
   }
   if(width<=390){
    const columns=await page.locator('.gaming-grid').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length)
@@ -102,5 +117,5 @@ try{
  await page.locator('.stage-frame.is-ready').waitFor({timeout:60000})
  await page.screenshot({path:'qa/new-player-desktop.png',fullPage:true})
  assert.deepEqual(errors,[])
- console.log('Gaming browser checks passed: 4 widths, 15 routes, dark theme, single-image cards, two platform tabs and correct destinations, restored text sidebar, search, 3 mobile columns, menu and real game launch.')
+ console.log('Gaming browser checks passed: 4 widths, 15 routes, default light theme, persistent light/dark toggle, single-image cards, two platform tabs and correct destinations, restored text sidebar, search, 3 mobile columns, menu and real game launch.')
 }finally{await browser.close()}

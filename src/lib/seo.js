@@ -19,9 +19,9 @@ export const pageMetadata = {
   '/privacy': ['Privacy Policy | SmartXApp Studio', 'Read the SmartXApp Studio privacy policy for Google Play apps, games and wallpapers, including data use, advertising, permissions and privacy requests.'],
   '/terms': ['Website & Game Information | SmartXApp Studio', 'Information about using SmartXApp Studio games, browser progress, Google Play links and player support.'],
 }
-for(const game of browserGames)pageMetadata[game.playPath]=[`Play ${game.browserTitle||game.title} Online | SmartXApp Studio`,game.instructions]
+for(const game of browserGames){const title=game.browserTitle||game.title;pageMetadata[game.playPath]=[`Play ${title} Online Free | SmartXApp Studio`,`Play ${title} free in your browser. ${game.instructions.split('. ')[0]}. No app download needed.`]}
 for(const page of devotionalPages)pageMetadata[page.path]=[page.seoTitle,page.description]
-pageMetadata['/apps/games']=['Android Puzzle & Casual Games | SmartXApp Studio','Explore Fruit Drop, block puzzles, emoji games and more Android games from SmartAxis. Open official Google Play links and see clearly marked testing games.']
+pageMetadata['/apps/games']=['Android Puzzle & Casual Games | SmartXApp Studio','Explore official Android puzzle, emoji, fruit merge, arcade and board games by SmartXApp Studio. Visit Google Play to download each game.']
 for (const service of services) pageMetadata[`/services/${service.slug}`] = [`${service.title} Services in India | SmartXApp Studio`, service.detail]
 for (const project of portfolio.filter(project=>project.id!=='sanatan-bhakti')) pageMetadata[`/portfolio/${project.id}`] = [`${project.displayTitle||project.title} | SmartXApp Studio`,project.summary||project.description]
 pageMetadata['/portfolio/fruit-drop'][0]='Fruit Drop: Juicy Merge Blast | SmartXApp Studio'
@@ -30,10 +30,13 @@ pageMetadata['/portfolio/arrow-blast'][0]='Arrow Puzzle: Arrow Blast | SmartXApp
 
 export function metadataFor(path) {
   const info = pageMetadata[path]
+  const game=browserGames.find(game=>game.playPath===path)
+  const androidGame=androidGames.find(game=>path==='/portfolio/'+game.id)
+  const image=game?siteUrl+(game.browserFeatureGraphic||game.featureGraphic||game.image):androidGame?siteUrl+androidGame.featureGraphic:siteUrl+'/social-card.png'
   if(path==='/portfolio')return {...metadataFor('/websites'),canonical:siteUrl+'/websites'}
   if(/^\/portfolio\/[a-f\d]{24}$/i.test(path))return {title:'Project Details | SmartXApp Studio',description:'Explore this SmartXApp Studio project, its design and development details, and the live project link.',canonical:siteUrl+path,noindex:false}
   if(/^\/blogs\/[a-z0-9]+(?:-[a-z0-9]+)*$/.test(path))return {title:'Article | SmartXApp Studio Blog',description:'Articles and updates from SmartXApp Studio.',canonical:siteUrl+path,noindex:false}
-  return {title: info?.[0] || (path.startsWith('/admin') ? 'Admin | SmartXApp Studio' : 'Page not found | SmartXApp Studio'), description:info?.[1] || 'SmartXApp Studio website.', canonical:siteUrl+(path==='/'?'':path), noindex:!info}
+  return {image,title: info?.[0] || (path.startsWith('/admin') ? 'Admin | SmartXApp Studio' : 'Page not found | SmartXApp Studio'), description:info?.[1] || 'SmartXApp Studio website.', canonical:siteUrl+(path==='/'?'':path), noindex:!info}
 }
 export function structuredData(path, metadata) {
   const organization = {'@type':'Organization','@id':`${siteUrl}/#organization`,name:'SmartXApp Studio',url:siteUrl,logo:`${siteUrl}/favicon.svg`,sameAs:['https://play.google.com/store/apps/developer?id=SmartAxis']}
@@ -51,15 +54,16 @@ export function structuredData(path, metadata) {
     graph.push({'@type':'BreadcrumbList',itemListElement:crumbs.map(([name,url],index)=>({'@type':'ListItem',position:index+1,name,item:siteUrl+url}))})
   }
   if(path==='/apps/games')graph.push({'@type':'ItemList',name:'Android games by SmartXApp Studio',itemListElement:androidGames.filter(app=>app.genre==='Games').map((app,index)=>({'@type':'ListItem',position:index+1,name:app.title,url:app.link}))})
-  if(['/games','/play','/'].includes(path)){const games=path==='/games'?androidGames:browserGames;graph.push({'@type':'ItemList',name:path==='/games'?'Google Play games by SmartXApp Studio':'Browser games by SmartXApp Studio',itemListElement:games.map((game,index)=>({'@type':'ListItem',position:index+1,name:game.title,url:path==='/games'?game.link:siteUrl+game.playPath}))})}
+  if(['/games','/play','/'].includes(path)){const games=path==='/games'?androidGames:browserGames;graph.push({'@type':'ItemList',name:path==='/games'?'Google Play games by SmartXApp Studio':'Browser games by SmartXApp Studio',itemListElement:games.map((game,index)=>({'@type':'ListItem',position:index+1,name:path==='/games'?game.title:game.browserTitle||game.title,url:path==='/games'?game.link:siteUrl+game.playPath}))})}
   const androidGame=androidGames.find(game=>path==='/portfolio/'+game.id)
   if(androidGame)graph.push({'@type':'SoftwareApplication',name:androidGame.title,operatingSystem:'Android',applicationCategory:androidGame.genre==='Games'?'GameApplication':'LifestyleApplication',url:metadata.canonical,installUrl:androidGame.link,image:siteUrl+androidGame.image,publisher:{'@id':organization['@id']}})
   const browserGame=browserGames.find(game=>game.playPath===path)
-  if(browserGame)graph.push({'@type':'VideoGame',name:browserGame.browserTitle||browserGame.title,url:metadata.canonical,image:siteUrl+(browserGame.featureGraphic||browserGame.image),description:metadata.description,genre:[browserGame.category],gamePlatform:'Web browser',isAccessibleForFree:true,publisher:{'@id':organization['@id']}})
+  if(browserGame)graph.push({'@type':'VideoGame',name:browserGame.browserTitle||browserGame.title,url:metadata.canonical,image:siteUrl+(browserGame.browserFeatureGraphic||browserGame.featureGraphic||browserGame.image),description:metadata.description,genre:[browserGame.category],gamePlatform:'Web browser',isAccessibleForFree:true,publisher:{'@id':organization['@id']}})
   if(!devotional){
     const project=portfolio.find(project=>path===`/portfolio/${project.id}`)
     const crumbs=[['Home','/']]
     if(service)crumbs.push(['Services','/services'],[service.title,path])
+    else if(androidGame)crumbs.push(['Play Store Games','/games'],[androidGame.title,path])
     else if(project)crumbs.push([project.category==='Mobile apps'?'Apps':'Websites',project.category==='Mobile apps'?'/apps':'/websites'],[project.displayTitle||project.title,path])
     else if(browserGame)crumbs.push(['Play online','/play'],[browserGame.browserTitle||browserGame.title,path])
     else if(path==='/apps/games')crumbs.push(['Apps','/apps'],['Games',path])
@@ -83,7 +87,7 @@ export function updateMetadata(path, overrides={}) {
   set('meta[name="description"]',{name:'description',content:metadata.description})
   set('meta[name="robots"]',{name:'robots',content:metadata.noindex?'noindex, follow':'index, follow, max-image-preview:large'})
   set('link[rel="canonical"]',{rel:'canonical',href:metadata.canonical})
-  for(const [key,value] of Object.entries({title:metadata.title,description:metadata.description,url:metadata.canonical,type:'website',site_name:'SmartXApp Studio',image:`${siteUrl}/social-card.png`}))set(`meta[property="og:${key}"]`,{property:`og:${key}`,content:value})
+  for(const [key,value] of Object.entries({title:metadata.title,description:metadata.description,url:metadata.canonical,type:'website',site_name:'SmartXApp Studio',image:metadata.image||`${siteUrl}/social-card.png`}))set(`meta[property="og:${key}"]`,{property:`og:${key}`,content:value})
   for(const [key,value] of Object.entries({card:'summary_large_image',title:metadata.title,description:metadata.description,image:`${siteUrl}/social-card.png`}))set(`meta[name="twitter:${key}"]`,{name:`twitter:${key}`,content:value})
   let schema=document.getElementById('structured-data')
   if(!schema){schema=document.createElement('script');schema.id='structured-data';schema.type='application/ld+json';document.head.appendChild(schema)}

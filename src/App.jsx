@@ -96,3 +96,5 @@ import './styles/dark-portal.css'
 import './styles/navigation.css'
 import './styles/player-stage.css'
 import './styles/sidebar-restored.css'
+
+import './styles/theme.css'

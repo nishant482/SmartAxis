@@ -4,8 +4,18 @@ import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { createApp } from '../server/app.mjs'
 import { devotionalPages,bhaktiStoreUrl } from '../src/data/devotional.js'
-import { pageMetadata, siteUrl } from '../src/lib/seo.js'
+import { pageMetadata, siteUrl,metadataFor,structuredData } from '../src/lib/seo.js'
 import { androidGames,browserGames } from '../src/data/games.js'
+
+test('browser and Android editions have matching artwork, names and breadcrumbs',()=>{
+  const browser=metadataFor('/play/emoji-quiz'),store=metadataFor('/portfolio/guess-emoji')
+  assert.equal(browser.image,siteUrl+'/games/emoji-quiz-feature.webp')
+  assert.notEqual(browser.image,store.image)
+  assert.match(browser.title,/Emoji Quiz Online Free/)
+  const crumbs=structuredData('/portfolio/guess-emoji',store)['@graph'].find(item=>item['@type']==='BreadcrumbList')
+  assert.equal(crumbs.itemListElement[1].item,siteUrl+'/games')
+  assert.equal(crumbs.itemListElement[1].name,'Play Store Games')
+})
 
 test('prerendered routes, metadata, sitemap and crawler responses', async()=>{
   const db={collection:()=>({find:filter=>{
