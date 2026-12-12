@@ -1,5 +1,6 @@
 ﻿import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import sharp from 'sharp'
 import { stat } from 'node:fs/promises'
 import { androidGames,studioGames } from '../src/data/games.js'
 import { portfolio } from '../src/data/portfolio.js'
@@ -13,6 +14,10 @@ test('owner-selected Play Store catalogue has all 16 correct links and real loca
   assert.equal(game.link,'https://play.google.com/store/apps/details?id='+game.packageId)
   assert.ok((await stat('public'+game.image)).size>0)
   assert.ok((await stat('public'+game.cover)).size>0)
+  const dimensions=await sharp('public'+game.cover).metadata()
+  assert.equal(dimensions.width,game.artWidth)
+  assert.equal(dimensions.height,game.artHeight)
+  if(['hole-in','water-sort','hungry-ball','rotate-rings'].includes(game.id))assert.ok(dimensions.height/dimensions.width>1.7,'original portrait artwork must not be cropped into landscape')
   const detail=portfolio.find(item=>item.id===game.id)
   assert.equal(detail?.link,game.link,'detail page must use the current published package')
   assert.equal(detail?.title,game.title)

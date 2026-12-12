@@ -1,6 +1,36 @@
-import { Link } from '../lib/router'
+﻿import { Link } from '../lib/router'
 import { androidGames } from '../data/games'
 import GameCollection from '../components/GameCollection'
-const find=id=>androidGames.find(g=>g.id===id)
-function HeroTile({id,className=''}){const game=find(id);return <a className={'mosaic-tile '+className} href={game.link} target="_blank" rel="noopener noreferrer"><img src={game.cover} alt={game.title+' official artwork'} fetchPriority={id==='hungry-ball'?'high':'auto'} width="1000" height="600"/><span><small>{game.category.toUpperCase()}</small><strong>{game.title}</strong></span><i aria-hidden="true">+</i></a>}
-export default function Home(){return <div className="portal-home"><section className="portal-hero"><div className="gaming-container portal-hero-inner"><div className="portal-hero-copy"><span className="gaming-kicker"><i/>WELCOME TO YOUR PLAY PLACE</span><h1>Good games.<br/><em>Great escapes.</em></h1><p>Find a new favourite. Beat one more level. Make a little room for a lot of fun.</p><div className="gaming-actions"><a href="#discover" className="gaming-button">Explore our games</a><Link to="/play" className="portal-secondary"><span aria-hidden="true">&#9654;</span>Play online</Link></div><div className="portal-hero-bottom"><span className="hero-icon-stack">{['hole-in','rotate-rings','water-sort'].map(id=><img key={id} src={find(id).image} alt="" width="34" height="34"/>)}</span><span>Puzzles, adventures & little everyday wins.</span></div></div><div className="feature-mosaic"><HeroTile id="hungry-ball" className="mosaic-main"/><HeroTile id="hole-in"/><HeroTile id="rotate-rings"/></div></div></section><div className="gaming-container"><section className="portal-browser"><div className="portal-browser-image"><img src="/games/magnet-shift.webp" alt="MAGNET SHIFT robot in the magnetic laboratory" width="1400" height="788"/></div><div className="portal-browser-copy"><span className="portal-live"><i/>PLAY RIGHT HERE</span><h2>Meet your next adventure.</h2><p>MAGNET SHIFT. 30 magnetic puzzles. Zero downloads.</p></div><Link to="/play/magnet-shift" className="gaming-button"><span aria-hidden="true">&#9654;</span>Play free</Link></section></div><section className="gaming-section gaming-container" id="discover"><div className="gaming-section-heading"><div><span className="gaming-kicker">THE SMARTXAPP COLLECTION</span><h2>What are you in the mood for?</h2><p>Something clever, something chaotic, or just something fun.</p></div><span className="collection-label">MADE BY SMARTXAPP STUDIO</span></div><GameCollection androidOnly/></section><section className="portal-studio"><div className="gaming-container portal-studio-inner"><span className="portal-studio-symbol" aria-hidden="true">&#10035;</span><div><span className="gaming-kicker">INDEPENDENT MINDS. PLAYFUL WORLDS.</span><h2>Serious about<br/><em>having fun.</em></h2><p>We're a small game studio with a big soft spot for good puzzles and colourful adventures. We make the things we love to play.</p><Link to="/about" className="gaming-outline-button">Get to know the studio</Link></div><div className="studio-icon-wall">{['water-sort','worm-fight','fruit-drop','emoji-puzzle'].map(id=><img key={id} src={find(id).image} alt={find(id).title} loading="lazy" width="110" height="110"/>)}</div></div></section></div>}
+
+const gameById = id => androidGames.find(game => game.id === id)
+function Spotlight({ id }) {
+  const game = gameById(id)
+  return <a href={game.link} target="_blank" rel="noopener noreferrer" className="cabinet-poster">
+    <img src={game.cover} alt={game.title + ' complete official artwork'} width={game.artWidth} height={game.artHeight} fetchPriority="high" />
+    <span>{game.title}</span>
+  </a>
+}
+export default function Home() {
+  return <div className="arcade-home">
+    <section className="arcade-hero">
+      <div className="gaming-container arcade-hero-inner">
+        <div className="arcade-hero-copy">
+          <span className="arcade-eyebrow"><span aria-hidden="true">✳</span> SMALL STUDIO. BIG PLAY ENERGY.</span>
+          <h1>PRESS PLAY.<br /><em>GET LOST.</em></h1>
+          <p>Big puzzles. Tiny victories. Ridiculously good breaks. <br />Your next favourite game is waiting.</p>
+          <div className="arcade-hero-actions"><Link to="/play/magnet-shift" className="gaming-button"><span aria-hidden="true">▶</span> PLAY IN BROWSER</Link><a href="#discover" className="gaming-outline-button">EXPLORE GAMES</a></div>
+          <div className="arcade-platforms"><span>ANDROID</span><span>WEB BROWSER</span><span>ALL PLAY. NO BORING.</span></div>
+        </div>
+        <div className="hero-cabinet">
+          <div className="cabinet-top"><span><i /><i /><i /></span><strong>THE GOOD STUFF</strong><span>FEATURED</span></div>
+          <div className="cabinet-screen"><Spotlight id="hungry-ball" /><Spotlight id="hole-in" /><span className="game-on-sticker" aria-hidden="true">GAME<br />ON!</span></div>
+          <div className="cabinet-bottom"><span><i /> READY FOR ONE MORE ROUND?</span><span aria-hidden="true">✦ ✦ ✦</span></div>
+        </div>
+      </div>
+    </section>
+    <div className="arcade-ticker" aria-label="Our game collection"><div className="gaming-container"><span>PUZZLE</span><i>✳</i><span>ARCADE</span><i>✳</i><span>ACTION</span><i>✳</i><span>STRATEGY</span><i>✳</i><span>JUST. ONE. MORE.</span></div></div>
+    <section className="gaming-container instant-play-strip"><div className="instant-game-icon"><img src="/games/magnet-shift.webp" alt="MAGNET SHIFT" width="1400" height="788" /></div><div><span className="gaming-kicker">THE BROWSER ARCADE IS OPEN</span><h2>MAGNET SHIFT</h2><p>Pull. Push. Escape. 30 levels. No download.</p></div><Link to="/play/magnet-shift" className="gaming-button"><span aria-hidden="true">▶</span> PLAY FREE</Link></section>
+    <section className="gaming-section gaming-container" id="discover"><div className="gaming-section-heading"><div><span className="gaming-kicker">PICK YOUR PLAY</span><h2>FIND YOUR<br /><em>NEXT OBSESSION.</em></h2></div><p>Brain teasers or all-out chaos?<br />There's a game here with your name on it.</p></div><GameCollection androidOnly /></section>
+    <section className="arcade-browser-promo"><div className="gaming-container browser-promo-inner"><div><span className="gaming-kicker">NO DOWNLOAD. NO SIGN-UP.</span><h2>STRAIGHT INTO<br /><em>THE GOOD PART.</em></h2><p>Our magnetic puzzle adventure runs right in your browser. <br />Bring your curiosity. We'll bring the challenge.</p><Link to="/play" className="gaming-button">ENTER THE BROWSER ARCADE</Link></div><Link to="/play/magnet-shift" className="promo-game-screen" aria-label="Play MAGNET SHIFT"><img src="/games/magnet-shift.webp" alt="MAGNET SHIFT magnetic laboratory" width="1400" height="788" loading="lazy" /><span aria-hidden="true">▶</span><strong>MAGNET SHIFT</strong></Link></div></section>
+  </div>
+}

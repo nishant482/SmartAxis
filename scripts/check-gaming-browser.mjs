@@ -15,6 +15,11 @@ try{
    assert.equal(await page.locator('h1').count(),1,route)
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,route+' overflow at '+width)
    assert.equal(await page.locator('header.gaming-header a[href="/websites"]').count(),0)
+   for(const image of await page.locator('.game-art .game-cover').all()){
+    assert.equal(await image.evaluate(el=>getComputedStyle(el).objectFit),'contain','complete artwork at '+width)
+    assert.equal(await image.evaluate(el=>getComputedStyle(el).transform),'none','no zoom crop at '+width)
+   }
+
   }
   await page.goto(base+'/games')
   assert.equal(await page.locator('.game-card').count(),studioGames.length)

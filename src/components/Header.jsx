@@ -38,7 +38,7 @@ export default function Header() {
     window.addEventListener('resize', onResize)
     return () => { document.body.style.overflow = previous; document.removeEventListener('keydown', onKey); window.removeEventListener('resize', onResize) }
   }, [open, setOpen])
-  const links = [['Our games', '/games'], ['Play online', '/play'], ['The studio', '/about']]
+  const links = [['Games', '/games'], ['Browser arcade', '/play'], ['Studio', '/about']]
   return <header className={`gaming-header ${open ? 'header-menu-open' : ''}`}>
     <div className="gaming-container g-navigation">
       <Brand />

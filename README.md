@@ -156,3 +156,11 @@ For a new game release, build the original Flutter project and run node scripts/
 The December 11 catalogue replaces the initial selection with the owner's 16 supplied Google Play URLs, verified with successful store responses. src/data/games.js is the catalogue source; the portfolio/API/SEO data import the same current game records so old testing package links cannot override published games. Fruit Wallpapers is explicitly a personalization app, not a playable game. The former Number Puzzle package is now listed as Blockade: Strategy Board Game, and its old detail URL redirects to /portfolio/blockade.
 
 Local icons and cover art in public/games/catalogue are from each official store listing. No ratings, player counts or download totals are fabricated. The new home has an official-art mosaic, a browser-game launch strip and the complete searchable Android catalogue. /play is an arcade hub; /play/magnet-shift has a focusable player, fullscreen controls, compact instructions and local-save information. The real Flutter game itself remains the owner's original build.
+
+## Complete artwork gallery
+
+All 16 cover assets now preserve the original Play Store artwork rather than pre-cropped landscape thumbnails. Full-resolution image variants are resized inside a 720-by-1280 limit without cropping; artWidth/artHeight record the final dimensions. Portrait and landscape artwork share a gallery frame with object-fit: contain, an inset and a faint decorative backdrop. Foreground artwork never zooms on hover and has no overlaid labels. Homepage poster previews also show the complete image. The catalogue test checks natural dimensions and portrait aspect ratios; browser checks enforce contain/no-transform at every tested width.
+
+## Arcade identity (December 12, 2026)
+
+The public gaming design now uses one consolidated src/styles/gaming.css, replacing the accumulated theme overrides. The identity is a light arcade: condensed display headings, cobalt controls, lime accents, outlined game-cabinet previews, genre tabs and direct browser-game entry points. Catalogue artwork remains the complete high-resolution original with contain sizing and no image zoom. Admin surfaces and the original MAGNET SHIFT runtime are unchanged.
