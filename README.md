@@ -158,3 +158,5 @@ Emoji artwork comes from Google Noto Emoji v2.047 (Apache 2.0); the full licence
 Validate with npm run lint, npm run build, node --test tests/game-catalogue.test.mjs tests/seo.test.mjs tests/portfolio.test.mjs tests/blogs.test.mjs tests/origins.test.mjs tests/clarity.test.mjs, and node scripts/check-gaming-browser.mjs. The browser script covers four widths, eleven routes, dark surfaces, artwork positioning, search, categories, mobile columns/navigation and actual MAGNET SHIFT startup.
 
 New browser and Android detail pages are prerendered with canonical URLs, structured game/application metadata and sitemap entries. Verification files, privacy content and analytics route guards remain intact.
+
+The discovery layout now starts directly with Online Games / Play Store Games links. The default homepage and /games show the 29 Google Play titles with direct store links; /play lists the five browser games. Genre chips and the marketing introduction are removed. The desktop sidebar defaults to an 84px icon rail with tooltips and can expand to show labels; mobile uses a dismissible drawer.

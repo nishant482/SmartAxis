@@ -93,3 +93,4 @@ import './styles/gaming.css'
 
 import './styles/portal.css'
 import './styles/dark-portal.css'
+import './styles/navigation.css'

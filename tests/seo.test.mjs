@@ -5,6 +5,7 @@ import path from 'node:path'
 import { createApp } from '../server/app.mjs'
 import { devotionalPages,bhaktiStoreUrl } from '../src/data/devotional.js'
 import { pageMetadata, siteUrl } from '../src/lib/seo.js'
+import { androidGames,browserGames } from '../src/data/games.js'
 
 test('prerendered routes, metadata, sitemap and crawler responses', async()=>{
   const db={collection:()=>({find:filter=>{
@@ -58,7 +59,14 @@ test('prerendered routes, metadata, sitemap and crawler responses', async()=>{
       const response=await fetch(base+route,{redirect:'manual'})
       assert.equal(response.status,200,route)
       const html=await response.text()
-      assert.ok(html.includes('MAGNET SHIFT'),route)
+      if(route==='/games'){
+        assert.ok(!html.includes('MAGNET SHIFT'),'browser-only games stay out of the store collection')
+        for(const game of androidGames)assert.ok(html.includes(game.link),game.title+' has a direct store link')
+      }else assert.ok(html.includes('MAGNET SHIFT'),route)
+      if(route==='/games'||route==='/play'){
+        const schema=JSON.parse(html.match(/<script id="structured-data" type="application\/ld\+json">(.*?)<\/script>/s)[1])
+        assert.equal(schema['@graph'].find(item=>item['@type']==='ItemList').itemListElement.length,route==='/play'?browserGames.length:androidGames.length)
+      }
       if(route==='/play/magnet-shift')assert.ok(html.includes('VideoGame'))
     }
     const game=await fetch(base+'/playable/magnet-shift/index.html')

@@ -52,7 +52,7 @@ export function structuredData(path, metadata) {
     graph.push({'@type':'BreadcrumbList',itemListElement:crumbs.map(([name,url],index)=>({'@type':'ListItem',position:index+1,name,item:siteUrl+url}))})
   }
   if(path==='/apps/games')graph.push({'@type':'ItemList',name:'Android games by SmartXApp Studio',itemListElement:androidGames.filter(app=>app.genre==='Games').map((app,index)=>({'@type':'ListItem',position:index+1,name:app.title,url:app.link}))})
-  if(['/games','/play','/'].includes(path))graph.push({'@type':'ItemList',name:path==='/play'?'Browser games by SmartXApp Studio':'Games and apps by SmartXApp Studio',itemListElement:studioGames.filter(game=>(path!=='/play'||game.online)&&game.releaseStage!=='testing').map((game,index)=>({'@type':'ListItem',position:index+1,name:game.title,url:game.online?siteUrl+game.playPath:game.link}))})
+  if(['/games','/play','/'].includes(path)){const games=path==='/play'?browserGames:androidGames;graph.push({'@type':'ItemList',name:path==='/play'?'Online games by SmartXApp Studio':'Google Play games by SmartXApp Studio',itemListElement:games.map((game,index)=>({'@type':'ListItem',position:index+1,name:game.title,url:path==='/play'?siteUrl+game.playPath:game.link}))})}
   const androidGame=androidGames.find(game=>path==='/portfolio/'+game.id)
   if(androidGame)graph.push({'@type':'SoftwareApplication',name:androidGame.title,operatingSystem:'Android',applicationCategory:androidGame.genre==='Games'?'GameApplication':'LifestyleApplication',url:metadata.canonical,installUrl:androidGame.link,image:siteUrl+androidGame.image,publisher:{'@id':organization['@id']}})
   const browserGame=browserGames.find(game=>game.playPath===path)

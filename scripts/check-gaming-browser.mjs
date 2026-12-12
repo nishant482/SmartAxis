@@ -1,6 +1,6 @@
 ﻿import assert from 'node:assert/strict'
 import { chromium } from 'playwright'
-import { studioGames } from '../src/data/games.js'
+import { androidGames,browserGames } from '../src/data/games.js'
 const base=process.env.BROWSER_BASE_URL||'http://127.0.0.1:5173'
 const browser=await chromium.launch({headless:true,executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',args:['--disable-gpu']})
 const errors=[]
@@ -32,14 +32,25 @@ try{
 
   }
   await page.goto(base+'/games',{waitUntil:'domcontentloaded'})
-  assert.equal(await page.locator('.game-card').count(),studioGames.length)
-  await page.getByRole('button',{name:'Physics',exact:true}).click()
-  assert.equal(await page.locator('.game-card').count(),1)
-  await page.getByRole('button',{name:'All games',exact:true}).click()
+  assert.equal(await page.locator('.game-card').count(),androidGames.length)
+  assert.equal(await page.locator('.game-filters').count(),0,'no genre categories above the games')
+  assert.equal(await page.locator('.portal-page-heading').count(),0,'no large catalogue intro')
+  assert.ok((await page.locator('.game-card').evaluateAll(cards=>cards.map(card=>card.href))).every(href=>href.startsWith('https://play.google.com/store/apps/details?id=')),'store cards open Google Play even when a browser version exists')
+  await page.getByRole('navigation',{name:'Game platform'}).getByRole('link',{name:'Online Games',exact:true}).click()
+  assert.equal(await page.locator('.game-card').count(),browserGames.length)
+  assert.ok((await page.locator('.game-card').evaluateAll(cards=>cards.map(card=>card.getAttribute('href')))).every(href=>href.startsWith('/play/')),'online cards open their own browser players')
+  await page.getByRole('navigation',{name:'Game platform'}).getByRole('link',{name:'Play Store Games',exact:true}).click()
   await page.getByRole('searchbox',{name:'Search games'}).fill('not-an-existing-game')
   assert.equal(await page.locator('.game-card').count(),0)
-  await page.getByRole('button',{name:'Show all games',exact:true}).click()
-  assert.equal(await page.locator('.game-card').count(),studioGames.length)
+  await page.getByRole('button',{name:'Clear search',exact:true}).click()
+  assert.equal(await page.locator('.game-card').count(),androidGames.length)
+  if(width>760){
+   assert.equal(await page.locator('.icon-sidebar').evaluate(el=>el.getBoundingClientRect().width),84)
+   await page.getByRole('button',{name:'Open menu',exact:true}).click()
+   assert.equal(await page.locator('.icon-sidebar').evaluate(el=>el.getBoundingClientRect().width),224)
+   assert.equal(await page.evaluate(()=>document.body.style.overflow),'','desktop expansion does not lock scrolling')
+   await page.keyboard.press('Escape')
+  }
   if(width<=390){
    const columns=await page.locator('.gaming-grid').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length)
    assert.equal(columns,3)
@@ -52,16 +63,14 @@ try{
  await page.setViewportSize({width:1440,height:1000})
  await page.goto(base+'/',{waitUntil:'domcontentloaded'})
  await page.getByRole('searchbox',{name:'Search games'}).fill('Hungry')
- assert.equal(await page.locator('.portal-featured').count(),0,'search hides unrelated featured games')
+ assert.equal(await page.locator('.portal-featured').count(),0,'home has no promotional banner')
  assert.equal(await page.locator('.game-card').count(),1)
  await page.getByRole('searchbox',{name:'Search games'}).fill('')
- await page.getByRole('button',{name:'Browse Action games',exact:true}).click()
- assert.equal(await page.locator('.game-card').count(),studioGames.filter(game=>game.category==='Action').length,'sidebar and collection share category state')
  await page.getByRole('link',{name:'Player support',exact:true}).click()
  await page.getByRole('searchbox',{name:'Search games'}).fill('water')
  await page.getByRole('searchbox',{name:'Search games'}).press('Enter')
  await page.waitForURL('**/games')
- assert.equal(await page.locator('.game-card').count(),1,'header search works from support and resets the old category')
+ assert.equal(await page.locator('.game-card').count(),1,'header search works from support')
  await page.setViewportSize({width:1440,height:1000})
  await page.goto(base+'/play/magnet-shift',{waitUntil:'domcontentloaded'})
  assert.equal(await page.locator('iframe').count(),0,'game files load only after player chooses to play')
@@ -80,5 +89,5 @@ try{
  await page.getByRole('button',{name:'Close game',exact:true}).click()
  assert.equal(await page.locator('iframe').count(),0,'closing stops and unloads the game')
  assert.deepEqual(errors,[])
- console.log('Gaming browser checks passed: 4 widths, 11 routes, dark theme, single-image cards, filters, search, 3 mobile columns, menu, real Flutter startup and campaign launch.')
+ console.log('Gaming browser checks passed: 4 widths, 11 routes, dark theme, single-image cards, two platform tabs and correct destinations, compact icon rail, search, 3 mobile columns, menu and real game launch.')
 }finally{await browser.close()}

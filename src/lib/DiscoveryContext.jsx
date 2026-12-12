@@ -2,7 +2,6 @@
 import { DiscoveryContext } from './discovery'
 export function DiscoveryProvider({children}) {
  const [query,setQuery]=useState('')
- const [category,setCategory]=useState('All games')
- function resetDiscovery(){setQuery('');setCategory('All games')}
- return <DiscoveryContext.Provider value={{query,setQuery,category,setCategory,resetDiscovery}}>{children}</DiscoveryContext.Provider>
+ function resetDiscovery(){setQuery('')}
+ return <DiscoveryContext.Provider value={{query,setQuery,resetDiscovery}}>{children}</DiscoveryContext.Provider>
 }

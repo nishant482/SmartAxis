@@ -1,0 +1,42 @@
+/* Slim icon navigation and the two requested game platforms. */
+.gaming-site>main{margin-left:84px;padding-top:22px}
+.portal-footer{margin-left:84px}
+.portal-topbar{padding-left:20px;gap:20px}
+.portal-menu-toggle{display:flex;flex-direction:column;justify-content:center;gap:5px;align-items:center;width:44px;height:44px;flex:none;padding:10px;border-radius:9px;color:#f3f0ff}
+.portal-menu-toggle:hover{background:#25232e}
+.portal-menu-toggle span{width:22px;height:3px;background:currentColor;border-radius:3px}
+.portal-menu-toggle span:nth-child(2){width:16px;align-self:flex-start;margin-left:1px}
+.portal-sidebar.icon-sidebar{width:84px;padding:19px 12px;background:#111218;gap:8px;overflow:visible;border-color:#282630}
+.rail-item{position:relative;flex:none}
+.icon-sidebar .rail-item>a{display:flex;align-items:center;justify-content:center;position:relative;gap:14px;width:60px;height:49px;padding:11px;border-radius:11px;color:#8057ff}
+.icon-sidebar svg{color:inherit;flex:none;width:27px;height:27px}
+.icon-sidebar .rail-item>a.selected{background:#202126;color:#c9ff55}
+.icon-sidebar .rail-item>a.selected svg{color:#c9ff55}
+.icon-sidebar .rail-item>a:hover{background:#202126;color:#ae90ff}
+.icon-sidebar .rail-item>a.selected:hover{color:#c9ff55}
+.rail-label{display:none;white-space:nowrap;font-size:12px}
+.rail-separated{border-top:1px solid #27232f;padding-top:19px;margin-top:14px}
+.rail-tooltip{display:none;position:absolute;left:calc(100% + 15px);top:50%;transform:translateY(-50%);background:#2a2238;color:#eee4ff;box-shadow:0 4px 15px #0005;border:1px solid #443550;border-radius:7px;padding:8px 11px;font-size:11px;font-weight:600;white-space:nowrap;pointer-events:none;z-index:2}
+.rail-item>a:hover .rail-tooltip,.rail-item>a:focus-visible .rail-tooltip{display:block}
+.platform-library{padding-block:0 12px}
+.platform-tabs{display:flex;gap:8px;align-items:center;padding:0 0 22px;margin:0}
+.platform-tabs a{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:11px 18px;border-radius:9px;font-size:13px;font-weight:700;color:#aaa0ba;background:#1b1824;border:1px solid #322b40;line-height:1.4;white-space:nowrap}
+.platform-tabs a[aria-current=page]{background:#d8c3ff;color:#271536;border-color:#d8c3ff}
+.platform-tabs a:hover{border-color:#a889df;color:#f0e4ff}.platform-tabs a[aria-current=page]:hover{color:#271536}
+.platform-tabs a>span{font-size:10px}.store-tab-mark{color:#a6e19b}.platform-tabs a[aria-current=page] .store-tab-mark{color:#4d3571}
+@media(min-width:761px){
+ .portal-header.navigation-open .icon-sidebar{width:224px;overflow-y:auto;overflow-x:hidden}
+ .portal-header.navigation-open .rail-item>a{width:100%;justify-content:flex-start;padding-inline:14px}
+ .portal-header.navigation-open .rail-label{display:inline}
+ .portal-header.navigation-open .rail-tooltip{display:none}
+ .portal-header.navigation-open+main{margin-left:224px}
+ .portal-header.navigation-open~.portal-footer{margin-left:224px}
+}
+@media(max-width:760px){
+ .gaming-site>main{margin-left:0;padding-top:17px}.portal-footer{margin-left:0}
+ .portal-topbar{padding-inline:12px;gap:10px}.portal-menu-toggle{width:27px;height:36px;padding:3px;gap:4px}.portal-menu-toggle span{height:2px;width:21px}.portal-menu-toggle span:nth-child(2){width:15px}
+ .portal-sidebar.icon-sidebar{width:224px;padding:17px 12px;overflow-y:auto;overflow-x:hidden;transform:translateX(-100%);visibility:hidden;pointer-events:none}
+ .portal-sidebar.icon-sidebar.is-open{transform:none;visibility:visible;pointer-events:auto}
+ .icon-sidebar .rail-item>a{width:100%;justify-content:flex-start;padding-inline:14px}.icon-sidebar .rail-label{display:inline}.rail-tooltip{display:none!important}
+ .platform-tabs{padding-bottom:18px;gap:8px}.platform-tabs a{font-size:11px;padding:10px 13px;gap:7px;border-radius:8px}
+}
