@@ -164,3 +164,9 @@ All 16 cover assets now preserve the original Play Store artwork rather than pre
 ## Arcade identity (December 12, 2026)
 
 The public gaming design now uses one consolidated src/styles/gaming.css, replacing the accumulated theme overrides. The identity is a light arcade: condensed display headings, cobalt controls, lime accents, outlined game-cabinet previews, genre tabs and direct browser-game entry points. Catalogue artwork remains the complete high-resolution original with contain sizing and no image zoom. Admin surfaces and the original MAGNET SHIFT runtime are unchanged.
+
+## Reference-led light game portal
+
+The owner selected CrazyGames and Y8 as layout references. The active interface now uses a fixed search header, desktop category sidebar, compact six-column catalogue (three columns on mobile), featured browser game, category shortcuts and a small legal footer. Large promotional hero sections are removed. All artwork is the owner's existing official app artwork, not reference-site assets. Compact thumbnails show the complete portrait screenshot and app icon together; landscape browser artwork remains complete.
+
+DiscoveryProvider shares search/category state between the header, sidebar and collection. Header search works from support and other routes, and category selection on a game page opens the catalogue. Search and filters hide unrelated featured blocks. Mobile navigation has keyboard dismissal, focus cycling and a resize guard. The browser regression script also verifies sidebar filtering and cross-route search.

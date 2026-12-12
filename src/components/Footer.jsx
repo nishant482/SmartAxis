@@ -1,3 +1,2 @@
-import Brand from './Brand'
-import { Link } from '../lib/router'
-export default function Footer(){return <footer className="gaming-footer"><div className="gaming-container"><div className="g-footer-top"><div><Brand/><p>A little play makes a good day.</p></div><nav aria-label="Footer navigation"><Link to="/games">Our games</Link><Link to="/play">Play online</Link><Link to="/about">The studio</Link><Link to="/contact">Player support</Link></nav><a className="footer-mail" href="mailto:ayush501garg@gmail.com">Say hello.<span>ayush501garg@gmail.com</span></a></div><div className="g-footer-bottom"><span>&copy; 2026 SmartXApp Studio</span><div><Link to="/privacy">Privacy Policy</Link><Link to="/terms">Terms</Link></div><span>Stay curious. Keep playing.</span></div></div></footer>}
+﻿import { Link } from '../lib/router'
+export default function Footer(){return <footer className="portal-footer"><span>&copy; 2026 SmartXApp Studio</span><nav aria-label="Footer navigation"><Link to="/about">About</Link><Link to="/contact">Support</Link><Link to="/privacy">Privacy Policy</Link><Link to="/terms">Terms</Link></nav></footer>}

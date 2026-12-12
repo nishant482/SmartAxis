@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { DiscoveryProvider } from './lib/DiscoveryContext'
 import { Router } from './lib/router'
 import { lazy, Suspense } from 'react'
 import { useRouter } from './lib/RouterContext'
@@ -70,7 +71,7 @@ function Site() {
   return <div className="light-site gaming-site"><a href="#main" className="skip-link">Skip to content</a><Header/><main ref={main} id="main" tabIndex={-1}>{serviceSlug ? <ServiceDetail key={path} slug={serviceSlug}/> : projectSlug ? <ProjectDetail key={path} slug={projectSlug}/> : blogSlug ? <BlogDetail key={path} slug={blogSlug}/> : <Page key={path}/>}</main><Footer/></div>
 }
 
-export default function App({ initialPath }) { return <Router initialPath={initialPath}><Site/></Router> }
+export default function App({ initialPath }) { return <Router initialPath={initialPath}><DiscoveryProvider><Site/></DiscoveryProvider></Router> }
 
 import './styles/light.css'
 import './styles/studio.css'
@@ -88,3 +89,5 @@ import './styles/banners.css'
 import './styles/devotional.css'
 
 import './styles/gaming.css'
+
+import './styles/portal.css'

@@ -1,0 +1,4 @@
+﻿export default function PortalIcon({name='game',size=20}) {
+ const paths={home:'m3 10 9-7 9 7v11h-6v-7H9v7H3Z',game:'M7 7h10c3 0 4 3 5 8l-1 4h-3l-3-4H9l-3 4H3l-1-4c1-5 2-8 5-8Zm0 3v5m-2-2h5m7-2h.01m2 3h.01',puzzle:'M4 4h6a3 3 0 1 1 6 0h4v6a3 3 0 1 0 0 6v4h-6a3 3 0 1 1-6 0H4v-6a3 3 0 1 0 0-6Z',action:'m13 2-9 12h7l-1 8 10-13h-7Z',arcade:'M5 4h14l2 16H3L5 4Zm2 4h10v5H7Zm1 9h.01m5 0h.01m3 0h.01',strategy:'M4 4h6v6H4Zm10 10h6v6h-6ZM7 14v6m10-16v6M4 17h6m4-10h6',merge:'M6 3v5c0 4 12 4 12 8v5M18 3v5c0 4-12 4-12 8v5',physics:'M5 3v9a7 7 0 0 0 14 0V3h-5v9a2 2 0 0 1-4 0V3ZM5 7h5m4 0h5',image:'M3 3h18v18H3Zm0 13 6-6 6 6 3-3 3 3M16 7h.01',info:'M12 11v6m0-10h.01M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0Z',search:'M10 17a7 7 0 1 1 0-14 7 7 0 0 1 0 14Zm5-2 6 6'}
+ return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={paths[name]||paths.game}/></svg>
+}

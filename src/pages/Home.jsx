@@ -1,36 +1,16 @@
 ﻿import { Link } from '../lib/router'
-import { androidGames } from '../data/games'
+import { studioGames,androidGames } from '../data/games'
+import { useDiscovery } from '../lib/discovery'
+import GameCard from '../components/GameCard'
 import GameCollection from '../components/GameCollection'
-
-const gameById = id => androidGames.find(game => game.id === id)
-function Spotlight({ id }) {
-  const game = gameById(id)
-  return <a href={game.link} target="_blank" rel="noopener noreferrer" className="cabinet-poster">
-    <img src={game.cover} alt={game.title + ' complete official artwork'} width={game.artWidth} height={game.artHeight} fetchPriority="high" />
-    <span>{game.title}</span>
-  </a>
-}
-export default function Home() {
-  return <div className="arcade-home">
-    <section className="arcade-hero">
-      <div className="gaming-container arcade-hero-inner">
-        <div className="arcade-hero-copy">
-          <span className="arcade-eyebrow"><span aria-hidden="true">✳</span> SMALL STUDIO. BIG PLAY ENERGY.</span>
-          <h1>PRESS PLAY.<br /><em>GET LOST.</em></h1>
-          <p>Big puzzles. Tiny victories. Ridiculously good breaks. <br />Your next favourite game is waiting.</p>
-          <div className="arcade-hero-actions"><Link to="/play/magnet-shift" className="gaming-button"><span aria-hidden="true">▶</span> PLAY IN BROWSER</Link><a href="#discover" className="gaming-outline-button">EXPLORE GAMES</a></div>
-          <div className="arcade-platforms"><span>ANDROID</span><span>WEB BROWSER</span><span>ALL PLAY. NO BORING.</span></div>
-        </div>
-        <div className="hero-cabinet">
-          <div className="cabinet-top"><span><i /><i /><i /></span><strong>THE GOOD STUFF</strong><span>FEATURED</span></div>
-          <div className="cabinet-screen"><Spotlight id="hungry-ball" /><Spotlight id="hole-in" /><span className="game-on-sticker" aria-hidden="true">GAME<br />ON!</span></div>
-          <div className="cabinet-bottom"><span><i /> READY FOR ONE MORE ROUND?</span><span aria-hidden="true">✦ ✦ ✦</span></div>
-        </div>
-      </div>
-    </section>
-    <div className="arcade-ticker" aria-label="Our game collection"><div className="gaming-container"><span>PUZZLE</span><i>✳</i><span>ARCADE</span><i>✳</i><span>ACTION</span><i>✳</i><span>STRATEGY</span><i>✳</i><span>JUST. ONE. MORE.</span></div></div>
-    <section className="gaming-container instant-play-strip"><div className="instant-game-icon"><img src="/games/magnet-shift.webp" alt="MAGNET SHIFT" width="1400" height="788" /></div><div><span className="gaming-kicker">THE BROWSER ARCADE IS OPEN</span><h2>MAGNET SHIFT</h2><p>Pull. Push. Escape. 30 levels. No download.</p></div><Link to="/play/magnet-shift" className="gaming-button"><span aria-hidden="true">▶</span> PLAY FREE</Link></section>
-    <section className="gaming-section gaming-container" id="discover"><div className="gaming-section-heading"><div><span className="gaming-kicker">PICK YOUR PLAY</span><h2>FIND YOUR<br /><em>NEXT OBSESSION.</em></h2></div><p>Brain teasers or all-out chaos?<br />There's a game here with your name on it.</p></div><GameCollection androidOnly /></section>
-    <section className="arcade-browser-promo"><div className="gaming-container browser-promo-inner"><div><span className="gaming-kicker">NO DOWNLOAD. NO SIGN-UP.</span><h2>STRAIGHT INTO<br /><em>THE GOOD PART.</em></h2><p>Our magnetic puzzle adventure runs right in your browser. <br />Bring your curiosity. We'll bring the challenge.</p><Link to="/play" className="gaming-button">ENTER THE BROWSER ARCADE</Link></div><Link to="/play/magnet-shift" className="promo-game-screen" aria-label="Play MAGNET SHIFT"><img src="/games/magnet-shift.webp" alt="MAGNET SHIFT magnetic laboratory" width="1400" height="788" loading="lazy" /><span aria-hidden="true">▶</span><strong>MAGNET SHIFT</strong></Link></div></section>
-  </div>
+import PortalIcon from '../components/PortalIcon'
+const featured=['hole-in','hungry-ball','water-sort','swarm-blaster','rotate-rings','knife-hit'].map(id=>androidGames.find(game=>game.id===id))
+export default function Home(){
+ const {query,category,setCategory}=useDiscovery()
+ const discovering=!query&&category==='All games'
+ return <div className="gaming-container portal-homepage"><div className="portal-page-heading"><div><h1>{discovering?'Discover your next game':query?'Search results':category+' games'}</h1><p>Games made by SmartXApp Studio. Pick one and start exploring.</p></div><span className="portal-library-count">{studioGames.length} titles</span></div>
+ {discovering&&<><section className="portal-featured" aria-label="Featured games"><Link to="/play/magnet-shift" className="portal-featured-main"><img src="/games/magnet-shift.webp" alt="MAGNET SHIFT magnetic laboratory" width="1400" height="788" fetchPriority="high"/><span className="portal-featured-badge"><i/>PLAY IN YOUR BROWSER</span><div className="portal-featured-copy"><span>PHYSICS / PUZZLE</span><h2>MAGNET SHIFT</h2><p>Pull. Push. Escape. Your next challenge starts here.</p><strong><span aria-hidden="true">▶</span> Play now</strong></div></Link>{featured.map(game=><GameCard key={game.id} game={game} className="portal-featured-tile"/>)}</section>
+ <div className="portal-category-row">{[['Puzzle','puzzle','water-sort'],['Arcade','arcade','hole-in'],['Action','action','worm-fight'],['Strategy','strategy','blockade']].map(([name,icon,id])=><button key={name} onClick={()=>setCategory(name)} aria-label={'Explore '+name+' category'}><PortalIcon name={icon} size={24}/><span>{name}<small>{studioGames.filter(game=>game.category===name).length} {studioGames.filter(game=>game.category===name).length===1?'game':'games'}</small></span><img src={androidGames.find(game=>game.id===id).image} alt="" width="50" height="50"/></button>)}</div></>}
+ <section className="portal-collection-section"><div className="portal-section-heading"><h2>{discovering?'All games':query?'Matching titles':category+' collection'}</h2>{discovering&&<Link to="/play">Browse online games</Link>}</div><GameCollection/></section>
+ <section className="portal-explainer"><PortalIcon name="game" size={28}/><div><h2>Your games. Your kind of break.</h2><p>Play MAGNET SHIFT directly in your browser, or open our Android titles on Google Play. Fruit Wallpapers is listed separately as a wallpaper app.</p></div></section></div>
 }

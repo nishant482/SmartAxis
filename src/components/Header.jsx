@@ -1,53 +1,22 @@
-import { useEffect, useRef, useState } from 'react'
+﻿import { useEffect, useRef, useState } from 'react'
 import { Link } from '../lib/router'
-import { useCallback } from 'react'
 import { useRouter } from '../lib/RouterContext'
+import { useDiscovery } from '../lib/discovery'
 import Brand from './Brand'
-
-export default function Header() {
-  const [menu, setMenu] = useState({open:false,path:null})
-  const toggle = useRef(null)
-  const navigation = useRef(null)
-  const { path } = useRouter()
-  const open = menu.open && menu.path === path
-  const setOpen = useCallback(value => setMenu({open:value,path}), [path])
-  useEffect(() => {
-    const close = () => setMenu(previous => ({...previous,open:false}))
-    window.addEventListener('popstate',close)
-    return () => window.removeEventListener('popstate',close)
-  }, [])
-  useEffect(() => {
-    if (!open) return
-    const previous = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    navigation.current?.querySelector('a')?.focus()
-    function onKey(event) {
-      if (event.key === 'Escape') { setOpen(false); toggle.current?.focus() }
-      if (event.key === 'Tab') {
-        const links = [...navigation.current.querySelectorAll('a')]
-        const first = links[0]
-        const last = links[links.length - 1]
-        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); toggle.current?.focus() }
-        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); toggle.current?.focus() }
-        else if (!event.shiftKey && document.activeElement === toggle.current) { event.preventDefault(); first?.focus() }
-        else if (event.shiftKey && document.activeElement === toggle.current) { event.preventDefault(); last?.focus() }
-      }
-    }
-    const onResize = () => { if (window.innerWidth > 1000) setOpen(false) }
-    document.addEventListener('keydown', onKey)
-    window.addEventListener('resize', onResize)
-    return () => { document.body.style.overflow = previous; document.removeEventListener('keydown', onKey); window.removeEventListener('resize', onResize) }
-  }, [open, setOpen])
-  const links = [['Games', '/games'], ['Browser arcade', '/play'], ['Studio', '/about']]
-  return <header className={`gaming-header ${open ? 'header-menu-open' : ''}`}>
-    <div className="gaming-container g-navigation">
-      <Brand />
-      <nav ref={navigation} id="main-navigation" className={`g-nav-links ${open ? 'is-open' : ''}`} aria-label="Main navigation">
-        {links.map(([label, to]) => <Link key={to} to={to} aria-current={(to === '/' ? path === '/' : path.startsWith(to)) ? 'page' : undefined} onClick={() => setOpen(false)}>{label}</Link>)}
-        <Link to="/contact" className="g-mobile-contact" onClick={() => setOpen(false)}>Player support</Link>
-      </nav>
-      <Link to="/play/magnet-shift" className="g-header-play" aria-current={path === '/play/magnet-shift' ? 'page' : undefined} onClick={() => setOpen(false)}><span className="contact-label-desktop">Play now</span><span className="contact-label-mobile">Play now</span></Link>
-      <button ref={toggle} className="g-menu-toggle" aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} aria-controls="main-navigation" onClick={() => setOpen(!open)}>{open ? <span className="g-menu-close"/> : <><span/><span/></>}</button>
-    </div>
-  </header>
+import PortalIcon from './PortalIcon'
+const categories=[['Puzzle','puzzle'],['Arcade','arcade'],['Action','action'],['Strategy','strategy'],['Merge','merge'],['Physics','physics'],['Wallpapers','image']]
+export default function Header(){
+ const {path,navigate}=useRouter()
+ const {query,setQuery,category,setCategory,resetDiscovery}=useDiscovery()
+ const [menu,setMenu]=useState(false)
+ const toggle=useRef(null),navigation=useRef(null)
+ useEffect(()=>{const onPop=()=>setMenu(false);const onResize=()=>{if(window.innerWidth>760)setMenu(false)};window.addEventListener('popstate',onPop);window.addEventListener('resize',onResize);return()=>{window.removeEventListener('popstate',onPop);window.removeEventListener('resize',onResize)}},[])
+ function close(){setMenu(false)}
+ function pickCategory(name){setCategory(name);setQuery('');if(!['/','/games','/apps','/apps/games'].includes(path))navigate('/games');close()}
+ function reset(){resetDiscovery();close()}
+ function search(event){event.preventDefault();setCategory('All games');if(!['/','/games','/apps','/apps/games'].includes(path))navigate('/games');close()}
+ useEffect(()=>{if(!menu)return;const previous=document.body.style.overflow;document.body.style.overflow='hidden';navigation.current?.querySelector('a')?.focus();function key(event){if(event.key==='Escape'){setMenu(false);toggle.current?.focus()}if(event.key==='Tab'){const controls=[toggle.current,...navigation.current.querySelectorAll('a,button')];const index=controls.indexOf(document.activeElement);if(event.shiftKey&&index<=0){event.preventDefault();controls.at(-1)?.focus()}else if(!event.shiftKey&&index===controls.length-1){event.preventDefault();controls[0]?.focus()}}}document.addEventListener('keydown',key);return()=>{document.body.style.overflow=previous;document.removeEventListener('keydown',key)}},[menu])
+ return <header className="gaming-header portal-header"><div className="portal-topbar"><button ref={toggle} className="portal-menu-toggle" aria-label={menu?'Close menu':'Open menu'} aria-expanded={menu} aria-controls="main-navigation" onClick={()=>setMenu(!menu)}><span/><span/><span/></button><Brand/><form className="portal-search" role="search" onSubmit={search}><PortalIcon name="search" size={19}/><label className="sr-only" htmlFor="portal-search">Search games</label><input id="portal-search" type="search" placeholder="Search games and categories" value={query} onChange={event=>{setQuery(event.target.value);setCategory('All games')}}/><button type="submit" aria-label="Submit game search">Search</button></form><Link className="portal-online-button" to="/play" onClick={reset}><span aria-hidden="true">▶</span> Play online</Link></div>
+ {menu&&<button className="portal-menu-backdrop" aria-label="Dismiss navigation" tabIndex={-1} onClick={close}/>}
+ <nav ref={navigation} className={'portal-sidebar '+(menu?'is-open':'')} id="main-navigation" aria-label="Main navigation"><div className="portal-sidebar-main"><Link to="/" className={path==='/'?'selected':''} onClick={reset}><PortalIcon name="home"/><span>Home</span></Link><Link to="/games" className={path==='/games'&&category==='All games'?'selected':''} onClick={reset}><PortalIcon name="game"/><span>All games</span></Link><Link to="/play" className={path.startsWith('/play')?'selected':''} onClick={reset}><span className="sidebar-play" aria-hidden="true">▶</span><span>Play online</span><small>1</small></Link></div><div className="portal-sidebar-label">CATEGORIES</div><div className="portal-sidebar-categories">{categories.map(([name,icon])=><button key={name} aria-label={'Browse '+name+' games'} aria-pressed={category===name} onClick={()=>pickCategory(name)}><PortalIcon name={icon}/><span>{name}</span></button>)}</div><div className="portal-sidebar-divider"/><Link to="/about" onClick={close}><PortalIcon name="info"/><span>About the studio</span></Link><Link to="/contact" onClick={close}><PortalIcon name="game"/><span>Player support</span></Link><div className="portal-sidebar-bottom"><span>Made by SmartXApp Studio</span><div><Link to="/privacy" onClick={close}>Privacy</Link><Link to="/terms" onClick={close}>Terms</Link></div></div></nav></header>
 }
