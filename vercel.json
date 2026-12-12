@@ -10,6 +10,18 @@
   },
   "rewrites": [
     {
+      "source": "/play/knife-hit",
+      "destination": "/play/knife-hit.html"
+    },
+    {
+      "source": "/play/color-dots",
+      "destination": "/play/color-dots.html"
+    },
+    {
+      "source": "/play/block-blast",
+      "destination": "/play/block-blast.html"
+    },
+    {
       "source": "/play/emoji-quiz",
       "destination": "/play/emoji-quiz.html"
     },

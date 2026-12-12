@@ -9,7 +9,7 @@ test('owner-selected Play Store catalogue has all 29 correct links and real loca
  const packages=JSON.parse(await readFile('src/data/owner-packages.json','utf8'))
  assert.deepEqual(androidGames.map(game=>game.packageId),packages)
  assert.equal(new Set(androidGames.map(game=>game.id)).size,29)
- assert.equal(studioGames.filter(game=>game.online).length,9)
+ assert.equal(studioGames.filter(game=>game.online).length,12)
  for(const game of androidGames){
   assert.equal(game.link,'https://play.google.com/store/apps/details?id='+game.packageId)
   assert.ok((await stat('public'+game.image)).size>0)

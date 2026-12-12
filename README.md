@@ -151,7 +151,7 @@ The owner-selected catalogue contains 29 exact Google Play packages in src/data/
 
 Browser games use original owner source ports, isolated saves and a shared CanvasKit renderer. See scripts/browser-ports/README.md for source revisions and rebuild instructions.
 
-The homepage and /play contain nine browser games, with Offline Games / Play Store Games tabs. /games retains the 29 exact Play Store titles. Desktop navigation uses a labelled 224px sidebar; mobile uses a dismissible drawer. Games start directly from catalogue cards, with a loading indicator, wide view, restart, fullscreen and close controls.
+The homepage and /play contain twelve browser games, with Offline Games / Play Store Games tabs. /games retains the 29 exact Play Store titles. Desktop navigation uses a labelled 224px sidebar; mobile uses a dismissible drawer. Games start directly from catalogue cards, with a loading indicator, wide view, restart, fullscreen and close controls.
 
 ## Theme and Google tags
 

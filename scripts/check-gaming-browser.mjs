@@ -9,7 +9,7 @@ page.on('pageerror',error=>errors.push(error.message))
 try{
  for(const width of [1440,768,390,320]){
   await page.setViewportSize({width,height:900})
-  for(const route of ['/','/games','/play','/play/fruit-merge','/play/fruit-rush','/play/emoji-quiz','/play/chess','/play/water-sort','/play/fruit-merge-drop','/play/emoji-match','/play/hole-in','/play/roll-dice','/about','/contact','/privacy']){
+  for(const route of ['/','/games','/play','/play/fruit-merge','/play/fruit-rush','/play/emoji-quiz','/play/block-blast','/play/color-dots','/play/knife-hit','/play/chess','/play/water-sort','/play/fruit-merge-drop','/play/emoji-match','/play/hole-in','/play/roll-dice','/about','/contact','/privacy']){
    await page.goto(base+route,{waitUntil:'domcontentloaded'})
    await page.locator('h1').waitFor()
    assert.equal(await page.locator('h1').count(),1,route)
@@ -116,6 +116,12 @@ try{
  await page.locator('iframe').waitFor({timeout:15000})
  await page.locator('.stage-frame.is-ready').waitFor({timeout:60000})
  await page.screenshot({path:'qa/new-player-desktop.png',fullPage:true})
+ await page.goto(base+'/',{waitUntil:'domcontentloaded'})
+ await page.locator('.game-card[href="/play/block-blast"]').click()
+ await page.locator('.stage-frame.is-ready').waitFor({timeout:60000})
+ const bounds=await page.locator('.wide-stage').boundingBox(),runtime=await page.locator('.fixed-viewport-frame').boundingBox()
+ assert.ok(runtime.x>=bounds.x-1&&runtime.y>=bounds.y-1&&runtime.x+runtime.width<=bounds.x+bounds.width+1&&runtime.y+runtime.height<=bounds.y+bounds.height+1,'the full original game viewport fits in the desktop stage')
+ assert.equal(await page.locator('iframe').evaluate(el=>el.contentWindow.innerWidth),390,'original block tray retains a usable layout width')
  assert.deepEqual(errors,[])
- console.log('Gaming browser checks passed: 4 widths, 15 routes, default light theme, persistent light/dark toggle, single-image cards, two platform tabs and correct destinations, restored text sidebar, search, 3 mobile columns, menu and real game launch.')
+ console.log('Gaming browser checks passed: 4 widths, 18 routes, default light theme, persistent light/dark toggle, single-image cards, two platform tabs and correct destinations, restored text sidebar, search, 3 mobile columns, menu and real game launch.')
 }finally{await browser.close()}

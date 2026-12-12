@@ -5,9 +5,9 @@ import { devotionalPages,bhaktiStoreUrl } from '../data/devotional.js'
 
 export const siteUrl = 'https://smartxapp-studio.vercel.app'
 export const pageMetadata = {
-  '/': ['SmartXApp Studio | Free Browser Games', 'Play Fruit Drop, Hole In, Chess, Water Sort, Emoji Match, Roll Dice, Fruit Merge, Fruit Rush and Emoji Quiz in your browser. Explore more SmartXApp Studio games on Google Play.'],
+  '/': ['SmartXApp Studio | Free Browser Games', 'Play free browser games from SmartXApp Studio: fruit puzzles, Block Blast, Chess, Color Dots and Knife Hit. Discover our Android games on Google Play.'],
   '/games': ['Play Store Games | SmartXApp Studio', 'Browse Android puzzle, arcade, merge and board games by SmartXApp Studio. Open the official Google Play listings directly from the collection.'],
-  '/play': ['Offline Games — Browser Arcade | SmartXApp Studio', 'Explore our Offline Games collection: Fruit Drop, Hole In, Chess, Water Sort, Emoji Match, Roll Dice, Fruit Merge, Fruit Rush and Emoji Quiz. Play directly in your browser.'],
+  '/play': ['Offline Games — Browser Arcade | SmartXApp Studio', 'Play free browser games by SmartXApp Studio. Try fruit merge puzzles, Chess, Water Sort, Color Dots, Block Blast and Knife Hit with mouse or touch controls.'],
   '/services': ['Web & App Development Services in India | SmartXApp Studio', 'Explore SmartXApp Studio services for businesses in India: websites, mobile apps, UI/UX design, e-commerce, SaaS, custom software and API integrations.'],
   '/solutions': ['Digital Solutions for Your Business | SmartXApp Studio', 'Discover web, mobile and software solutions from SmartXApp Studio, designed around your business workflows, customers and growth plans.'],
   '/websites': ['Website Development Portfolio | SmartXApp Studio', 'Explore business websites, online stores and web platforms designed and developed by SmartXApp Studio.'],

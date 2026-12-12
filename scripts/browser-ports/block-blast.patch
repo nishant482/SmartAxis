@@ -1,0 +1,1570 @@
+diff --git a/pubspec.yaml b/pubspec.yaml
+index a0d17b9..6a539a0 100644
+--- a/pubspec.yaml
++++ b/pubspec.yaml
+@@ -42,17 +42,10 @@ dependencies:
+   share_plus: ^12.0.1
+   toastification: ^3.0.3
+   google_fonts: ^6.3.2
+-  firebase_messaging: ^16.0.3
+   fluttertoast: ^9.0.0
+   flutter_tts: ^4.2.5
+   spinning_wheel: ^0.0.7
+   in_app_review: ^2.0.12
+-  flutter_local_notifications: ^22.0.1
+-  timezone: ^0.11.1
+-  app_settings: ^5.1.1
+-  flutter_timezone: ^4.1.1
+-  google_mobile_ads: ^9.1.0
+-  gma_mediation_unity: ^1.11.0
+   in_app_purchase: ^3.3.1
+ 
+ dev_dependencies:
+diff --git a/lib/ads/ads_manager.dart b/lib/ads/ads_manager.dart
+index 3f7050d..1fb4e3e 100644
+--- a/lib/ads/ads_manager.dart
++++ b/lib/ads/ads_manager.dart
+@@ -1,343 +1 @@
+-import 'package:blockblast/ads/ad_helper.dart';
+-import 'package:flutter/material.dart';
+-import 'package:google_mobile_ads/google_mobile_ads.dart';
+-import 'package:connectivity_plus/connectivity_plus.dart';
+-
+-class AdManager {
+-  // ----------------------------
+-  // Connectivity Check
+-  // ----------------------------
+-
+-  static Future<bool> hasInternet() async {
+-    final result = await Connectivity().checkConnectivity();
+-    bool hasInternet = result[0] != ConnectivityResult.none;
+-    return hasInternet;
+-  }
+-
+-  // ----------------------------
+-  // Banner Ad
+-  // ----------------------------
+-
+-  static BannerAd? bannerAd;
+-  static bool isBannerLoaded = false;
+-
+-  static Future<void> loadBannerAd({VoidCallback? onLoaded}) async {
+-    bool connected = await hasInternet();
+-    if (!connected) {
+-      return;
+-    }
+-
+-    if (bannerAd != null) return;
+-
+-    bannerAd = BannerAd(
+-      adUnitId: AdHelper.bannerAdUnitId,
+-      size: AdSize.fullBanner,
+-      request: const AdRequest(),
+-      listener: BannerAdListener(
+-        onAdLoaded: (ad) async {
+-          isBannerLoaded = true;
+-        
+-          if (onLoaded != null) onLoaded();
+-        },
+-        onAdFailedToLoad: (ad, error) async {
+-          ad.dispose();
+-          bannerAd = null;
+-          isBannerLoaded = false;
+-        },
+-      ),
+-    )..load();
+-  }
+-
+-  static Widget getBannerWidget() {
+-    if (!isBannerLoaded || bannerAd == null) {
+-      return const SizedBox(height: 50); // safe fallback
+-    }
+-
+-    return SizedBox(
+-      width: double.infinity,
+-      height: bannerAd!.size.height.toDouble(), // only height
+-      child: AdWidget(ad: bannerAd!),
+-    );
+-  }
+-
+-  static void disposeBanner() {
+-    bannerAd?.dispose();
+-    bannerAd = null;
+-    isBannerLoaded = false;
+-  }
+-
+-  // ----------------------------
+-  // Interstitial Ad
+-  // ----------------------------
+-  static InterstitialAd? _interstitialAd;
+-  static bool isInterstitialLoaded = false;
+-
+-  static void loadInterstitialAd({VoidCallback? onLoaded}) async {
+-    if (!await hasInternet()) {
+-      return;
+-    }
+-
+-    if (_interstitialAd != null) {
+-      return;
+-    }
+-    ;
+-
+-    InterstitialAd.load(
+-      adUnitId: AdHelper.interstitialAdUnitId,
+-      request: const AdRequest(),
+-      adLoadCallback: InterstitialAdLoadCallback(
+-        onAdLoaded: (ad) {
+-          _interstitialAd = ad;
+-          isInterstitialLoaded = true;
+-          if (onLoaded != null) onLoaded();
+-        },
+-        onAdFailedToLoad: (error) {
+-          _interstitialAd = null;
+-          isInterstitialLoaded = false;
+-        },
+-      ),
+-    );
+-  }
+-
+-  static Future<void> showInterstitial({VoidCallback? onAdDismissed}) async {
+-    if (_interstitialAd == null) {
+-      if (onAdDismissed != null) onAdDismissed();
+-      return;
+-    }
+-
+-    _interstitialAd!.fullScreenContentCallback = FullScreenContentCallback(
+-      onAdDismissedFullScreenContent: (ad) async {
+-        ad.dispose();
+-        _interstitialAd = null;
+-        isInterstitialLoaded = false;
+-        loadInterstitialAd();
+-        if (onAdDismissed != null) onAdDismissed();
+-      },
+-      onAdFailedToShowFullScreenContent: (ad, error) async {
+-        ad.dispose();
+-        _interstitialAd = null;
+-        isInterstitialLoaded = false;
+-        if (onAdDismissed != null) onAdDismissed();
+-      },
+-    );
+-
+-    _interstitialAd!.show();
+-    _interstitialAd = null;
+-  }
+-
+-  // ----------------------------
+-  // Rewarded Ad
+-  // ----------------------------
+-  static RewardedAd? _rewardedAd;
+-  static bool isRewardedLoaded = false;
+-
+-  static Future<void> loadRewardedAd() async {
+-    if (_rewardedAd != null) {
+-
+-      return;
+-    }
+-
+-    if (!await hasInternet()) return;
+-
+-    RewardedAd.load(
+-      adUnitId: AdHelper.rewardedAdUnitId,
+-      request: const AdRequest(),
+-      rewardedAdLoadCallback: RewardedAdLoadCallback(
+-        onAdLoaded: (ad) {
+-          _rewardedAd = ad;
+-          isRewardedLoaded = true;
+-        },
+-        onAdFailedToLoad: (error) {
+-          _rewardedAd = null;
+-          isRewardedLoaded = false;
+-        },
+-      ),
+-    );
+-  }
+-
+-  static void showRewarded({Function(int)? onReward}) {
+-    if (_rewardedAd == null) return;
+-
+-    _rewardedAd!.fullScreenContentCallback = FullScreenContentCallback(
+-      onAdDismissedFullScreenContent: (ad) {
+-        ad.dispose();
+-        _rewardedAd = null;
+-        isRewardedLoaded = false;
+-
+-        // ✅ RELOAD HERE
+-        loadRewardedAd();
+-      },
+-      onAdFailedToShowFullScreenContent: (ad, error) {
+-        ad.dispose();
+-        _rewardedAd = null;
+-        isRewardedLoaded = false;
+-
+-        // ✅ RELOAD HERE
+-        loadRewardedAd();
+-      },
+-    );
+-
+-    _rewardedAd!.show(
+-      onUserEarnedReward: (ad, reward) {
+-        onReward?.call(reward.amount.toInt());
+-      },
+-    );
+-  }
+-
+-  static void disposeRewarded() {
+-    _rewardedAd?.dispose();
+-    _rewardedAd = null;
+-    isRewardedLoaded = false;
+-  }
+-
+-  // ----------------------------
+-  // Native Ad
+-  // ----------------------------
+-  static NativeAd? nativeAd;
+-  static bool isNativeLoaded = false;
+-
+-  static Future<void> loadNativeAd({VoidCallback? onLoaded}) async {
+-    if (nativeAd != null) return;
+-
+-    bool connected = await hasInternet();
+-    if (!connected) {
+-      return;
+-    }
+-
+-    nativeAd = NativeAd(
+-      adUnitId: AdHelper.nativeAdUnitId,
+-      request: const AdRequest(),
+-      nativeTemplateStyle: NativeTemplateStyle(
+-        templateType: TemplateType.medium,
+-      ),
+-      listener: NativeAdListener(
+-        onAdLoaded: (ad) async {
+-          isNativeLoaded = true;
+-          if (onLoaded != null) onLoaded();
+-        },
+-        onAdFailedToLoad: (ad, error) async {
+-
+-          ad.dispose();
+-          nativeAd = null;
+-          isNativeLoaded = false;
+-        },
+-      ),
+-    )..load();
+-  }
+-
+-  static Widget getNativeAdWidget() {
+-    if (!isNativeLoaded || nativeAd == null) return const SizedBox();
+-    return Container(
+-      alignment: Alignment.center,
+-      margin: const EdgeInsets.symmetric(vertical: 10),
+-      child: AdWidget(ad: nativeAd!),
+-      height: 250,
+-    );
+-  }
+-
+-  static void disposeNativeAd() {
+-    nativeAd?.dispose();
+-    nativeAd = null;
+-    isNativeLoaded = false;
+-  }
+-
+-  // ----------------------------
+-  // Dispose All Ads
+-  // ----------------------------
+-  static void disposeAll() {
+-    disposeBanner();
+-    disposeRewarded();
+-      disposeAppOpenAd();
+-
+-    // disposeNativeAd();
+-  }
+-
+-// ----------------------------
+-// App Open Ad
+-// ----------------------------
+-
+-static AppOpenAd? _appOpenAd;
+-static bool isAppOpenLoaded = false;
+-static bool _isShowingAppOpenAd = false;
+-
+-static Future<void> loadAppOpenAd() async {
+-  if (_appOpenAd != null) return;
+-
+-  if (!await hasInternet()) return;
+-
+-  AppOpenAd.load(
+-    adUnitId: AdHelper.appOpenAdUnitId,
+-    request: const AdRequest(),
+-    adLoadCallback: AppOpenAdLoadCallback(
+-      onAdLoaded: (ad) {
+-        _appOpenAd = ad;
+-        isAppOpenLoaded = true;
+-      },
+-      onAdFailedToLoad: (error) {
+-        _appOpenAd = null;
+-        isAppOpenLoaded = false;
+-      },
+-    ),
+-  );
+-}
+-// ads_manager.dart - Update the showAppOpenAd method
+-
+-static Future<void> showAppOpenAd({
+-  VoidCallback? onAdDismissed,
+-}) async {
+-  // ✅ Check if ad is already showing
+-  if (_isShowingAppOpenAd) {
+-    onAdDismissed?.call();
+-    return;
+-  }
+-
+-  // ✅ Check if ad is loaded
+-  if (_appOpenAd == null || !isAppOpenLoaded) {
+-    loadAppOpenAd();
+-    onAdDismissed?.call();
+-    return;
+-  }
+-
+-
+-  _isShowingAppOpenAd = true;
+-
+-  _appOpenAd!.fullScreenContentCallback = FullScreenContentCallback(
+-    onAdDismissedFullScreenContent: (ad) {
+-      ad.dispose();
+-      _appOpenAd = null;
+-      isAppOpenLoaded = false;
+-      _isShowingAppOpenAd = false;
+-      
+-      // ✅ Reload for next time
+-      loadAppOpenAd();
+-      
+-      // ✅ Call user callback
+-      onAdDismissed?.call();
+-    },
+-    onAdFailedToShowFullScreenContent: (ad, error) {
+-      ad.dispose();
+-      _appOpenAd = null;
+-      isAppOpenLoaded = false;
+-      _isShowingAppOpenAd = false;
+-      
+-      // ✅ Reload for next time
+-      loadAppOpenAd();
+-      
+-      // ✅ Call user callback
+-      onAdDismissed?.call();
+-    },
+-    onAdShowedFullScreenContent: (ad) {
+-      _isShowingAppOpenAd = true;
+-    },
+-  );
+-
+-  _appOpenAd!.show();
+-}
+-static void disposeAppOpenAd() {
+-  _appOpenAd?.dispose();
+-  _appOpenAd = null;
+-  isAppOpenLoaded = false;
+-}
+-
+-}
+-
++import 'package:flutter/material.dart';class AdManager{static bool isBannerLoaded=false,isInterstitialLoaded=false,isRewardedLoaded=false,isNativeLoaded=false,isAppOpenLoaded=false;static dynamic bannerAd;static Future<bool> hasInternet()async=>false;static Future<void> loadBannerAd({VoidCallback? onLoaded})async{}static Widget getBannerWidget()=>const SizedBox.shrink();static void disposeBanner(){}static Future<void> loadInterstitialAd({VoidCallback? onLoaded})async{}static Future<void> showInterstitial({VoidCallback? onAdDismissed})async{onAdDismissed?.call();}static Future<void> loadRewardedAd()async{}static bool showRewarded({Function(int)? onReward,VoidCallback? onDismissed}){onDismissed?.call();return false;}static void disposeRewarded(){}static Future<void> loadNativeAd({VoidCallback? onLoaded})async{}static Widget getNativeAdWidget()=>const SizedBox.shrink();static void disposeNativeAd(){}static void disposeAll(){}static Future<void> loadAppOpenAd()async{}static Future<void> showAppOpenAd({VoidCallback? onAdDismissed})async{onAdDismissed?.call();}static void disposeAppOpenAd(){}}
+\ No newline at end of file
+diff --git a/lib/billing/coin_shop_dialog.dart b/lib/billing/coin_shop_dialog.dart
+index 026c1e5..5a72b61 100644
+--- a/lib/billing/coin_shop_dialog.dart
++++ b/lib/billing/coin_shop_dialog.dart
+@@ -315,7 +315,7 @@ Widget _coinCard(
+                       "blockblast.colorcubeblast.gameremoveads") ...[
+                     Text(
+                       "x",
+-                      style: GoogleFonts.poppins(
++                      style: TextStyle(
+                         fontSize: 18,
+                         fontWeight: FontWeight.bold,
+                         color: Colors.white,
+@@ -325,7 +325,7 @@ Widget _coinCard(
+                   ],
+                   Text(
+                     "${title}",
+-                    style: GoogleFonts.poppins(
++                    style: TextStyle(
+                       fontSize: 18,
+                       fontWeight: FontWeight.bold,
+                       color: Colors.white,
+diff --git a/lib/billing/free_coin_dialog.dart b/lib/billing/free_coin_dialog.dart
+index dd395e1..b6a1c47 100644
+--- a/lib/billing/free_coin_dialog.dart
++++ b/lib/billing/free_coin_dialog.dart
+@@ -33,7 +33,7 @@ void showFreeCoinsDialog(BuildContext context) {
+ 
+                   Text(
+                     "x200",
+-                    style: GoogleFonts.podkova(
++                    style: TextStyle(
+                       fontSize: 30,
+                       fontWeight: FontWeight.bold,
+                       color: Color(0xFF38BDF8),
+@@ -49,7 +49,7 @@ void showFreeCoinsDialog(BuildContext context) {
+             Text(
+               "Watch a video to earn x200 FREE coins",
+               textAlign: TextAlign.center,
+-              style: GoogleFonts.poppins(
++              style: TextStyle(
+                 fontSize: 14,
+                 fontWeight: FontWeight.w600,
+                 color: Colors.black87,
+@@ -159,7 +159,7 @@ void showFreeCoinsDialog(BuildContext context) {
+ 
+                           Text(
+                             "Watch",
+-                            style: GoogleFonts.poppins(
++                            style: TextStyle(
+                               color: Colors.white,
+                               fontWeight: FontWeight.bold,
+                               fontSize: 15,
+diff --git a/lib/billing/iap_service.dart b/lib/billing/iap_service.dart
+index 170757d..bdaa7fd 100644
+--- a/lib/billing/iap_service.dart
++++ b/lib/billing/iap_service.dart
+@@ -1,221 +1 @@
+-import 'dart:async';
+-import 'package:blockblast/main.dart';
+-import 'package:blockblast/providers/game_provider.dart';
+-import 'package:flutter/material.dart';
+-import 'package:in_app_purchase/in_app_purchase.dart';
+-import 'package:provider/provider.dart';
+-
+-class IapService extends ChangeNotifier {
+-  final InAppPurchase _iap = InAppPurchase.instance;
+-  VoidCallback? onSpinPurchased;
+-
+-  // ✅ Product IDs
+-  final Set<String> productIds = {
+-    'blockblast.colorcubeblast.gameremoveads',
+-    'blockblast.colorcubeblast.gamecoins1',
+-    'blockblast.colorcubeblast.gamecoins2',
+-    'blockblast.colorcubeblast.gamecoins3',
+-    'blockblast.colorcubeblast.gamecoins4',
+-    'blockblast.colorcubeblast.spin1',
+-    'blockblast.colorcubeblast.spin2',
+-    'blockblast.colorcubeblast.spin3',
+-  };
+-
+-  List<ProductDetails> products = [];
+-  StreamSubscription<List<PurchaseDetails>>? _subscription;
+-
+-  bool isPurchasing = false;
+-
+-  /// 🔥 NEW: tracks which product is currently mid-purchase.
+-  /// This is the single source of truth the UI should watch —
+-  /// it's only cleared when the purchase stream reports a
+-  /// terminal status (purchased / error / canceled / restored),
+-  /// not just when buyProduct()'s request-send Future resolves.
+-  String? purchasingProductId;
+-
+-  IapService() {
+-    _initialize();
+-  }
+-
+-  Future<void> _initialize() async {
+-    final bool available = await _iap.isAvailable();
+-
+-    if (!available) {
+-      return;
+-    }
+-
+-    await _loadProducts();
+-    await _iap.restorePurchases();
+-
+-    _subscription = _iap.purchaseStream.listen(
+-      _listenToPurchaseUpdated,
+-      onDone: () {
+-        _subscription?.cancel();
+-      },
+-      onError: (error) {
+-        debugPrint("Purchase  Error: $error");
+-      },
+-    );
+-  }
+-
+-  Future<void> _loadProducts() async {
+-
+-    final response = await _iap.queryProductDetails(productIds);
+-
+-    if (response.notFoundIDs.isNotEmpty) {
+-      debugPrint("Products not found: ${response.notFoundIDs}");
+-    }
+-
+-    products = response.productDetails;
+-
+-    notifyListeners();
+-  }
+-
+-  Future<void> buyProduct(ProductDetails product) async {
+-    try {
+-
+-      isPurchasing = true;
+-      purchasingProductId = product.id; // 🔥 mark this product as mid-purchase
+-      notifyListeners();
+-
+-      final purchaseParam = PurchaseParam(productDetails: product);
+-
+-      // ✅ Consumable vs Non-Consumable
+-      if (product.id == 'blockblast.colorcubeblast.gameremoveads') {
+-        await _iap.buyNonConsumable(purchaseParam: purchaseParam);
+-      } else {
+-        await _iap.buyConsumable(purchaseParam: purchaseParam);
+-      }
+-
+-      // ⚠️ NOTE: buyConsumable/buyNonConsumable's Future resolves once the
+-      // request is SENT to the store, not once the purchase is fulfilled.
+-      // Do NOT clear isPurchasing/purchasingProductId here — that happens
+-      // in _listenToPurchaseUpdated when a terminal status arrives.
+-    } catch (e) {
+-      debugPrint("Buy Error: $e");
+-      isPurchasing = false;
+-      purchasingProductId = null;
+-      notifyListeners();
+-    }
+-  }
+-
+-  void _listenToPurchaseUpdated(List<PurchaseDetails> purchases) {
+-
+-    for (var purchase in purchases) {
+-
+-      switch (purchase.status) {
+-        case PurchaseStatus.pending:
+-          isPurchasing = true;
+-          purchasingProductId = purchase.productID;
+-          notifyListeners();
+-          break;
+-
+-        case PurchaseStatus.purchased:
+-
+-          _deliverProduct(purchase);
+-
+-          if (purchase.productID.contains('spin')) {
+-            if (onSpinPurchased != null) {
+-              Future.delayed(const Duration(milliseconds: 300), () {
+-                onSpinPurchased!();
+-              });
+-            }
+-          }
+-
+-          if (purchase.pendingCompletePurchase) {
+-            _iap.completePurchase(purchase);
+-          }
+-
+-          isPurchasing = false;
+-          purchasingProductId = null; // 🔥 real end of purchase flow
+-          notifyListeners();
+-          break;
+-
+-        case PurchaseStatus.error:
+-          isPurchasing = false;
+-          purchasingProductId = null; // 🔥 clear spinner on failure
+-          notifyListeners();
+-          break;
+-
+-        case PurchaseStatus.canceled:
+-
+-          isPurchasing = false;
+-          purchasingProductId = null; // 🔥 clear spinner on cancel
+-          notifyListeners();
+-          break;
+-
+-        case PurchaseStatus.restored:
+-
+-          _deliverProduct(purchase);
+-
+-          if (purchase.pendingCompletePurchase) {
+-            _iap.completePurchase(purchase);
+-          }
+-
+-          isPurchasing = false;
+-          purchasingProductId = null;
+-          notifyListeners();
+-          break;
+-      }
+-    }
+-  }
+-
+-  void _deliverProduct(PurchaseDetails purchase) {
+-    GameProvider? userProvider =
+-        navigatorKey.currentContext?.read<GameProvider>();
+-
+-    if (userProvider == null) {
+-      
+-      isPurchasing = false;
+-      purchasingProductId = null;
+-      notifyListeners();
+-      return;
+-    }
+-
+-    switch (purchase.productID) {
+-      case 'blockblast.colorcubeblast.gamecoins1':
+-        userProvider.addCoins(2500);
+-        break;
+-
+-      case 'blockblast.colorcubeblast.gamecoins2':
+-        userProvider.addCoins(5500);
+-        break;
+-
+-      case 'blockblast.colorcubeblast.gamecoins3':
+-        userProvider.addCoins(50000);
+-        break;
+-
+-      case 'blockblast.colorcubeblast.gamecoins4':
+-        userProvider.addCoins(100000);
+-        break;
+-
+-      case 'blockblast.colorcubeblast.gameremoveads':
+-        if (userProvider.adsRemoved) {
+-          break;
+-        }
+-
+-        userProvider.setAdsRemoved(true);
+-        break;
+-
+-      case 'blockblast.colorcubeblast.spin1':
+-      case 'blockblast.colorcubeblast.spin2':
+-      case 'blockblast.colorcubeblast.spin3':
+-        if (onSpinPurchased != null) {
+-          onSpinPurchased!(); // ✅ TRIGGER SPIN
+-        }
+-        break;
+-
+-      default:
+-        debugPrint("Unknown product ID: ${purchase.productID}");
+-    }
+-
+-    isPurchasing = false;
+-    notifyListeners();
+-  }
+-
+-  @override
+-  void dispose() {
+-    _subscription?.cancel();
+-    super.dispose();
+-  }
+-}
+\ No newline at end of file
++import 'package:flutter/material.dart';import 'package:in_app_purchase/in_app_purchase.dart';class IapService extends ChangeNotifier{VoidCallback? onSpinPurchased;List<ProductDetails> products=[];bool isPurchasing=false;String? purchasingProductId;Map<String,bool> productStatus={};Future<void> buyProduct(ProductDetails product)async{}Future<void> restorePurchases()async{}}
+\ No newline at end of file
+diff --git a/lib/components/components.dart b/lib/components/components.dart
+index bfe843b..97c3a4b 100644
+--- a/lib/components/components.dart
++++ b/lib/components/components.dart
+@@ -64,7 +64,7 @@ class _GameOverDialogState extends State<GameOverDialog>
+         children: [
+           Text(
+             title,
+-            style: GoogleFonts.poppins(
++            style: TextStyle(
+               color: Colors.white,
+               fontSize: 12,
+               fontWeight: FontWeight.bold,
+@@ -73,7 +73,7 @@ class _GameOverDialogState extends State<GameOverDialog>
+           SizedBox(height: 4),
+           Text(
+             value,
+-            style: GoogleFonts.poppins(
++            style: TextStyle(
+               color: Colors.white,
+               fontSize: 22,
+               fontWeight: FontWeight.bold,
+@@ -98,7 +98,7 @@ class _GameOverDialogState extends State<GameOverDialog>
+           Text(
+             "Your Score",
+ 
+-            style: GoogleFonts.poppins(
++            style: TextStyle(
+               fontSize: 14,
+               color: Colors.black54,
+               fontWeight: FontWeight.w500,
+@@ -113,7 +113,7 @@ class _GameOverDialogState extends State<GameOverDialog>
+             builder: (_, __) {
+               return Text(
+                 "${scoreAnimation.value}",
+-                style: GoogleFonts.podkova(
++                style: TextStyle(
+                   fontSize: 50,
+                   fontWeight: FontWeight.bold,
+                   color: Color(0xFF38BDF8),
+@@ -212,7 +212,7 @@ class GameDialog extends StatelessWidget {
+                     Text(
+                       title,
+                       textAlign: TextAlign.center,
+-                      style: GoogleFonts.poppins(
++                      style: TextStyle(
+                         fontSize: 22,
+                         fontWeight: FontWeight.bold,
+                         color: Colors.white,
+@@ -308,7 +308,7 @@ class _NoInternetDialogState extends State<NoInternetDialog>
+                 Text(
+                   "Please connect your device\nto the internet.",
+                   textAlign: TextAlign.center,
+-                  style: GoogleFonts.poppins(
++                  style: TextStyle(
+                     fontSize: 15,
+                     fontWeight: FontWeight.w600,
+                     color: Colors.black87,
+@@ -539,7 +539,7 @@ Widget _spinCard(
+                     Center(
+                       child: Text(
+                         "SPIN",
+-                        style: GoogleFonts.poppins(
++                        style: TextStyle(
+                           fontWeight: FontWeight.w900,
+                           fontSize: 14,
+                           color: Colors.brown.shade900,
+@@ -582,7 +582,7 @@ Widget _spinCard(
+                 title,
+                 textAlign: TextAlign.center,
+ 
+-                style: GoogleFonts.poppins(
++                style: TextStyle(
+                   fontSize: 18,
+                   fontWeight: FontWeight.bold,
+                   color: Colors.white,
+@@ -608,7 +608,7 @@ Widget _spinCard(
+                     child: Center(
+                       child: Text(
+                         "SPIN",
+-                        style: GoogleFonts.poppins(
++                        style: TextStyle(
+                           color: Colors.white,
+                           fontWeight: FontWeight.bold,
+                           fontSize: 16,
+@@ -798,7 +798,7 @@ Widget _buildToggleRow({
+               children: [
+                 Text(
+                   title,
+-                  style: GoogleFonts.poppins(
++                  style: TextStyle(
+                     fontSize: 16,
+                     fontWeight: FontWeight.w600,
+                     color: Colors.black87,
+@@ -806,7 +806,7 @@ Widget _buildToggleRow({
+                 ),
+                 Text(
+                   subtitle,
+-                  style: GoogleFonts.poppins(
++                  style: TextStyle(
+                     fontSize: 12,
+                     color: isOn ? Colors.grey.shade600 : Colors.grey.shade500,
+                   ),
+@@ -899,13 +899,13 @@ Widget _notificationCard(NotificationPermissionProvider provider, context) {
+           "Daily Reminders",
+           textAlign: TextAlign.center,
+ 
+-          style: GoogleFonts.poppins(fontWeight: FontWeight.w700, fontSize: 15),
++          style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
+         ),
+         const SizedBox(height: 2),
+         Text(
+           "Enable notifications to receive free rewards and fun reminders.",
+           textAlign: TextAlign.center,
+-          style: GoogleFonts.poppins(fontSize: 11.5, color: Colors.black54),
++          style: TextStyle(fontSize: 11.5, color: Colors.black54),
+         ),
+ 
+         const SizedBox(height: 10),
+@@ -936,7 +936,7 @@ Widget _notificationCard(NotificationPermissionProvider provider, context) {
+                   )
+                 : Text(
+                     "Enable",
+-                    style: GoogleFonts.poppins(fontWeight: FontWeight.w700),
++                    style: TextStyle(fontWeight: FontWeight.w700),
+                   ),
+           ),
+         ),
+@@ -1280,7 +1280,7 @@ class CoinBubble extends StatelessWidget {
+             /// Coin text
+             Text(
+               "${gameProvider.coins}",
+-              style: GoogleFonts.poppins(
++              style: TextStyle(
+                 color: Colors.white,
+                 fontWeight: FontWeight.bold,
+                 fontSize: 16,
+@@ -1540,7 +1540,7 @@ class _SpinPowerDialogState extends State<SpinPowerDialog>
+                     ? (isMatch ? "🎉 YOU WON!" : "✨ TRY AGAIN!")
+                     : "SPINNING...",
+                 key: ValueKey("${showResultEffect}_$isMatch"),
+-                style: GoogleFonts.poppins(
++                style: TextStyle(
+                   fontSize: 26,
+                   fontWeight: FontWeight.bold,
+                   color: Colors.white,
+@@ -1615,7 +1615,7 @@ class HintPowerDialog extends StatelessWidget {
+                   Expanded(
+                     child: Text(
+                       title,
+-                      style: GoogleFonts.poppins(
++                      style: TextStyle(
+                         fontSize: 20,
+                         fontWeight: FontWeight.bold,
+                         color: Colors.white,
+@@ -1668,7 +1668,7 @@ class HintPowerDialog extends StatelessWidget {
+                         Image.asset(image, height: 120, fit: BoxFit.fitHeight),
+                         Text(
+                           "X1",
+-                          style: GoogleFonts.poppins(
++                          style: TextStyle(
+                             fontSize: 26,
+                             fontWeight: FontWeight.w900,
+                             color: Colors.black,
+@@ -1684,7 +1684,7 @@ class HintPowerDialog extends StatelessWidget {
+                   Text(
+                     description,
+                     textAlign: TextAlign.center,
+-                    style: GoogleFonts.poppins(
++                    style: TextStyle(
+                       fontSize: 16,
+                       fontWeight: FontWeight.w800,
+                       color: const Color(0xFF9B3E2E),
+@@ -1710,7 +1710,7 @@ class HintPowerDialog extends StatelessWidget {
+                         const SizedBox(width: 8),
+                         Text(
+                           "Your Coins: $userCoins",
+-                          style: GoogleFonts.poppins(
++                          style: TextStyle(
+                             fontSize: 16,
+                             fontWeight: FontWeight.w700,
+                             color: Colors.black87,
+@@ -1841,7 +1841,7 @@ class _GameButtonState extends State<GameButton> {
+               ],
+               Text(
+                 widget.text,
+-                style: GoogleFonts.poppins(
++                style: TextStyle(
+                   color: widget.textColor,
+                   fontSize: 16,
+                   fontWeight: FontWeight.w900,
+diff --git a/lib/main.dart b/lib/main.dart
+index 80d430d..cb9008d 100644
+--- a/lib/main.dart
++++ b/lib/main.dart
+@@ -37,7 +37,7 @@ class MyApp extends StatelessWidget {
+       key: navigatorKey,
+       debugShowCheckedModeBanner: false,
+       theme: ThemeData(
+-        fontFamily: GoogleFonts.poppins().fontFamily,
++        fontFamily: TextStyle().fontFamily,
+         scaffoldBackgroundColor: Color(0xFF1A1A2E),
+       ),
+       home: SplashScreen(),
+diff --git a/lib/screens/game_screen.dart b/lib/screens/game_screen.dart
+index 5a2cfa1..befae0c 100644
+--- a/lib/screens/game_screen.dart
++++ b/lib/screens/game_screen.dart
+@@ -368,7 +368,7 @@ class _GameScreenState extends State<GameScreen> {
+                             },
+                             child: Text(
+                               "+${game.scorePopup!.value}",
+-                              style: GoogleFonts.poppins(
++                              style: TextStyle(
+                                 fontSize: 42,
+                                 fontWeight: FontWeight.bold,
+                                 foreground: Paint()
+@@ -408,7 +408,7 @@ class _GameScreenState extends State<GameScreen> {
+                     child: Text(
+                       game.feedbackText!,
+                       textAlign: TextAlign.center,
+-                      style: GoogleFonts.poppins(
++                      style: TextStyle(
+                         fontSize: 25,
+                         fontWeight: FontWeight.w900,
+                         color: Colors.white,
+@@ -492,7 +492,7 @@ class _GameScreenState extends State<GameScreen> {
+                     SizedBox(width: 4),
+                     Text(
+                       "${game.highScore}",
+-                      style: GoogleFonts.poppins(
++                      style: TextStyle(
+                         color: Colors.white,
+                         fontWeight: FontWeight.w600,
+                         fontSize: 22,
+@@ -517,7 +517,7 @@ class _GameScreenState extends State<GameScreen> {
+                         child: Text(
+                           "$_displayScore",
+                           maxLines: 1,
+-                          style: GoogleFonts.poppins(
++                          style: TextStyle(
+                             fontSize: 40,
+                             fontWeight: FontWeight.bold,
+                             color: Colors.black,
+@@ -570,7 +570,7 @@ class _GameScreenState extends State<GameScreen> {
+                     children: [
+                       Text(
+                         "Power Ups",
+-                        style: GoogleFonts.poppins(
++                        style: TextStyle(
+                           fontSize: 20,
+                           fontWeight: FontWeight.bold,
+                           color: Colors.white,
+@@ -697,7 +697,7 @@ class _GameScreenState extends State<GameScreen> {
+                       Text(
+                         "Get Free Coins",
+                         textAlign: TextAlign.center,
+-                        style: GoogleFonts.poppins(
++                        style: TextStyle(
+                           fontSize: 18,
+                           fontWeight: FontWeight.w700,
+                           color: Colors.white,
+@@ -710,7 +710,7 @@ class _GameScreenState extends State<GameScreen> {
+                       Text(
+                         "Watch a short ad to instantly\nclaim your reward",
+                         textAlign: TextAlign.center,
+-                        style: GoogleFonts.poppins(
++                        style: TextStyle(
+                           fontSize: 12.5,
+                           height: 1.4,
+                           color: Colors.white70,
+@@ -739,7 +739,7 @@ class _GameScreenState extends State<GameScreen> {
+ 
+                         child: Text(
+                           "+250 Coins Reward",
+-                          style: GoogleFonts.poppins(
++                          style: TextStyle(
+                             color: const Color(0xFFFFD54F),
+                             fontSize: 12,
+                             fontWeight: FontWeight.w700,
+@@ -804,7 +804,7 @@ class _GameScreenState extends State<GameScreen> {
+ 
+                               Text(
+                                 "WATCH & CLAIM",
+-                                style: GoogleFonts.poppins(
++                                style: TextStyle(
+                                   color: Colors.white,
+                                   fontSize: 13,
+                                   fontWeight: FontWeight.w700,
+diff --git a/lib/screens/main_menu_screen.dart b/lib/screens/main_menu_screen.dart
+index 0f68835..2287da8 100644
+--- a/lib/screens/main_menu_screen.dart
++++ b/lib/screens/main_menu_screen.dart
+@@ -277,7 +277,7 @@ class _ArcadeButtonState extends State<ArcadeButton> {
+                   /// 🔤 TEXT
+                   Text(
+                     widget.text,
+-                    style: GoogleFonts.poppins(
++                    style: TextStyle(
+                       color: Colors.white,
+                       fontSize: 20,
+                       fontWeight: FontWeight.bold,
+diff --git a/lib/screens/more_games_screen.dart b/lib/screens/more_games_screen.dart
+index 1a987f0..1fc1f39 100644
+--- a/lib/screens/more_games_screen.dart
++++ b/lib/screens/more_games_screen.dart
+@@ -106,7 +106,7 @@ class _MoreGamesScreenState extends State<MoreGamesScreen> {
+                         const SizedBox(width: 20),
+                         Text(
+                           "More Games",
+-                          style: GoogleFonts.poppins(
++                          style: TextStyle(
+                             color: Colors.white,
+                             fontSize: 22,
+                             fontWeight: FontWeight.bold,
+@@ -242,7 +242,7 @@ class _GameCardState extends State<GameCard> {
+                     textAlign: TextAlign.center,
+                     maxLines: 2,
+                     overflow: TextOverflow.ellipsis,
+-                    style: GoogleFonts.poppins(
++                    style: TextStyle(
+                       fontWeight: FontWeight.bold,
+                       fontSize: 14,
+                       color: Colors.white,
+@@ -308,7 +308,7 @@ class _GameCardState extends State<GameCard> {
+                         child: Center(
+                           child: Text(
+                             "PLAY",
+-                            style: GoogleFonts.poppins(
++                            style: TextStyle(
+                               color: Colors.white,
+                               fontWeight: FontWeight.bold,
+                               fontSize: 15,
+diff --git a/lib/screens/spin_wheel_screen.dart b/lib/screens/spin_wheel_screen.dart
+index 001b529..af93c7b 100644
+--- a/lib/screens/spin_wheel_screen.dart
++++ b/lib/screens/spin_wheel_screen.dart
+@@ -73,7 +73,7 @@ class _SpinWheelScreenState extends State<SpinWheelScreen> {
+                 SizedBox(width: 5),
+                 Text(
+                   coins,
+-                  style: GoogleFonts.poppins(
++                  style: TextStyle(
+                     color: Colors.amber,
+                     fontWeight: FontWeight.bold,
+                     fontSize: 16,
+@@ -156,7 +156,7 @@ class _SpinWheelScreenState extends State<SpinWheelScreen> {
+               /// ✅ UPDATED TITLE
+               Text(
+                 "💰 Win Upto ${widget.segments.last.label} Coins 💰",
+-                style: GoogleFonts.poppins(
++                style: TextStyle(
+                   color: Colors.white,
+                   fontSize: 24,
+                   fontWeight: FontWeight.bold,
+@@ -176,7 +176,7 @@ class _SpinWheelScreenState extends State<SpinWheelScreen> {
+                       controller: controller,
+                       segments: widget.segments,
+                       labelStyle: WheelLabelStyle(
+-                        labelStyle: GoogleFonts.poppins(
++                        labelStyle: TextStyle(
+                           color: Colors.white,
+                           fontWeight: FontWeight.bold,
+                           fontSize: 16,
+@@ -332,7 +332,7 @@ class _SpinWheelScreenState extends State<SpinWheelScreen> {
+                                   : (product != null
+                                         ? product.price
+                                         : "Loading...")),
+-                        style: GoogleFonts.poppins(
++                        style: TextStyle(
+                           color: Colors.white,
+                           fontWeight: FontWeight.bold,
+                           fontSize: 16,
+@@ -348,7 +348,7 @@ class _SpinWheelScreenState extends State<SpinWheelScreen> {
+                   padding: const EdgeInsets.only(top: 10),
+                   child: Text(
+                     "You won $lastWinCoins coins 🎉",
+-                    style: GoogleFonts.poppins(
++                    style: TextStyle(
+                       color: Colors.yellow,
+                       fontSize: 18,
+                       fontWeight: FontWeight.bold,
+diff --git a/lib/screens/splash_screen.dart b/lib/screens/splash_screen.dart
+index 64a47f7..b24a912 100644
+--- a/lib/screens/splash_screen.dart
++++ b/lib/screens/splash_screen.dart
+@@ -8,9 +8,7 @@ import 'package:blockblast/services/speach_service.dart';
+ import 'package:blockblast/services/storage_service.dart';
+ import 'package:blockblast/widgets/cube_cell.dart';
+ import 'package:flutter/material.dart';
+-import 'package:gma_mediation_unity/gma_mediation_unity.dart';
+ import 'package:google_fonts/google_fonts.dart';
+-import 'package:google_mobile_ads/google_mobile_ads.dart';
+ import 'package:hive_flutter/hive_flutter.dart';
+ import 'package:blockblast/services/notification_service.dart';
+ 
+@@ -74,10 +72,10 @@ class _SplashScreenState extends State<SplashScreen>
+     });
+ 
+     Future.delayed(const Duration(seconds: 3), () async {
+-      MobileAds.instance.initialize();
++      
+ 
+-      GmaMediationUnity().setGDPRConsent(true);
+-      GmaMediationUnity().setCCPAConsent(true);
++      
++      
+ 
+       try {
+         // THEN open boxes
+@@ -89,7 +87,7 @@ class _SplashScreenState extends State<SplashScreen>
+         await NotificationService.instance.init();
+         await NotificationService.instance.scheduleDailyNotifications();
+ 
+-        await SoundService().initialize();
++        await SoundService().initialize().timeout(const Duration(seconds:3),onTimeout:(){});
+         await AppOpenAdManager.instance.init();
+         await InAppReviewService.init();
+       } catch (e) {
+@@ -159,7 +157,7 @@ class _SplashScreenState extends State<SplashScreen>
+                 child: Text(
+                   '"Play 15 minutes, refresh your mind, feel active, and enjoy endless fun!"',
+                   textAlign: TextAlign.center,
+-                  style: GoogleFonts.poppins(
++                  style: TextStyle(
+                     color: Colors.white,
+                     fontWeight: FontWeight.bold,
+                     fontSize: 15,
+diff --git a/lib/services/app_open_ad_manager.dart b/lib/services/app_open_ad_manager.dart
+index 1eb857a..7163451 100644
+--- a/lib/services/app_open_ad_manager.dart
++++ b/lib/services/app_open_ad_manager.dart
+@@ -1,99 +1 @@
+-// app_open_ad_manager.dart
+-import 'package:flutter/material.dart';
+-import 'package:hive_flutter/hive_flutter.dart';
+-import '../ads/ads_manager.dart';
+-
+-class AppOpenAdManager {
+-  static const String _adCounterKey = 'app_open_ad_counter';
+-  static const int _adThreshold = 3;
+-  
+-  static AppOpenAdManager? _instance;
+-  static AppOpenAdManager get instance {
+-    _instance ??= AppOpenAdManager._internal();
+-    return _instance!;
+-  }
+-  
+-  AppOpenAdManager._internal();
+-
+-  Box? _box;
+-  int _counter = 0;
+-  bool _isAdShowing = false;
+-  bool _isInitialized = false;
+-    bool _shouldShowAd = false;
+-
+-  Future<void> init() async {
+-    if (_isInitialized) return;
+-    
+-    // 1. Open Hive box
+-    _box = Hive.box('gameBox');
+-    
+-    // 2. Get counter from storage
+-    _counter = _box?.get(_adCounterKey, defaultValue: 0) ?? 0;
+-    
+-    // 3. Increment counter for this app open
+-    _counter++;
+-    _box?.put(_adCounterKey, _counter);
+-    
+-    // 4. Check if we should show ad
+-    if (_counter >= _adThreshold) {
+-      _shouldShowAd = true;
+-      
+-      // 5. Preload the ad immediately
+-      AdManager.loadAppOpenAd();
+-    } else {
+-      _shouldShowAd = false;
+-    }
+-    
+-    _isInitialized = true;
+-  }
+-
+-  /// ✅ Get current counter value
+-  int get counter => _counter;
+-
+-  /// ✅ Check if ad should be shown
+-  bool get shouldShowAd => _shouldShowAd && _counter >= _adThreshold;
+-
+-  /// ✅ Show ad if preloaded and threshold met (called from GameScreen initState)
+-  Future<void> showAdIfNeeded({
+-    VoidCallback? onAdDismissed,
+-    VoidCallback? onAdNotShown,
+-  }) async {
+-    if (!_isInitialized) {
+-      onAdNotShown?.call();
+-      return;
+-    }
+-
+-    // Don't show if ad is already showing
+-    if (_isAdShowing) {
+-      onAdNotShown?.call();
+-      return;
+-    }
+-
+-    // ✅ Check if we should show ad
+-    if (_shouldShowAd) {
+-      _isAdShowing = true;
+-      
+-      AdManager.showAppOpenAd(
+-        onAdDismissed: () {
+-          _isAdShowing = false;
+-          _shouldShowAd = false;
+-          
+-          // ✅ Reset counter after ad shown
+-          _counter = 0;
+-          _box?.put(_adCounterKey, _counter);
+-          
+-          onAdDismissed?.call();
+-        },
+-      );
+-    } else {
+-      onAdNotShown?.call();
+-    }
+-  }
+-
+-
+-  /// Dispose resources
+-  void dispose() {
+-    _isInitialized = false;
+-    _box = null;
+-  }
+-}
+\ No newline at end of file
++import 'package:flutter/material.dart';class AppOpenAdManager{static final instance=AppOpenAdManager();bool get shouldShowAd=>false;Future<void> init()async{}Future<void> showAdIfNeeded({VoidCallback? onAdDismissed,VoidCallback? onAdNotShown})async{onAdNotShown?.call();}void dispose(){}}
+\ No newline at end of file
+diff --git a/lib/services/app_review.dart b/lib/services/app_review.dart
+index 59c7ad4..9f3b15b 100644
+--- a/lib/services/app_review.dart
++++ b/lib/services/app_review.dart
+@@ -1,79 +1 @@
+-import 'package:flutter/material.dart';
+-import 'package:hive/hive.dart';
+-import 'package:in_app_review/in_app_review.dart';
+-
+-class InAppReviewService {
+-  static final InAppReview _inAppReview = InAppReview.instance;
+-
+-  static const _boxName = 'gameBox';
+-
+-  static const _keySessionCount = 'review_session_count';
+-  static const _keyInstallDate = 'review_install_date';
+-  static const _keyLastAsked = 'review_last_asked';
+-
+-  static const _minSessions = 0;
+-  static const _minDaysAfterInstall = 0;
+-  static const _minDaysBetweenAsk = 0;
+-
+-  static Box get _box => Hive.box(_boxName);
+-
+-  // ─── call this once in main() ───────────────────────────────────────────────
+-  static Future<void> init() async {
+-    if (!_box.containsKey(_keyInstallDate)) {
+-      await _box.put(
+-        _keyInstallDate,
+-        DateTime.now().millisecondsSinceEpoch,
+-      );
+-    }
+-
+-    final sessions = (_box.get(_keySessionCount, defaultValue: 0) as int) + 1;
+-    await _box.put(_keySessionCount, sessions);
+-  }
+-
+-  // ─── call this in initState of your inner screen ────────────────────────────
+-  static Future<void> showReviewIfEligible(BuildContext context) async {
+-    try {
+-      final sessions = _box.get(_keySessionCount, defaultValue: 0) as int;
+-      final installMillis = _box.get(_keyInstallDate, defaultValue: 0) as int;
+-      final lastAskedMillis = _box.get(_keyLastAsked, defaultValue: 0) as int;
+-
+-      final installDate =
+-          DateTime.fromMillisecondsSinceEpoch(installMillis);
+-      final lastAskedDate =
+-          DateTime.fromMillisecondsSinceEpoch(lastAskedMillis);
+-
+-      final now = DateTime.now();
+-
+-      final daysSinceInstall = now.difference(installDate).inDays;
+-      final daysSinceLastAsk = now.difference(lastAskedDate).inDays;
+-      final neverAsked = lastAskedMillis == 0;
+-
+-      final isEligible =
+-          sessions >= _minSessions &&
+-          daysSinceInstall >= _minDaysAfterInstall &&
+-          (neverAsked || daysSinceLastAsk >= _minDaysBetweenAsk);
+-
+-      if (!isEligible) return;
+-
+-      if (!await _inAppReview.isAvailable()) return;
+-
+-      await _inAppReview.requestReview();
+-
+-      await _box.put(
+-        _keyLastAsked,
+-        now.millisecondsSinceEpoch,
+-      );
+-    } catch (e) {
+-      debugPrint('InAppReview error: $e');
+-    }
+-  }
+-
+-  // ─── use this for a permanent "Rate Us" button in settings ──────────────────
+-  static Future<void> openStoreListing() async {
+-    try {
+-      await _inAppReview.openStoreListing();
+-    } catch (e) {
+-      debugPrint('InAppReview openStoreListing error: $e');
+-    }
+-  }
+-}
+\ No newline at end of file
++import 'package:flutter/material.dart';class InAppReviewService{static Future<void> init()async{}static Future<void> showReviewIfEligible(BuildContext context)async{}static Future<void> openStoreListing()async{}}
+\ No newline at end of file
+diff --git a/lib/services/NotificationPermissionService.dart b/lib/services/NotificationPermissionService.dart
+index 08a119f..b0d9965 100644
+--- a/lib/services/NotificationPermissionService.dart
++++ b/lib/services/NotificationPermissionService.dart
+@@ -1,105 +1,3 @@
+-import 'dart:io';
+-
+-import 'package:app_settings/app_settings.dart';
+-import 'package:blockblast/services/notification_service.dart';
+ import 'package:flutter/material.dart';
+-import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+-
+-class NotificationPermissionService {
+-  NotificationPermissionService._();
+-
+-  static final instance = NotificationPermissionService._();
+-
+-  final FlutterLocalNotificationsPlugin _plugin =
+-      FlutterLocalNotificationsPlugin();
+-
+-  AndroidFlutterLocalNotificationsPlugin? get _android =>
+-      _plugin.resolvePlatformSpecificImplementation<
+-          AndroidFlutterLocalNotificationsPlugin>();
+-
+-  Future<bool> isGranted() async {
+-    return await _android?.areNotificationsEnabled() ?? false;
+-  }
+-
+-  Future<bool> requestPermission() async {
+-    await _android?.requestNotificationsPermission();
+-
+-    await Future.delayed(const Duration(milliseconds: 400));
+-
+-    return isGranted();
+-  }
+-}
+-
+-class NotificationPermissionProvider extends ChangeNotifier {
+-  NotificationPermissionProvider();
+-
+-  final FlutterLocalNotificationsPlugin _plugin =
+-      FlutterLocalNotificationsPlugin();
+-
+-  AndroidFlutterLocalNotificationsPlugin? get _android =>
+-      _plugin.resolvePlatformSpecificImplementation<
+-          AndroidFlutterLocalNotificationsPlugin>();
+-
+-  bool _enabled = true;
+-  bool _loading = false;
+-
+-  bool get enabled => _enabled;
+-  bool get loading => _loading;
+-
+-  /// Number of times user tapped "Enable Notifications"
+-  int _requestCount = 0;
+-
+-  /// Returns notification permission status
+-  Future<bool> _isNotificationEnabled() async {
+-    return (await _android?.areNotificationsEnabled()) ?? false;
+-  }
+-
+-  /// Load current permission status
+-  Future<void> load() async {
+-    _enabled = await _isNotificationEnabled();
+-    notifyListeners();
+-  }
+-
+-  /// Ask for notification permission
+- Future<void> requestPermission(BuildContext context) async {
+-  _loading = true;
+-  notifyListeners();
+-
+-  bool enabled = await _isNotificationEnabled();
+-
+-  if (!enabled) {
+-    await _android?.requestNotificationsPermission();
+-
+-    await Future.delayed(const Duration(milliseconds: 500));
+-
+-    enabled = await _isNotificationEnabled();
+-
+-    // Android didn't grant permission
+-    if (!enabled) {
+-      AppSettings.openAppSettings(
+-        type: AppSettingsType.notification,
+-      );
+-    }
+-  }
+-
+-  _enabled = enabled;
+-
+-  if (_enabled) {
+-    await NotificationService.instance.scheduleDailyNotifications();
+-  }
+-
+-  _loading = false;
+-  notifyListeners();
+-}
+-  /// Refresh permission after returning from Settings
+-  Future<void> refresh() async {
+-    _enabled = await _isNotificationEnabled();
+-
+-    if (_enabled) {
+-      await NotificationService.instance.scheduleDailyNotifications();
+-    }
+-
+-    notifyListeners();
+-  }
+-
+-}
+\ No newline at end of file
++class NotificationPermissionService { static final instance=NotificationPermissionService(); Future<bool> isGranted() async=>false; Future<bool> requestPermission() async=>false; }
++class NotificationPermissionProvider extends ChangeNotifier {bool get enabled=>false; bool get loading=>false; Future<void> load() async{} Future<void> refresh() async{} Future<void> requestPermission(BuildContext context) async {ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Notifications are available in the Android app.')));} }
+diff --git a/lib/services/notification_service.dart b/lib/services/notification_service.dart
+index 810cde3..ce2a277 100644
+--- a/lib/services/notification_service.dart
++++ b/lib/services/notification_service.dart
+@@ -1,174 +1 @@
+-import 'dart:math';
+-
+-import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+-import 'package:flutter_timezone/flutter_timezone.dart';
+-import 'package:timezone/data/latest.dart' as tz;
+-import 'package:timezone/timezone.dart' as tz;
+-
+-class NotificationService {
+-  NotificationService._();
+-
+-  static final NotificationService instance = NotificationService._();
+-
+-  final FlutterLocalNotificationsPlugin _plugin =
+-      FlutterLocalNotificationsPlugin();
+-
+-  final Random _random = Random();
+-
+-  static const int _morningNotificationId = 1;
+-  static const int _afternoonNotificationId = 2;
+-  static const int _eveningNotificationId = 3;
+-
+-  final List<Map<String, String>> morningMessages = [
+-    {
+-      'title': '🧩 Good Morning!',
+-      'body': 'Start your day with fun block puzzles!',
+-    },
+-    {
+-      'title': '🎮 Time to Play!',
+-      'body': 'Clear blocks and beat your best score!',
+-    },
+-    {'title': '💥 Block Blast!', 'body': 'Your puzzle adventure starts now!'},
+-    {
+-      'title': '🏆 Ready to Win?',
+-      'body': 'Can you make a new high score today?',
+-    },
+-    {'title': '⭐ New Challenge!', 'body': 'Match blocks and make big combos!'},
+-    {'title': '🧠 Wake Up!', 'body': 'Train your brain with fun puzzles!'},
+-    {'title': '✨ Let’s Go!', 'body': 'A relaxing block game is waiting!'},
+-    {'title': '🎯 Play Now!', 'body': 'Every move brings a bigger score!'},
+-    {'title': '🔥 Combo Time!', 'body': 'Clear more blocks with smart moves!'},
+-    {'title': '🎉 Puzzle Fun!', 'body': 'Your favorite block game misses you!'},
+-  ];
+-
+-  final List<Map<String, String>> afternoonMessages = [
+-    {'title': '🧩 Take a Break!', 'body': 'Enjoy a quick block puzzle game!'},
+-    {'title': '💥 Big Combo!', 'body': 'Can you clear more rows today?'},
+-    {'title': '🏆 Beat Yourself!', 'body': 'Your high score is waiting!'},
+-    {'title': '🎮 Play Again!', 'body': 'One more game can change everything!'},
+-    {'title': '⭐ Keep Going!', 'body': 'Big rewards come from smart moves!'},
+-    {'title': '🔥 Block Time!', 'body': 'Stack, match and clear blocks!'},
+-    {'title': '🎯 Quick Game!', 'body': 'Relax with a fun puzzle challenge!'},
+-    {'title': '🧠 Brain Fun!', 'body': 'Keep your mind active with puzzles!'},
+-    {'title': '✨ Ready?', 'body': 'Your next combo is waiting!'},
+-    {'title': '🎉 Puzzle Time!', 'body': 'Jump back into the block world!'},
+-  ];
+-
+-  final List<Map<String, String>> eveningMessages = [
+-    {'title': '🌙 Relax & Play!', 'body': 'End your day with fun puzzles!'},
+-    {'title': '🏆 One More Game!', 'body': 'Can you beat your best score?'},
+-    {'title': '💥 Big Blast!', 'body': 'Clear rows and make huge combos!'},
+-    {'title': '🎮 Ready Again?', 'body': 'Your blocks are waiting for you!'},
+-    {'title': '⭐ Keep Playing!', 'body': 'Every combo brings more points!'},
+-    {'title': '🧩 Puzzle Night!', 'body': 'Relax with colorful block puzzles!'},
+-    {'title': '🔥 Amazing Combo!', 'body': 'See how far you can go!'},
+-    {'title': '🎯 Last Challenge!', 'body': 'Finish today with a new record!'},
+-    {'title': '✨ Have Fun!', 'body': 'Simple puzzles, endless fun!'},
+-    {'title': '🎉 Play Now!', 'body': 'Your next high score is waiting!'},
+-  ];
+-
+-  Future<void> init() async {
+-    tz.initializeTimeZones();
+-    final timezone = await FlutterTimezone.getLocalTimezone();
+-    tz.setLocalLocation(tz.getLocation(timezone));
+-
+-    const androidInit = AndroidInitializationSettings('@mipmap/launcher_icon');
+-    const initializationSettings = InitializationSettings(android: androidInit);
+-
+-    await _plugin.initialize(settings: initializationSettings);
+-
+-    final androidImpl = _plugin
+-        .resolvePlatformSpecificImplementation<
+-          AndroidFlutterLocalNotificationsPlugin
+-        >();
+-
+-    await androidImpl?.requestNotificationsPermission();
+-  }
+-
+-  Future<void> scheduleDailyNotifications() async {
+-    await _plugin.cancelAll();
+-
+-    // Get random messages for each time slot
+-    final morningMessage = _getRandomMessage(morningMessages);
+-    final afternoonMessage = _getRandomMessage(afternoonMessages);
+-    final eveningMessage = _getRandomMessage(eveningMessages);
+-
+-    // 🌅 Morning - 9:00 AM
+-    await _plugin.zonedSchedule(
+-      id: _morningNotificationId,
+-      title: morningMessage['title']!,
+-      body: morningMessage['body']!,
+-      scheduledDate: _nextInstanceOf(hour: 9, minute: 0),
+-      notificationDetails: _notificationDetails(),
+-      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+-      matchDateTimeComponents: DateTimeComponents.time,
+-    );
+-
+-    // ☀️ Afternoon - 4:00 PM
+-    await _plugin.zonedSchedule(
+-      id: _afternoonNotificationId,
+-      title: afternoonMessage['title']!,
+-      body: afternoonMessage['body']!,
+-      scheduledDate: _nextInstanceOf(hour: 16, minute: 0),
+-      notificationDetails: _notificationDetails(),
+-      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+-      matchDateTimeComponents: DateTimeComponents.time,
+-    );
+-
+-    // 🌙 Evening - 9:00 PM
+-    await _plugin.zonedSchedule(
+-      id: _eveningNotificationId,
+-      title: eveningMessage['title']!,
+-      body: eveningMessage['body']!,
+-      scheduledDate: _nextInstanceOf(hour: 21, minute: 0),
+-      notificationDetails: _notificationDetails(),
+-      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+-      matchDateTimeComponents: DateTimeComponents.time,
+-    );
+-  }
+-
+-  Map<String, String> _getRandomMessage(List<Map<String, String>> messages) {
+-    return messages[_random.nextInt(messages.length)];
+-  }
+-
+-  Future<void> cancelDailyNotifications() async {
+-    await _plugin.cancel(id: _morningNotificationId);
+-    await _plugin.cancel(id: _afternoonNotificationId);
+-    await _plugin.cancel(id: _eveningNotificationId);
+-  }
+-
+-  Future<List<PendingNotificationRequest>> pendingNotifications() {
+-    return _plugin.pendingNotificationRequests();
+-  }
+-
+-  NotificationDetails _notificationDetails() {
+-    return const NotificationDetails(
+-      android: AndroidNotificationDetails(
+-        'daily_channel',
+-        'Daily Notifications',
+-        channelDescription: 'Fun fruit game reminders',
+-        importance: Importance.max,
+-        priority: Priority.high,
+-      ),
+-    );
+-  }
+-
+-  tz.TZDateTime _nextInstanceOf({required int hour, required int minute}) {
+-    final now = tz.TZDateTime.now(tz.local);
+-
+-    var scheduled = tz.TZDateTime(
+-      tz.local,
+-      now.year,
+-      now.month,
+-      now.day,
+-      hour,
+-      minute,
+-    );
+-
+-    if (scheduled.isBefore(now)) {
+-      scheduled = scheduled.add(const Duration(days: 1));
+-    }
+-
+-    return scheduled;
+-  }
+-}
++class NotificationService {static final instance=NotificationService(); Future<void> init() async{} Future<void> scheduleDailyNotifications() async{} Future<void> cancelDailyNotifications() async{} Future<List<dynamic>> pendingNotifications() async=>[]; Future<bool> areEnabled() async=>false; Future<bool> requestPermission() async=>false;}
+\ No newline at end of file

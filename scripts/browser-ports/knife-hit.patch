@@ -1,0 +1,696 @@
+diff --git a/pubspec.yaml b/pubspec.yaml
+index c646fe0..54dcea4 100644
+--- a/pubspec.yaml
++++ b/pubspec.yaml
+@@ -38,15 +38,9 @@ dependencies:
+   share_plus: ^13.3.1
+   audioplayers: ^6.5.1
+   in_app_review: ^2.0.12
+-  flutter_local_notifications: ^22.0.1
+-  timezone: ^0.11.1
+-  app_settings: ^5.1.1
+-  flutter_timezone: ^4.1.1
+   hive_flutter: ^1.1.0
+-  google_mobile_ads: ^9.1.0
+   in_app_purchase: ^3.3.1
+   provider: ^6.1.5+1
+-  gma_mediation_unity: ^1.11.0
+   connectivity_plus: ^7.0.0
+ 
+ 
+diff --git a/lib/ads/ads_manager.dart b/lib/ads/ads_manager.dart
+index 7e4b480..1fb4e3e 100644
+--- a/lib/ads/ads_manager.dart
++++ b/lib/ads/ads_manager.dart
+@@ -1,154 +1 @@
+-import 'package:flutter/material.dart';
+-import 'package:google_mobile_ads/google_mobile_ads.dart';
+-import '/ads/ads_helper.dart';
+-import 'package:connectivity_plus/connectivity_plus.dart';
+-
+-class AdManager {
+-  // ----------------------------
+-  // Internet Check
+-  // ----------------------------
+-  static Future<bool> hasInternet() async {
+-    final result = await Connectivity().checkConnectivity();
+-    bool hasInternet = result[0] != ConnectivityResult.none;
+-    return hasInternet;
+-  }
+-
+-  // ----------------------------
+-  // Interstitial Ad
+-  // ----------------------------
+-  static InterstitialAd? _interstitialAd;
+-  static bool isInterstitialLoaded = false;
+-
+-  static void loadInterstitialAd({VoidCallback? onLoaded}) async {
+-    if (!await hasInternet()) {
+-      // debugPrint("❌ No Internet for Interstitial Ad");
+-      return;
+-    }
+-
+-    if (_interstitialAd != null) {
+-      // debugPrint("✅ Already Loaded Interstitial Ad Loaded");
+-      return;
+-    }
+-    ;
+-
+-    InterstitialAd.load(
+-      adUnitId: AdHelper.interstitialAdUnitId,
+-      request: const AdRequest(),
+-      adLoadCallback: InterstitialAdLoadCallback(
+-        onAdLoaded: (ad) {
+-          _interstitialAd = ad;
+-          isInterstitialLoaded = true;
+-          // debugPrint("✅ Interstitial Ad Loaded");
+-          if (onLoaded != null) onLoaded();
+-        },
+-        onAdFailedToLoad: (error) {
+-          _interstitialAd = null;
+-          isInterstitialLoaded = false;
+-          // debugPrint("❌ Interstitial Ad Failed to Load: $error");
+-        },
+-      ),
+-    );
+-  }
+-
+-  static Future<void> showInterstitial(
+-    BuildContext context, {
+-    VoidCallback? onAdDismissed,
+-  }) async {
+-    if (_interstitialAd == null) {
+-      // debugPrint("⚠️ Interstitial Ad not ready");
+-      if (onAdDismissed != null) onAdDismissed();
+-      return;
+-    }
+-
+-    _interstitialAd!.fullScreenContentCallback = FullScreenContentCallback(
+-      onAdDismissedFullScreenContent: (ad) async {
+-        ad.dispose();
+-        _interstitialAd = null;
+-        isInterstitialLoaded = false;
+-        // debugPrint("ℹ️ Interstitial Ad Dismissed");
+-        loadInterstitialAd();
+-        if (onAdDismissed != null) onAdDismissed();
+-      },
+-      onAdFailedToShowFullScreenContent: (ad, error) async {
+-        ad.dispose();
+-        _interstitialAd = null;
+-        isInterstitialLoaded = false;
+-        // debugPrint("❌ Interstitial Failed to Show: $error");
+-        if (onAdDismissed != null) onAdDismissed();
+-      },
+-    );
+-
+-    _interstitialAd!.show();
+-    _interstitialAd = null;
+-  }
+-
+-  // ----------------------------
+-  // Rewarded Ad
+-  // ----------------------------
+-  static RewardedAd? _rewardedAd;
+-  static bool isRewardedLoaded = false;
+-
+-  static Future<void> loadRewardedAd() async {
+-    if (_rewardedAd != null) {
+-      // debugPrint("✅ Already Loaded Rewarded Ad Loaded");
+-      return;
+-    }
+-    ;
+-
+-    if (!await hasInternet()) return;
+-
+-    RewardedAd.load(
+-      adUnitId: AdHelper.rewardedAdUnitId,
+-      request: const AdRequest(),
+-      rewardedAdLoadCallback: RewardedAdLoadCallback(
+-        onAdLoaded: (ad) {
+-          _rewardedAd = ad;
+-          isRewardedLoaded = true;
+-          // debugPrint("✅ Rewarded Loaded");
+-        },
+-        onAdFailedToLoad: (error) {
+-          // debugPrint("❌ Rewarded Load Failed: ${error.message}");
+-          _rewardedAd = null;
+-          isRewardedLoaded = false;
+-        },
+-      ),
+-    );
+-  }
+-
+-  /// Returns `true` if a rewarded ad was shown, `false` if none was ready.
+-  static bool showRewarded({Function(int)? onReward}) {
+-    if (_rewardedAd == null || !isRewardedLoaded) {
+-      loadRewardedAd();
+-      return false;
+-    }
+-
+-    _rewardedAd!.fullScreenContentCallback = FullScreenContentCallback(
+-      onAdDismissedFullScreenContent: (ad) {
+-        ad.dispose();
+-        _rewardedAd = null;
+-        isRewardedLoaded = false;
+-        loadRewardedAd();
+-      },
+-      onAdFailedToShowFullScreenContent: (ad, error) {
+-        ad.dispose();
+-        _rewardedAd = null;
+-        isRewardedLoaded = false;
+-        loadRewardedAd();
+-      },
+-    );
+-
+-    _rewardedAd!.show(
+-      onUserEarnedReward: (ad, reward) {
+-        onReward?.call(reward.amount.toInt());
+-      },
+-    );
+-
+-    return true;
+-  }
+-
+-  static void disposeRewarded() {
+-    _rewardedAd?.dispose();
+-    _rewardedAd = null;
+-    isRewardedLoaded = false;
+-  }
+-}
+\ No newline at end of file
++import 'package:flutter/material.dart';class AdManager{static bool isBannerLoaded=false,isInterstitialLoaded=false,isRewardedLoaded=false,isNativeLoaded=false,isAppOpenLoaded=false;static dynamic bannerAd;static Future<bool> hasInternet()async=>false;static Future<void> loadBannerAd({VoidCallback? onLoaded})async{}static Widget getBannerWidget()=>const SizedBox.shrink();static void disposeBanner(){}static Future<void> loadInterstitialAd({VoidCallback? onLoaded})async{}static Future<void> showInterstitial({VoidCallback? onAdDismissed})async{onAdDismissed?.call();}static Future<void> loadRewardedAd()async{}static bool showRewarded({Function(int)? onReward,VoidCallback? onDismissed}){onDismissed?.call();return false;}static void disposeRewarded(){}static Future<void> loadNativeAd({VoidCallback? onLoaded})async{}static Widget getNativeAdWidget()=>const SizedBox.shrink();static void disposeNativeAd(){}static void disposeAll(){}static Future<void> loadAppOpenAd()async{}static Future<void> showAppOpenAd({VoidCallback? onAdDismissed})async{onAdDismissed?.call();}static void disposeAppOpenAd(){}}
+\ No newline at end of file
+diff --git a/lib/services/app_review.dart b/lib/services/app_review.dart
+index 9f642e1..9f3b15b 100644
+--- a/lib/services/app_review.dart
++++ b/lib/services/app_review.dart
+@@ -1,73 +1 @@
+-import 'package:flutter/material.dart';
+-import 'package:hive/hive.dart';
+-import 'package:in_app_review/in_app_review.dart';
+-
+-class InAppReviewService {
+-  static final InAppReview _inAppReview = InAppReview.instance;
+-
+-  static const _boxName = 'gameBox';
+-
+-  static const _keySessionCount = 'review_session_count';
+-  static const _keyInstallDate = 'review_install_date';
+-  static const _keyLastAsked = 'review_last_asked';
+-
+-  static const _minSessions = 3;
+-  static const _minDaysAfterInstall = 0;
+-  static const _minDaysBetweenAsk = 0;
+-
+-  static Box get _box => Hive.box(_boxName);
+-
+-  // ─── call this once in main() ───────────────────────────────────────────────
+-  static Future<void> init() async {
+-    if (!_box.containsKey(_keyInstallDate)) {
+-      await _box.put(_keyInstallDate, DateTime.now().millisecondsSinceEpoch);
+-    }
+-
+-    final sessions = (_box.get(_keySessionCount, defaultValue: 0) as int) + 1;
+-    await _box.put(_keySessionCount, sessions);
+-  }
+-
+-  // ─── call this in initState of your inner screen ────────────────────────────
+-  static Future<void> showReviewIfEligible(BuildContext context) async {
+-    try {
+-      final sessions = _box.get(_keySessionCount, defaultValue: 0) as int;
+-      final installMillis = _box.get(_keyInstallDate, defaultValue: 0) as int;
+-      final lastAskedMillis = _box.get(_keyLastAsked, defaultValue: 0) as int;
+-
+-      final installDate = DateTime.fromMillisecondsSinceEpoch(installMillis);
+-      final lastAskedDate = DateTime.fromMillisecondsSinceEpoch(
+-        lastAskedMillis,
+-      );
+-
+-      final now = DateTime.now();
+-
+-      final daysSinceInstall = now.difference(installDate).inDays;
+-      final daysSinceLastAsk = now.difference(lastAskedDate).inDays;
+-      final neverAsked = lastAskedMillis == 0;
+-
+-      final isEligible =
+-          sessions >= _minSessions &&
+-          daysSinceInstall >= _minDaysAfterInstall &&
+-          (neverAsked || daysSinceLastAsk >= _minDaysBetweenAsk);
+-
+-      if (!isEligible) return;
+-
+-      if (!await _inAppReview.isAvailable()) return;
+-
+-      await _inAppReview.requestReview();
+-
+-      await _box.put(_keyLastAsked, now.millisecondsSinceEpoch);
+-    } catch (e) {
+-      debugPrint('InAppReview error: $e');
+-    }
+-  }
+-
+-  // ─── use this for a permanent "Rate Us" button in settings ──────────────────
+-  static Future<void> openStoreListing() async {
+-    try {
+-      await _inAppReview.openStoreListing();
+-    } catch (e) {
+-      debugPrint('InAppReview openStoreListing error: $e');
+-    }
+-  }
+-}
++import 'package:flutter/material.dart';class InAppReviewService{static Future<void> init()async{}static Future<void> showReviewIfEligible(BuildContext context)async{}static Future<void> openStoreListing()async{}}
+\ No newline at end of file
+diff --git a/lib/services/NotificationPermissionService.dart b/lib/services/NotificationPermissionService.dart
+index 92f177a..b0d9965 100644
+--- a/lib/services/NotificationPermissionService.dart
++++ b/lib/services/NotificationPermissionService.dart
+@@ -1,105 +1,3 @@
+-import 'dart:io';
+-
+-import 'package:app_settings/app_settings.dart';
+-import '/services/notification_service.dart';
+ import 'package:flutter/material.dart';
+-import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+-
+-class NotificationPermissionService {
+-  NotificationPermissionService._();
+-
+-  static final instance = NotificationPermissionService._();
+-
+-  final FlutterLocalNotificationsPlugin _plugin =
+-      FlutterLocalNotificationsPlugin();
+-
+-  AndroidFlutterLocalNotificationsPlugin? get _android =>
+-      _plugin.resolvePlatformSpecificImplementation<
+-          AndroidFlutterLocalNotificationsPlugin>();
+-
+-  Future<bool> isGranted() async {
+-    return await _android?.areNotificationsEnabled() ?? false;
+-  }
+-
+-  Future<bool> requestPermission() async {
+-    await _android?.requestNotificationsPermission();
+-
+-    await Future.delayed(const Duration(milliseconds: 400));
+-
+-    return isGranted();
+-  }
+-}
+-
+-class NotificationPermissionProvider extends ChangeNotifier {
+-  NotificationPermissionProvider();
+-
+-  final FlutterLocalNotificationsPlugin _plugin =
+-      FlutterLocalNotificationsPlugin();
+-
+-  AndroidFlutterLocalNotificationsPlugin? get _android =>
+-      _plugin.resolvePlatformSpecificImplementation<
+-          AndroidFlutterLocalNotificationsPlugin>();
+-
+-  bool _enabled = true;
+-  bool _loading = false;
+-
+-  bool get enabled => _enabled;
+-  bool get loading => _loading;
+-
+-  /// Number of times user tapped "Enable Notifications"
+-  int _requestCount = 0;
+-
+-  /// Returns notification permission status
+-  Future<bool> _isNotificationEnabled() async {
+-    return (await _android?.areNotificationsEnabled()) ?? false;
+-  }
+-
+-  /// Load current permission status
+-  Future<void> load() async {
+-    _enabled = await _isNotificationEnabled();
+-    notifyListeners();
+-  }
+-
+-  /// Ask for notification permission
+- Future<void> requestPermission(BuildContext context) async {
+-  _loading = true;
+-  notifyListeners();
+-
+-  bool enabled = await _isNotificationEnabled();
+-
+-  if (!enabled) {
+-    await _android?.requestNotificationsPermission();
+-
+-    await Future.delayed(const Duration(milliseconds: 500));
+-
+-    enabled = await _isNotificationEnabled();
+-
+-    // Android didn't grant permission
+-    if (!enabled) {
+-      AppSettings.openAppSettings(
+-        type: AppSettingsType.notification,
+-      );
+-    }
+-  }
+-
+-  _enabled = enabled;
+-
+-  if (_enabled) {
+-    await NotificationService.instance.scheduleDailyNotifications();
+-  }
+-
+-  _loading = false;
+-  notifyListeners();
+-}
+-  /// Refresh permission after returning from Settings
+-  Future<void> refresh() async {
+-    _enabled = await _isNotificationEnabled();
+-
+-    if (_enabled) {
+-      await NotificationService.instance.scheduleDailyNotifications();
+-    }
+-
+-    notifyListeners();
+-  }
+-
+-}
+\ No newline at end of file
++class NotificationPermissionService { static final instance=NotificationPermissionService(); Future<bool> isGranted() async=>false; Future<bool> requestPermission() async=>false; }
++class NotificationPermissionProvider extends ChangeNotifier {bool get enabled=>false; bool get loading=>false; Future<void> load() async{} Future<void> refresh() async{} Future<void> requestPermission(BuildContext context) async {ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Notifications are available in the Android app.')));} }
+diff --git a/lib/services/notification_service.dart b/lib/services/notification_service.dart
+index fe63736..ce2a277 100644
+--- a/lib/services/notification_service.dart
++++ b/lib/services/notification_service.dart
+@@ -1,288 +1 @@
+-import 'dart:math';
+-
+-import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+-import 'package:flutter_timezone/flutter_timezone.dart';
+-import 'package:timezone/data/latest.dart' as tz;
+-import 'package:timezone/timezone.dart' as tz;
+-
+-class NotificationService {
+-  NotificationService._();
+-
+-  static final NotificationService instance = NotificationService._();
+-
+-  final FlutterLocalNotificationsPlugin _plugin =
+-      FlutterLocalNotificationsPlugin();
+-
+-  final Random _random = Random();
+-
+-  static const int _morningNotificationId = 1;
+-  static const int _afternoonNotificationId = 2;
+-  static const int _eveningNotificationId = 3;
+-
+-  // ============================================================
+-  // 🌅 MORNING MESSAGES (7:00 AM)
+-  // ============================================================
+-  final List<Map<String, String>> morningMessages = [
+-    {
+-      "title": "🔪 Morning, thrower!",
+-      "body": "Fresh target is spinning. Warm up with a few quick throws.",
+-    },
+-    {
+-      "title": "🎯 Sharpen your aim",
+-      "body": "Beat your best stage before breakfast. The board is ready.",
+-    },
+-    {
+-      "title": "⚡ Morning knife rush",
+-      "body": "One tap, one throw, endless targets. Jump in!",
+-    },
+-    {
+-      "title": "🔥 Keep your streak alive",
+-      "body": "Your daily knives are waiting. Don't break the chain!",
+-    },
+-    {
+-      "title": "🍎 Apples are ready",
+-      "body": "Smash a few apples and stack up your rewards today.",
+-    },
+-    {
+-      "title": "✨ New day, new high score",
+-      "body": "How far can you throw today? Find out in 60 seconds.",
+-    },
+-    {
+-      "title": "🥇 Morning challenge",
+-      "body": "Precision beats speed. Show the target who's boss.",
+-    },
+-    {
+-      "title": "🌀 Rise and throw",
+-      "body": "Perfect your timing before your coffee gets cold.",
+-    },
+-    {
+-      "title": "🪙 Free apples await",
+-      "body": "Claim your daily reward and unlock a new knife.",
+-    },
+-    {
+-      "title": "🎮 Quick morning taps",
+-      "body": "Miss nothing, hit everything. Your run starts now!",
+-    },
+-  ];
+-
+-  // ============================================================
+-  // ☀️ AFTERNOON MESSAGES (1:30 PM)
+-  // ============================================================
+-  final List<Map<String, String>> afternoonMessages = [
+-    {
+-      "title": "⚡ Midday knife break",
+-      "body": "Reset your focus — throw a few knives and clear the board.",
+-    },
+-    {
+-      "title": "🎯 Perfect timing awaits",
+-      "body": "One clean run and you'll top your best stage.",
+-    },
+-    {
+-      "title": "🔪 Stuck on a stage?",
+-      "body": "Take a breather and try again. The target never stops spinning.",
+-    },
+-    {
+-      "title": "🍎 Apple smash session",
+-      "body": "Hit every apple on the board and rack up your reward.",
+-    },
+-    {
+-      "title": "🔥 Beat your best score",
+-      "body": "Your record is on the line. Can you top it?",
+-    },
+-    {
+-      "title": "🌀 Quick reflex check",
+-      "body": "60 seconds of pure timing. Your reflexes will thank you.",
+-    },
+-    {
+-      "title": "🥇 Climb the leaderboard",
+-      "body": "Every knife counts. Throw sharp, throw fast.",
+-    },
+-    {
+-      "title": "✨ New knives unlocked?",
+-      "body": "Check the shop and grab a fresh blade for your next run.",
+-    },
+-    {
+-      "title": "🧠 Sharpen your timing",
+-      "body": "Slow is smooth, smooth is fast. Master the throw.",
+-    },
+-    {
+-      "title": "🪙 Apples stacking up",
+-      "body": "Play now and earn apples toward your next knife.",
+-    },
+-  ];
+-
+-  // ============================================================
+-  // 🌙 EVENING MESSAGES (9:00 PM)
+-  // ============================================================
+-  final List<Map<String, String>> eveningMessages = [
+-    {
+-      "title": "🌙 Evening knife session",
+-      "body": "One last run before bed? The target is waiting.",
+-    },
+-    {
+-      "title": "⚡ Beat today's best",
+-      "body": "You still have time to top your high score. Go for it!",
+-    },
+-    {
+-      "title": "🎯 Relax and throw",
+-      "body": "Chill vibes, sharp knives. Perfect way to end the day.",
+-    },
+-    {
+-      "title": "🔥 Flow state unlocked",
+-      "body": "One more throw, one more satisfying stick. Tap in.",
+-    },
+-    {
+-      "title": "🍎 Late-night apple hunt",
+-      "body": "Smash a few apples and end the day on a high note.",
+-    },
+-    {
+-      "title": "🥇 Final challenge of the day",
+-      "body": "Clear one more stage and end on a strong score.",
+-    },
+-    {
+-      "title": "✨ Tomorrow's rewards",
+-      "body": "New daily apples unlock at midnight. Don't miss them!",
+-    },
+-    {
+-      "title": "🌀 Sweet dreams, thrower",
+-      "body": "One quick run to finish the day sharp and clear.",
+-    },
+-    {
+-      "title": "🪙 Refill your apples",
+-      "body": "Every hit counts toward your next knife unlock.",
+-    },
+-    {
+-      "title": "🔪 Ready for one last throw?",
+-      "body": "The target never sleeps. Neither do the best throwers.",
+-    },
+-  ];
+-
+-  // ============================================================
+-  // INIT
+-  // ============================================================
+-  Future<void> init() async {
+-    tz.initializeTimeZones();
+-    final timezone = await FlutterTimezone.getLocalTimezone();
+-    tz.setLocalLocation(tz.getLocation(timezone));
+-
+-    const androidInit = AndroidInitializationSettings('@mipmap/launcher_icon');
+-    const initializationSettings = InitializationSettings(android: androidInit);
+-
+-    await _plugin.initialize(settings: initializationSettings);
+-
+-    final androidImpl = _plugin
+-        .resolvePlatformSpecificImplementation<
+-          AndroidFlutterLocalNotificationsPlugin
+-        >();
+-
+-    await androidImpl?.requestNotificationsPermission();
+-  }
+-
+-  // ============================================================
+-  // SCHEDULE DAILY
+-  // ============================================================
+-  Future<void> scheduleDailyNotifications() async {
+-    await _plugin.cancelAll();
+-
+-    final morningMessage = _getRandomMessage(morningMessages);
+-    final afternoonMessage = _getRandomMessage(afternoonMessages);
+-    final eveningMessage = _getRandomMessage(eveningMessages);
+-
+-    // 🌅 Morning — 7:00 AM
+-    await _plugin.zonedSchedule(
+-      id: _morningNotificationId,
+-      title: morningMessage['title']!,
+-      body: morningMessage['body']!,
+-      scheduledDate: _nextInstanceOf(hour: 7, minute: 0),
+-      notificationDetails: _notificationDetails(),
+-      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+-      matchDateTimeComponents: DateTimeComponents.time,
+-    );
+-
+-    // ☀️ Afternoon — 1:30 PM
+-    await _plugin.zonedSchedule(
+-      id: _afternoonNotificationId,
+-      title: afternoonMessage['title']!,
+-      body: afternoonMessage['body']!,
+-      scheduledDate: _nextInstanceOf(hour: 13, minute: 30),
+-      notificationDetails: _notificationDetails(),
+-      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+-      matchDateTimeComponents: DateTimeComponents.time,
+-    );
+-
+-    // 🌙 Evening — 9:00 PM
+-    await _plugin.zonedSchedule(
+-      id: _eveningNotificationId,
+-      title: eveningMessage['title']!,
+-      body: eveningMessage['body']!,
+-      scheduledDate: _nextInstanceOf(hour: 21, minute: 0),
+-      notificationDetails: _notificationDetails(),
+-      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+-      matchDateTimeComponents: DateTimeComponents.time,
+-    );
+-  }
+-
+-  Map<String, String> _getRandomMessage(List<Map<String, String>> messages) {
+-    return messages[_random.nextInt(messages.length)];
+-  }
+-
+-  Future<void> cancelDailyNotifications() async {
+-    await _plugin.cancel(id: _morningNotificationId);
+-    await _plugin.cancel(id: _afternoonNotificationId);
+-    await _plugin.cancel(id: _eveningNotificationId);
+-  }
+-
+-  Future<List<PendingNotificationRequest>> pendingNotifications() {
+-    return _plugin.pendingNotificationRequests();
+-  }
+-
+-  /// Whether notifications are currently allowed on the device.
+-  Future<bool> areEnabled() async {
+-    final androidImpl = _plugin
+-        .resolvePlatformSpecificImplementation<
+-          AndroidFlutterLocalNotificationsPlugin
+-        >();
+-    return await androidImpl?.areNotificationsEnabled() ?? false;
+-  }
+-
+-  /// Request notification permission (used by the settings sheet card).
+-  Future<bool> requestPermission() async {
+-    final androidImpl = _plugin
+-        .resolvePlatformSpecificImplementation<
+-          AndroidFlutterLocalNotificationsPlugin
+-        >();
+-    return await androidImpl?.requestNotificationsPermission() ?? false;
+-  }
+-
+-  NotificationDetails _notificationDetails() {
+-    return const NotificationDetails(
+-      android: AndroidNotificationDetails(
+-        'daily_channel',
+-        'Knife Hit Reminders',
+-        channelDescription:
+-            'Daily reminders to throw knives, smash apples, and beat your best score',
+-        importance: Importance.max,
+-        priority: Priority.high,
+-      ),
+-    );
+-  }
+-
+-  tz.TZDateTime _nextInstanceOf({required int hour, required int minute}) {
+-    final now = tz.TZDateTime.now(tz.local);
+-
+-    var scheduled = tz.TZDateTime(
+-      tz.local,
+-      now.year,
+-      now.month,
+-      now.day,
+-      hour,
+-      minute,
+-    );
+-
+-    if (scheduled.isBefore(now)) {
+-      scheduled = scheduled.add(const Duration(days: 1));
+-    }
+-
+-    return scheduled;
+-  }
+-}
++class NotificationService {static final instance=NotificationService(); Future<void> init() async{} Future<void> scheduleDailyNotifications() async{} Future<void> cancelDailyNotifications() async{} Future<List<dynamic>> pendingNotifications() async=>[]; Future<bool> areEnabled() async=>false; Future<bool> requestPermission() async=>false;}
+\ No newline at end of file
+diff --git a/lib/ui/splash_screen.dart b/lib/ui/splash_screen.dart
+index f5c111a..9de4ba1 100644
+--- a/lib/ui/splash_screen.dart
++++ b/lib/ui/splash_screen.dart
+@@ -1,8 +1,6 @@
+ import 'dart:math';
+ 
+ import 'package:flutter/material.dart';
+-import 'package:gma_mediation_unity/gma_mediation_unity.dart';
+-import 'package:google_mobile_ads/google_mobile_ads.dart';
+ import 'package:hive_flutter/hive_flutter.dart';
+ import 'package:knife_hit/services/app_review.dart';
+ import 'package:knife_hit/services/notification_service.dart';
+@@ -103,9 +101,9 @@ class _SplashScreenState extends State<SplashScreen>
+     }
+ 
+     try {
+-      await MobileAds.instance.initialize();
+-      GmaMediationUnity().setGDPRConsent(true);
+-      GmaMediationUnity().setCCPAConsent(true);
++      
++      
++      
+     } catch (e) {
+       debugPrint('Ads init error: $e');
+     }

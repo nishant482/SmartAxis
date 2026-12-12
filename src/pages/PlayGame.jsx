@@ -19,9 +19,16 @@ export default function PlayGame({game}){
  const [started,setStarted]=useState(()=>playRequest===game.id)
  const [loaded,setLoaded]=useState(false),[slow,setSlow]=useState(false),[failed,setFailed]=useState(false)
  const [reload,setReload]=useState(0),[theater,setTheater]=useState(false),[message,setMessage]=useState('')
+ const [frameScale,setFrameScale]=useState(1)
  const frame=useRef(null),player=useRef(null)
  const title=game.browserTitle||game.title,art=game.browserFeatureGraphic||game.featureGraphic||game.cover||game.image
  useEffect(()=>{if(playRequest===game.id)setPlayRequest(null)},[playRequest,game.id,setPlayRequest])
+ useEffect(()=>{
+  if(!game.viewport||!player.current)return
+  const fit=()=>{const box=player.current.getBoundingClientRect();setFrameScale(Math.min(box.width/game.viewport.width,box.height/game.viewport.height))}
+  const observer=new ResizeObserver(fit);observer.observe(player.current)
+  return()=>observer.disconnect()
+ },[game.viewport])
  useEffect(()=>{
   if(!started)return
   const poll=setInterval(()=>{const status=frameStatus(frame.current);if(status==='ready'){setLoaded(true);frame.current?.focus();clearInterval(poll)}else if(status==='failed'){setFailed(true);clearInterval(poll)}},200)
@@ -40,7 +47,7 @@ export default function PlayGame({game}){
    <section ref={player} className={'game-player wide-stage '+(game.orientation==='portrait'?'is-portrait':game.mobilePortrait?'is-mobile-portrait':'is-landscape')} aria-label={title+' game player'}>
     <div className="stage-backdrop" aria-hidden="true"/>
     {started?<>
-     <iframe key={reload} ref={frame} className={'stage-frame '+(game.orientation==='portrait'?'portrait-frame ':'')+(loaded?'is-ready':'')} title={'Play '+title} src={game.browserSrc} allow="fullscreen; autoplay" allowFullScreen/>
+     <iframe key={reload} ref={frame} className={'stage-frame '+(game.orientation==='portrait'?'portrait-frame ':'')+(game.viewport?'fixed-viewport-frame ':'')+(loaded?'is-ready':'')} style={game.viewport?{'--runtime-width':game.viewport.width+'px','--runtime-height':game.viewport.height+'px','--runtime-scale':frameScale}:undefined} title={'Play '+title} src={game.browserSrc} allow="fullscreen; autoplay" allowFullScreen/>
      {!loaded&&<div className="player-loading" role="status"><img src={game.browserImage||game.image} alt="" width="60" height="60"/><strong>{title}</strong>{!failed&&<span className="game-loading-spinner" aria-hidden="true"/>}<span>{failed?'This game could not open.':slow?'Taking a little longer…':'Getting your game ready…'}</span>{(slow||failed)&&<button onClick={restart}>Try again</button>}</div>}
     </>:<div className="stage-poster"><img className="stage-poster-art" src={art} alt={title+' game preview'}/><button className="stage-start" onClick={()=>setStarted(true)} aria-label={'Play '+title}><span aria-hidden="true">&#9654;</span><strong>Play now</strong></button></div>}
    </section>

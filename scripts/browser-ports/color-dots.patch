@@ -1,0 +1,550 @@
+diff --git a/pubspec.yaml b/pubspec.yaml
+index ba56359..8ea46c5 100644
+--- a/pubspec.yaml
++++ b/pubspec.yaml
+@@ -11,10 +11,7 @@ dependencies:
+     sdk: flutter
+   shared_preferences: ^2.5.3
+   audioplayers: ^6.5.1
+-  google_mobile_ads: ^9.2.0
+   connectivity_plus: ^7.1.1
+-  flutter_local_notifications: ^19.5.0
+-  timezone: ^0.10.0
+ 
+ dev_dependencies:
+   flutter_test:
+diff --git a/lib/ads/ads_manager.dart b/lib/ads/ads_manager.dart
+index 3082c3c..3ebb331 100644
+--- a/lib/ads/ads_manager.dart
++++ b/lib/ads/ads_manager.dart
+@@ -1,361 +1 @@
+-import '/ads/ad_helper.dart';
+-import 'package:flutter/material.dart';
+-import 'package:google_mobile_ads/google_mobile_ads.dart';
+-import 'package:connectivity_plus/connectivity_plus.dart';
+-
+-class AdManager {
+-  // ----------------------------
+-  // Internet Check
+-  // ----------------------------
+-  static Future<bool> hasInternet() async {
+-    final result = await Connectivity().checkConnectivity();
+-    bool hasInternet = result[0] != ConnectivityResult.none;
+-    return hasInternet;
+-  }
+-
+-  // ----------------------------
+-  // Banner Ad
+-  // ----------------------------
+-  static BannerAd? bannerAd;
+-  static bool isBannerLoaded = false;
+-
+-  static void loadBannerAd({VoidCallback? onLoaded}) async {
+-    if (!await hasInternet()) {
+-      // debugPrint("❌ No Internet for Banner Ad");
+-      return;
+-    }
+-    if (bannerAd != null) return;
+-
+-    bannerAd = BannerAd(
+-      adUnitId: AdHelper.bannerAdUnitId,
+-      size: AdSize.banner,
+-      request: const AdRequest(),
+-      listener: BannerAdListener(
+-        onAdLoaded: (ad) {
+-          isBannerLoaded = true;
+-          // debugPrint("✅ Banner Ad Loaded");
+-          if (onLoaded != null) onLoaded();
+-        },
+-        onAdFailedToLoad: (ad, error) {
+-          ad.dispose();
+-          bannerAd = null;
+-          isBannerLoaded = false;
+-          // debugPrint("❌ Banner Ad Failed: $error");
+-        },
+-      ),
+-    )..load();
+-  }
+-
+-  static Widget getBannerWidget() {
+-    if (!isBannerLoaded || bannerAd == null) return const SizedBox();
+-
+-    return Container(
+-      alignment: Alignment.center,
+-      width: bannerAd!.size.width.toDouble(),
+-      height: bannerAd!.size.height.toDouble(),
+-      child: Builder(builder: (context) => AdWidget(ad: bannerAd!)),
+-    );
+-  }
+-
+-  static void disposeBanner() {
+-    bannerAd?.dispose();
+-    bannerAd = null;
+-    isBannerLoaded = false;
+-  }
+-
+-  // ----------------------------
+-  // Interstitial Ad
+-  // ----------------------------
+-  static InterstitialAd? _interstitialAd;
+-  static bool isInterstitialLoaded = false;
+-
+-  static void loadInterstitialAd({VoidCallback? onLoaded}) async {
+-    if (!await hasInternet()) {
+-      // debugPrint("❌ No Internet for Interstitial Ad");
+-      return;
+-    }
+-
+-    if (_interstitialAd != null) {
+-      // debugPrint("✅ Already Loaded Interstitial Ad Loaded");
+-      return;
+-    }
+-    ;
+-
+-    InterstitialAd.load(
+-      adUnitId: AdHelper.interstitialAdUnitId,
+-      request: const AdRequest(),
+-      adLoadCallback: InterstitialAdLoadCallback(
+-        onAdLoaded: (ad) {
+-          _interstitialAd = ad;
+-          isInterstitialLoaded = true;
+-          // debugPrint("✅ Interstitial Ad Loaded");
+-          if (onLoaded != null) onLoaded();
+-        },
+-        onAdFailedToLoad: (error) {
+-          _interstitialAd = null;
+-          isInterstitialLoaded = false;
+-          // debugPrint("❌ Interstitial Ad Failed to Load: $error");
+-        },
+-      ),
+-    );
+-  }
+-
+-  static Future<void> showInterstitial(
+-    BuildContext context, {
+-    VoidCallback? onAdDismissed,
+-  }) async {
+-    if (_interstitialAd == null) {
+-      // debugPrint("⚠️ Interstitial Ad not ready");
+-      if (onAdDismissed != null) onAdDismissed();
+-      return;
+-    }
+-
+-    _interstitialAd!.fullScreenContentCallback = FullScreenContentCallback(
+-      onAdDismissedFullScreenContent: (ad) async {
+-        ad.dispose();
+-        _interstitialAd = null;
+-        isInterstitialLoaded = false;
+-        // debugPrint("ℹ️ Interstitial Ad Dismissed");
+-        loadInterstitialAd();
+-        if (onAdDismissed != null) onAdDismissed();
+-      },
+-      onAdFailedToShowFullScreenContent: (ad, error) async {
+-        ad.dispose();
+-        _interstitialAd = null;
+-        isInterstitialLoaded = false;
+-        // debugPrint("❌ Interstitial Failed to Show: $error");
+-        if (onAdDismissed != null) onAdDismissed();
+-      },
+-    );
+-
+-    _interstitialAd!.show();
+-    _interstitialAd = null;
+-  }
+-
+-  // ----------------------------
+-  // Rewarded Ad
+-  // ----------------------------
+-  static RewardedAd? _rewardedAd;
+-  static bool isRewardedLoaded = false;
+-
+-  static Future<void> loadRewardedAd() async {
+-    if (_rewardedAd != null) {
+-      // debugPrint("✅ Already Loaded Rewarded Ad Loaded");
+-      return;
+-    }
+-    ;
+-
+-    if (!await hasInternet()) return;
+-
+-    RewardedAd.load(
+-      adUnitId: AdHelper.rewardedAdUnitId,
+-      request: const AdRequest(),
+-      rewardedAdLoadCallback: RewardedAdLoadCallback(
+-        onAdLoaded: (ad) {
+-          _rewardedAd = ad;
+-          isRewardedLoaded = true;
+-          // debugPrint("✅ Rewarded Loaded");
+-        },
+-        onAdFailedToLoad: (error) {
+-          // debugPrint("❌ Rewarded Load Failed: ${error.message}");
+-          _rewardedAd = null;
+-          isRewardedLoaded = false;
+-        },
+-      ),
+-    );
+-  }
+-
+-  static void showRewarded({
+-    Function(int)? onReward,
+-    VoidCallback? onDismissed,
+-  }) {
+-    if (_rewardedAd == null) {
+-      onDismissed?.call();
+-      return;
+-    }
+-
+-    _rewardedAd!.fullScreenContentCallback = FullScreenContentCallback(
+-      onAdDismissedFullScreenContent: (ad) {
+-        ad.dispose();
+-        _rewardedAd = null;
+-        isRewardedLoaded = false;
+-
+-        // ✅ RELOAD HERE
+-        loadRewardedAd();
+-        onDismissed?.call();
+-      },
+-      onAdFailedToShowFullScreenContent: (ad, error) {
+-        ad.dispose();
+-        _rewardedAd = null;
+-        isRewardedLoaded = false;
+-
+-        // ✅ RELOAD HERE
+-        loadRewardedAd();
+-        onDismissed?.call();
+-      },
+-    );
+-
+-    _rewardedAd!.show(
+-      onUserEarnedReward: (ad, reward) {
+-        onReward?.call(reward.amount.toInt());
+-      },
+-    );
+-  }
+-
+-  static void disposeRewarded() {
+-    _rewardedAd?.dispose();
+-    _rewardedAd = null;
+-    isRewardedLoaded = false;
+-  }
+-
+-  // ----------------------------
+-  // Native Ad
+-  // ----------------------------
+-
+-  static NativeAd? nativeAd;
+-  static bool isNativeLoaded = false;
+-
+-  static Future<void> loadNativeAd({VoidCallback? onLoaded}) async {
+-    if (nativeAd != null) return;
+-
+-    bool connected = await hasInternet();
+-    if (!connected) {
+-      // debugPrint("❌ No Internet for Native Ad");
+-      return;
+-    }
+-
+-    nativeAd = NativeAd(
+-      adUnitId: AdHelper.nativeAdUnitId,
+-      request: const AdRequest(),
+-      nativeTemplateStyle: NativeTemplateStyle(
+-        templateType: TemplateType.medium,
+-      ),
+-      listener: NativeAdListener(
+-        onAdLoaded: (ad) async {
+-          isNativeLoaded = true;
+-          debugPrint("✅ Native Ad Loaded");
+-          if (onLoaded != null) onLoaded();
+-        },
+-        onAdFailedToLoad: (ad, error) async {
+-          debugPrint("❌ Native Failed → ${error.message}");
+-
+-          ad.dispose();
+-          nativeAd = null;
+-          isNativeLoaded = false;
+-        },
+-      ),
+-    )..load();
+-  }
+-
+-  static Widget getNativeAdWidget() {
+-    if (!isNativeLoaded || nativeAd == null) return const SizedBox();
+-    return Container(
+-      alignment: Alignment.center,
+-      margin: const EdgeInsets.symmetric(vertical: 10),
+-      child: AdWidget(ad: nativeAd!),
+-      height: 200,
+-    );
+-  }
+-
+-  static void disposeNativeAd() {
+-    nativeAd?.dispose();
+-    nativeAd = null;
+-    isNativeLoaded = false;
+-  }
+-
+-  // ----------------------------
+-  // Dispose All Ads
+-  // ----------------------------
+-  static void disposeAll() {
+-    disposeBanner();
+-    disposeNativeAd();
+-    _interstitialAd?.dispose();
+-    _rewardedAd?.dispose();
+-
+-    _interstitialAd = null;
+-    _rewardedAd = null;
+-    isInterstitialLoaded = false;
+-    isRewardedLoaded = false;
+-  }
+-
+-  static AppOpenAd? _appOpenAd;
+-  static bool isAppOpenLoaded = false;
+-  static bool _isShowingAppOpenAd = false;
+-
+-  static Future<void> loadAppOpenAd() async {
+-    if (_appOpenAd != null) return;
+-
+-    if (!await hasInternet()) return;
+-
+-    AppOpenAd.load(
+-      adUnitId: AdHelper.appOpenAdUnitId,
+-      request: const AdRequest(),
+-      adLoadCallback: AppOpenAdLoadCallback(
+-        onAdLoaded: (ad) {
+-          _appOpenAd = ad;
+-          isAppOpenLoaded = true;
+-        },
+-        onAdFailedToLoad: (error) {
+-          _appOpenAd = null;
+-          isAppOpenLoaded = false;
+-        },
+-      ),
+-    );
+-  }
+-  // ads_manager.dart - Update the showAppOpenAd method
+-
+-  static Future<void> showAppOpenAd({VoidCallback? onAdDismissed}) async {
+-    // ✅ Check if ad is already showing
+-    if (_isShowingAppOpenAd) {
+-      onAdDismissed?.call();
+-      return;
+-    }
+-
+-    // ✅ Check if ad is loaded
+-    if (_appOpenAd == null || !isAppOpenLoaded) {
+-      loadAppOpenAd();
+-      onAdDismissed?.call();
+-      return;
+-    }
+-
+-    _isShowingAppOpenAd = true;
+-
+-    _appOpenAd!.fullScreenContentCallback = FullScreenContentCallback(
+-      onAdDismissedFullScreenContent: (ad) {
+-        ad.dispose();
+-        _appOpenAd = null;
+-        isAppOpenLoaded = false;
+-        _isShowingAppOpenAd = false;
+-
+-        // ✅ Reload for next time
+-        loadAppOpenAd();
+-
+-        // ✅ Call user callback
+-        onAdDismissed?.call();
+-      },
+-      onAdFailedToShowFullScreenContent: (ad, error) {
+-        ad.dispose();
+-        _appOpenAd = null;
+-        isAppOpenLoaded = false;
+-        _isShowingAppOpenAd = false;
+-
+-        // ✅ Reload for next time
+-        loadAppOpenAd();
+-
+-        // ✅ Call user callback
+-        onAdDismissed?.call();
+-      },
+-      onAdShowedFullScreenContent: (ad) {
+-        _isShowingAppOpenAd = true;
+-      },
+-    );
+-
+-    _appOpenAd!.show();
+-  }
+-
+-  static void disposeAppOpenAd() {
+-    _appOpenAd?.dispose();
+-    _appOpenAd = null;
+-    isAppOpenLoaded = false;
+-  }
+-}
++import 'package:flutter/material.dart';class AdManager{static bool isBannerLoaded=false,isInterstitialLoaded=false,isRewardedLoaded=false,isNativeLoaded=false,isAppOpenLoaded=false;static dynamic bannerAd;static Future<bool> hasInternet()async=>false;static Future<void> loadBannerAd({VoidCallback? onLoaded})async{}static Widget getBannerWidget()=>const SizedBox.shrink();static void disposeBanner(){}static Future<void> loadInterstitialAd({VoidCallback? onLoaded})async{}static Future<void> showInterstitial(BuildContext context,{VoidCallback? onAdDismissed})async{onAdDismissed?.call();}static Future<void> loadRewardedAd()async{}static bool showRewarded({Function(int)? onReward,VoidCallback? onDismissed}){onDismissed?.call();return false;}static void disposeRewarded(){}static Future<void> loadNativeAd({VoidCallback? onLoaded})async{}static Widget getNativeAdWidget()=>const SizedBox.shrink();static void disposeNativeAd(){}static void disposeAll(){}static Future<void> loadAppOpenAd()async{}static Future<void> showAppOpenAd({VoidCallback? onAdDismissed})async{onAdDismissed?.call();}static void disposeAppOpenAd(){}}
+\ No newline at end of file
+diff --git a/lib/game/level_repo.dart b/lib/game/level_repo.dart
+index f49b373..171c734 100644
+--- a/lib/game/level_repo.dart
++++ b/lib/game/level_repo.dart
+@@ -1,5 +1,5 @@
+ import 'dart:convert';
+-import 'dart:isolate';
++// Browser edition generates deterministic levels on the event queue.
+ 
+ import 'package:flutter/services.dart';
+ 
+@@ -37,7 +37,7 @@ class LevelRepo {
+     if (n >= 1 && n <= _levels.length) return _levels[n - 1];
+     final hit = _extra[n];
+     if (hit != null) return hit;
+-    return _pending[n] ??= Isolate.run(() => LevelGenerator.generate(n)).then((l) {
++    return _pending[n] ??= Future<LevelData>(() => LevelGenerator.generate(n)).then((l) {
+       _extra[n] = l;
+       _pending.remove(n);
+       return l;
+@@ -63,7 +63,7 @@ class LevelRepo {
+     final hit = _daily[dayKey];
+     if (hit != null) return hit;
+     final seed = _dailySeed(dayKey);
+-    final l = await Isolate.run(() => LevelGenerator.generate(seed, paramsLevel: 33));
++    final l = await Future<LevelData>(() => LevelGenerator.generate(seed, paramsLevel: 33));
+     return _daily[dayKey] ??= l;
+   }
+ }
+diff --git a/lib/main.dart b/lib/main.dart
+index bbf976a..a652e5f 100644
+--- a/lib/main.dart
++++ b/lib/main.dart
+@@ -42,7 +42,7 @@ class _DotLanesAppState extends State<DotLanesApp> {
+     setState(() => loading = 0.3);
+     await levels.load();
+     setState(() => loading = 0.6);
+-    await sounds.load();
++    await sounds.load().timeout(const Duration(seconds:3),onTimeout:(){});
+     setState(() => loading = 0.8);
+     final ads = Ads();
+     final reminders = Reminders(progress);
+diff --git a/lib/services/ads.dart b/lib/services/ads.dart
+index 2bd7ef5..79cb2cb 100644
+--- a/lib/services/ads.dart
++++ b/lib/services/ads.dart
+@@ -1,7 +1,6 @@
+ import 'dart:async';
+ 
+ import 'package:flutter/material.dart';
+-import 'package:google_mobile_ads/google_mobile_ads.dart';
+ 
+ import '../ads/ads_manager.dart';
+ import '../ui/palette.dart';
+@@ -17,7 +16,7 @@ class Ads {
+ 
+   Future<void> init() async {
+     try {
+-      await MobileAds.instance.initialize();
++      
+       AdManager.loadInterstitialAd();
+       AdManager.loadRewardedAd();
+     } catch (_) {
+@@ -44,7 +43,7 @@ class Ads {
+         builder: (ctx) => GameDialog(
+           title: 'No video yet',
+           onClose: () => Navigator.pop(ctx),
+-          child: Text('No video is available right now.\nCheck your connection and try again.',
++          child: Text('Rewarded videos are unavailable in this browser edition.',
+               textAlign: TextAlign.center,
+               style: fredoka(16, color: BoardColors.of(ctx).text, weight: 500)),
+         ),
+diff --git a/lib/services/notifications.dart b/lib/services/notifications.dart
+index c38a213..e18ba81 100644
+--- a/lib/services/notifications.dart
++++ b/lib/services/notifications.dart
+@@ -1,88 +1 @@
+-import 'package:flutter/painting.dart' show Color;
+-
+-import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+-import 'package:timezone/data/latest.dart' as tzdata;
+-import 'package:timezone/timezone.dart' as tz;
+-
+-import 'progress.dart';
+-
+-/// Two gentle local reminders (no server, no accounts):
+-/// * "Your lives are full" when lives have regenerated.
+-/// * "Today's challenge is ready" at 10:00 the day after the last daily.
+-class Reminders {
+-  static const _livesId = 1, _dailyId = 2;
+-  final Progress progress;
+-  final _plugin = FlutterLocalNotificationsPlugin();
+-  bool _ready = false;
+-
+-  Reminders(this.progress);
+-
+-  Future<void> init() async {
+-    try {
+-      tzdata.initializeTimeZones();
+-      await _plugin.initialize(const InitializationSettings(
+-        android: AndroidInitializationSettings('ic_stat_dots'),
+-      ));
+-      _ready = true;
+-    } catch (_) {
+-      _ready = false;
+-    }
+-  }
+-
+-  /// Ask for the Android 13+ permission (once the player is past the intro).
+-  Future<void> requestPermission() async {
+-    if (!_ready) return;
+-    try {
+-      await _plugin
+-          .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()
+-          ?.requestNotificationsPermission();
+-    } catch (_) {}
+-  }
+-
+-  static const _details = NotificationDetails(
+-    android: AndroidNotificationDetails(
+-      'reminders',
+-      'Reminders',
+-      channelDescription: 'Lives refilled and daily challenge reminders',
+-      importance: Importance.defaultImportance,
+-      priority: Priority.defaultPriority,
+-      color: Color(0xFF6C5CE7),
+-    ),
+-  );
+-
+-  /// Re-plan both reminders from the current progress.
+-  Future<void> reschedule() async {
+-    if (!_ready) return;
+-    try {
+-      await _plugin.cancel(_livesId);
+-      await _plugin.cancel(_dailyId);
+-      if (!progress.notify) return;
+-      final full = progress.livesFullAt;
+-      if (full != null) {
+-        await _plugin.zonedSchedule(
+-          _livesId,
+-          'Your lives are full',
+-          'All 10 hearts are back. Ready for the next shape?',
+-          tz.TZDateTime.from(full, tz.UTC),
+-          _details,
+-          androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+-        );
+-      }
+-      final now = DateTime.now();
+-      var next = DateTime(now.year, now.month, now.day, 10);
+-      if (progress.dailyDoneToday || !next.isAfter(now)) next = next.add(const Duration(days: 1));
+-      await _plugin.zonedSchedule(
+-        _dailyId,
+-        "Today's challenge is ready",
+-        progress.dailyStreakNow > 0
+-            ? 'Keep your ${progress.dailyStreakNow}-day streak going!'
+-            : 'A new daily shape is waiting for you.',
+-        tz.TZDateTime.from(next, tz.UTC),
+-        _details,
+-        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+-      );
+-    } catch (_) {
+-      // reminders are best-effort
+-    }
+-  }
+-}
++import 'progress.dart';class Reminders{final Progress progress;Reminders(this.progress);Future<void> init()async{}Future<void> requestPermission()async{}Future<void> reschedule()async{}}
+\ No newline at end of file
