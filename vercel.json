@@ -10,6 +10,18 @@
   },
   "rewrites": [
     {
+      "source": "/play/emoji-quiz",
+      "destination": "/play/emoji-quiz.html"
+    },
+    {
+      "source": "/play/fruit-rush",
+      "destination": "/play/fruit-rush.html"
+    },
+    {
+      "source": "/play/fruit-merge",
+      "destination": "/play/fruit-merge.html"
+    },
+    {
       "source": "/play/roll-dice",
       "destination": "/play/roll-dice.html"
     },
@@ -92,10 +104,6 @@
     {
       "source": "/play",
       "destination": "/play.html"
-    },
-    {
-      "source": "/play/magnet-shift",
-      "destination": "/play/magnet-shift.html"
     },
     {
       "source": "/apps/sanatan-bhakti",
@@ -408,6 +416,21 @@
     {
       "source": "/portfolio/number-puzzle",
       "destination": "/portfolio/blockade",
+      "permanent": true
+    },
+    {
+      "source": "/play/magnet-shift",
+      "destination": "/play",
+      "permanent": true
+    },
+    {
+      "source": "/playable/magnet-shift/index.html",
+      "destination": "/play",
+      "permanent": true
+    },
+    {
+      "source": "/playable/magnet-shift/canvaskit/:path*",
+      "destination": "/playable/engine/canvaskit/:path*",
       "permanent": true
     }
   ]

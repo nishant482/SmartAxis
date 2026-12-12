@@ -35,7 +35,12 @@ test('prerendered routes, metadata, sitemap and crawler responses', async()=>{
     const sitemap=await readFile('dist/sitemap-pages.xml','utf8')
     assert.ok(sitemap.includes('/games'))
     assert.ok(!sitemap.includes('/apps/sanatan-wallpapers'))
-    assert.ok(sitemap.includes('/play/magnet-shift'))
+    assert.ok(sitemap.includes('/play/emoji-quiz'))
+    assert.ok(!sitemap.includes('/play/magnet-shift'))
+    const retired=await fetch(base+'/play/magnet-shift',{redirect:'manual'})
+    assert.equal(retired.status,301)
+    assert.equal(retired.headers.get('location'),'/play')
+    assert.equal((await fetch(base+'/playable/engine/canvaskit/canvaskit.js')).status,200)
     assert.ok(!sitemap.includes('/websites'))
     assert.ok(!(await (await fetch(base+'/websites')).text()).includes('class="app-card'))
     const legacy=await fetch(base+'/portfolio',{redirect:'manual'})
@@ -55,24 +60,24 @@ test('prerendered routes, metadata, sitemap and crawler responses', async()=>{
       assert.equal(await verification.text(),await readFile('public/'+filename,'utf8'))
     }
     assert.match(await (await fetch(base+'/apps/games')).text(),/ItemList/)
-    for(const route of ['/games','/play','/play/magnet-shift']){
+    for(const route of ['/games','/play','/play/emoji-quiz']){
       const response=await fetch(base+route,{redirect:'manual'})
       assert.equal(response.status,200,route)
       const html=await response.text()
       if(route==='/games'){
         assert.ok(!html.includes('MAGNET SHIFT'),'browser-only games stay out of the store collection')
         for(const game of androidGames)assert.ok(html.includes(game.link),game.title+' has a direct store link')
-      }else assert.ok(html.includes('MAGNET SHIFT'),route)
+      }else assert.ok(html.includes('Emoji Quiz'),route)
       if(route==='/games'||route==='/play'){
         const schema=JSON.parse(html.match(/<script id="structured-data" type="application\/ld\+json">(.*?)<\/script>/s)[1])
         assert.equal(schema['@graph'].find(item=>item['@type']==='ItemList').itemListElement.length,route==='/play'?browserGames.length:androidGames.length)
       }
-      if(route==='/play/magnet-shift')assert.ok(html.includes('VideoGame'))
+      if(route==='/play/emoji-quiz')assert.ok(html.includes('VideoGame'))
     }
-    const game=await fetch(base+'/playable/magnet-shift/index.html')
+    const game=await fetch(base+'/playable/emoji-quiz/index.html')
     assert.equal(game.status,200)
     assert.equal(game.headers.get('x-robots-tag'),'noindex, follow')
-    assert.ok((await game.text()).includes('<base href="/playable/magnet-shift/">'))
+    assert.ok((await game.text()).includes('<base href="/playable/emoji-quiz/">'))
     const admin=await fetch(base+'/admin/projects')
     assert.equal(admin.status,200)
     assert.equal(admin.headers.get('x-robots-tag'),'noindex, nofollow')

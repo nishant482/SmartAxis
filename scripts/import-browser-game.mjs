@@ -9,11 +9,11 @@ await stat(path.join(source,'main.dart.js'))
 await mkdir(destination,{recursive:true})
 for(const name of ['assets','flutter.js','main.dart.js'])await cp(path.join(source,name),path.join(destination,name),{recursive:true,force:true})
 try{await cp(path.join(source,'version.json'),path.join(destination,'version.json'))}catch(error){if(error.code!=='ENOENT')throw error}
-// All games use the same Flutter engine as MAGNET SHIFT, so share its renderer.
+// All Flutter games share the matching CanvasKit renderer.
 let bootstrap=await readFile(path.join(source,'flutter_bootstrap.js'),'utf8')
 const marker=bootstrap.lastIndexOf('_flutter.loader.load(')
 if(marker<0)throw Error('Unrecognized Flutter bootstrap')
-bootstrap=bootstrap.slice(0,marker)+`const config={canvasKitBaseUrl:'/playable/magnet-shift/canvaskit/',entrypointBaseUrl:'/playable/${slug}/'};
+bootstrap=bootstrap.slice(0,marker)+`const config={canvasKitBaseUrl:'/playable/engine/canvaskit/',entrypointBaseUrl:'/playable/${slug}/'};
 _flutter.loader.load({config,onEntrypointLoaded:async engine=>{try{const runner=await engine.initializeEngine(config);await runner.runApp();document.getElementById('game-startup')?.remove()}catch(error){document.getElementById('game-startup').textContent='Could not start the game. Please refresh and try again.';console.error(error)}}}).catch(error=>{document.getElementById('game-startup').textContent='Could not load the game. Check your connection and refresh.';console.error(error)});`
 await writeFile(path.join(destination,'flutter_bootstrap.js'),bootstrap)
 await writeFile(path.join(destination,'save-isolation.js'),`// Each iframe has its own realm; keep saves separate between games on this origin.

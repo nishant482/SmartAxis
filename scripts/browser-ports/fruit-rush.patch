@@ -1,0 +1,932 @@
+diff --git a/pubspec.yaml b/pubspec.yaml
+index 3c2e849..6e41d07 100644
+--- a/pubspec.yaml
++++ b/pubspec.yaml
+@@ -37,14 +37,8 @@ dependencies:
+   shared_preferences: 2.5.3
+   shared_preferences_android: 2.4.15
+   in_app_review: ^2.0.12
+-  flutter_local_notifications: ^22.0.1
+-  timezone: ^0.11.1
+-  app_settings: ^5.1.1
+-  flutter_timezone: ^4.1.1
+   hive_flutter: ^1.1.0
+-  google_mobile_ads: ^9.1.0
+   in_app_purchase: ^3.3.1
+-  gma_mediation_unity: ^1.11.0
+   connectivity_plus: ^7.0.0
+ 
+ dev_dependencies:
+@@ -77,6 +71,7 @@ flutter:
+ 
+   # To add assets to your application, add an assets section, like this:
+   assets:
++    - assets/browser-emoji/
+     - assets/
+   #   - images/a_dot_ham.jpeg
+ 
+diff --git a/lib/ads/ads_manager.dart b/lib/ads/ads_manager.dart
+index c36526b..7512cfa 100644
+--- a/lib/ads/ads_manager.dart
++++ b/lib/ads/ads_manager.dart
+@@ -1,353 +1 @@
+-import 'package:flutter/material.dart';
+-import 'package:google_mobile_ads/google_mobile_ads.dart';
+-import '/ads/ads_helper.dart';
+-import 'package:connectivity_plus/connectivity_plus.dart';
+-
+-class AdManager {
+-  // ----------------------------
+-  // Internet Check
+-  // ----------------------------
+-  static Future<bool> hasInternet() async {
+-    final result = await Connectivity().checkConnectivity();
+-    bool hasInternet = result[0] != ConnectivityResult.none;
+-    return hasInternet;
+-  }
+-
+-  // ----------------------------
+-  // Banner Ad
+-  // ----------------------------
+-  static BannerAd? bannerAd;
+-  static bool isBannerLoaded = false;
+-
+-  static void loadBannerAd({VoidCallback? onLoaded}) async {
+-    if (!await hasInternet()) {
+-      // debugPrint("❌ No Internet for Banner Ad");
+-      return;
+-    }
+-    if (bannerAd != null) return;
+-
+-    bannerAd = BannerAd(
+-      adUnitId: AdHelper.bannerAdUnitId,
+-      size: AdSize.fullBanner,
+-      request: const AdRequest(),
+-      listener: BannerAdListener(
+-        onAdLoaded: (ad) {
+-          isBannerLoaded = true;
+-          // debugPrint("✅ Banner Ad Loaded");
+-          if (onLoaded != null) onLoaded();
+-        },
+-        onAdFailedToLoad: (ad, error) {
+-          ad.dispose();
+-          bannerAd = null;
+-          isBannerLoaded = false;
+-          // debugPrint("❌ Banner Ad Failed: $error");
+-        },
+-      ),
+-    )..load();
+-  }
+-
+-  static Widget getBannerWidget() {
+-    if (!isBannerLoaded || bannerAd == null) return const SizedBox();
+-
+-    return Container(
+-      alignment: Alignment.center,
+-      width: bannerAd!.size.width.toDouble(),
+-      height: bannerAd!.size.height.toDouble(),
+-      child: Builder(builder: (context) => AdWidget(ad: bannerAd!)),
+-    );
+-  }
+-
+-  static void disposeBanner() {
+-    bannerAd?.dispose();
+-    bannerAd = null;
+-    isBannerLoaded = false;
+-  }
+-
+-  // ----------------------------
+-  // Interstitial Ad
+-  // ----------------------------
+-  static InterstitialAd? _interstitialAd;
+-  static bool isInterstitialLoaded = false;
+-
+-  static void loadInterstitialAd({VoidCallback? onLoaded}) async {
+-    if (!await hasInternet()) {
+-      // debugPrint("❌ No Internet for Interstitial Ad");
+-      return;
+-    }
+-
+-    if (_interstitialAd != null) {
+-      // debugPrint("✅ Already Loaded Interstitial Ad Loaded");
+-      return;
+-    }
+-    ;
+-
+-    InterstitialAd.load(
+-      adUnitId: AdHelper.interstitialAdUnitId,
+-      request: const AdRequest(),
+-      adLoadCallback: InterstitialAdLoadCallback(
+-        onAdLoaded: (ad) {
+-          _interstitialAd = ad;
+-          isInterstitialLoaded = true;
+-          // debugPrint("✅ Interstitial Ad Loaded");
+-          if (onLoaded != null) onLoaded();
+-        },
+-        onAdFailedToLoad: (error) {
+-          _interstitialAd = null;
+-          isInterstitialLoaded = false;
+-          // debugPrint("❌ Interstitial Ad Failed to Load: $error");
+-        },
+-      ),
+-    );
+-  }
+-
+-  static Future<void> showInterstitial(
+-    BuildContext context, {
+-    VoidCallback? onAdDismissed,
+-  }) async {
+-    if (_interstitialAd == null) {
+-      // debugPrint("⚠️ Interstitial Ad not ready");
+-      if (onAdDismissed != null) onAdDismissed();
+-      return;
+-    }
+-
+-    _interstitialAd!.fullScreenContentCallback = FullScreenContentCallback(
+-      onAdDismissedFullScreenContent: (ad) async {
+-        ad.dispose();
+-        _interstitialAd = null;
+-        isInterstitialLoaded = false;
+-        // debugPrint("ℹ️ Interstitial Ad Dismissed");
+-        loadInterstitialAd();
+-        if (onAdDismissed != null) onAdDismissed();
+-      },
+-      onAdFailedToShowFullScreenContent: (ad, error) async {
+-        ad.dispose();
+-        _interstitialAd = null;
+-        isInterstitialLoaded = false;
+-        // debugPrint("❌ Interstitial Failed to Show: $error");
+-        if (onAdDismissed != null) onAdDismissed();
+-      },
+-    );
+-
+-    _interstitialAd!.show();
+-    _interstitialAd = null;
+-  }
+-
+-  // ----------------------------
+-  // Rewarded Ad
+-  // ----------------------------
+-  static RewardedAd? _rewardedAd;
+-  static bool isRewardedLoaded = false;
+-
+-  static Future<void> loadRewardedAd() async {
+-    if (_rewardedAd != null) {
+-      // debugPrint("✅ Already Loaded Rewarded Ad Loaded");
+-      return;
+-    }
+-    ;
+-
+-    if (!await hasInternet()) return;
+-
+-    RewardedAd.load(
+-      adUnitId: AdHelper.rewardedAdUnitId,
+-      request: const AdRequest(),
+-      rewardedAdLoadCallback: RewardedAdLoadCallback(
+-        onAdLoaded: (ad) {
+-          _rewardedAd = ad;
+-          isRewardedLoaded = true;
+-          // debugPrint("✅ Rewarded Loaded");
+-        },
+-        onAdFailedToLoad: (error) {
+-          // debugPrint("❌ Rewarded Load Failed: ${error.message}");
+-          _rewardedAd = null;
+-          isRewardedLoaded = false;
+-        },
+-      ),
+-    );
+-  }
+-
+-  static void showRewarded({Function(int)? onReward}) {
+-    if (_rewardedAd == null) return;
+-
+-    _rewardedAd!.fullScreenContentCallback = FullScreenContentCallback(
+-      onAdDismissedFullScreenContent: (ad) {
+-        ad.dispose();
+-        _rewardedAd = null;
+-        isRewardedLoaded = false;
+-
+-        // ✅ RELOAD HERE
+-        loadRewardedAd();
+-      },
+-      onAdFailedToShowFullScreenContent: (ad, error) {
+-        ad.dispose();
+-        _rewardedAd = null;
+-        isRewardedLoaded = false;
+-
+-        // ✅ RELOAD HERE
+-        loadRewardedAd();
+-      },
+-    );
+-
+-    _rewardedAd!.show(
+-      onUserEarnedReward: (ad, reward) {
+-        onReward?.call(reward.amount.toInt());
+-      },
+-    );
+-  }
+-
+-  static void disposeRewarded() {
+-    _rewardedAd?.dispose();
+-    _rewardedAd = null;
+-    isRewardedLoaded = false;
+-  }
+-
+-  // ----------------------------
+-  // Native Ad
+-  // ----------------------------
+-
+-  static NativeAd? nativeAd;
+-  static bool isNativeLoaded = false;
+-
+-  static Future<void> loadNativeAd({VoidCallback? onLoaded}) async {
+-    if (nativeAd != null) return;
+-
+-    bool connected = await hasInternet();
+-    if (!connected) {
+-      // debugPrint("❌ No Internet for Native Ad");
+-      return;
+-    }
+-
+-    nativeAd = NativeAd(
+-      adUnitId: AdHelper.nativeAdUnitId,
+-      request: const AdRequest(),
+-      nativeTemplateStyle: NativeTemplateStyle(
+-        templateType: TemplateType.medium,
+-      ),
+-      listener: NativeAdListener(
+-        onAdLoaded: (ad) async {
+-          isNativeLoaded = true;
+-          debugPrint("✅ Native Ad Loaded");
+-          if (onLoaded != null) onLoaded();
+-        },
+-        onAdFailedToLoad: (ad, error) async {
+-          debugPrint("❌ Native Failed → ${error.message}");
+-
+-          ad.dispose();
+-          nativeAd = null;
+-          isNativeLoaded = false;
+-        },
+-      ),
+-    )..load();
+-  }
+-
+-  static Widget getNativeAdWidget() {
+-    if (!isNativeLoaded || nativeAd == null) return const SizedBox();
+-    return Container(
+-      alignment: Alignment.center,
+-      margin: const EdgeInsets.symmetric(vertical: 10),
+-      child: AdWidget(ad: nativeAd!),
+-      height: 200,
+-    );
+-  }
+-
+-  static void disposeNativeAd() {
+-    nativeAd?.dispose();
+-    nativeAd = null;
+-    isNativeLoaded = false;
+-  }
+-
+-  // ----------------------------
+-  // Dispose All Ads
+-  // ----------------------------
+-  static void disposeAll() {
+-    disposeBanner();
+-    disposeNativeAd();
+-    _interstitialAd?.dispose();
+-    _rewardedAd?.dispose();
+-
+-    _interstitialAd = null;
+-    _rewardedAd = null;
+-    isInterstitialLoaded = false;
+-    isRewardedLoaded = false;
+-  }
+-
+-  static AppOpenAd? _appOpenAd;
+-  static bool isAppOpenLoaded = false;
+-  static bool _isShowingAppOpenAd = false;
+-
+-  static Future<void> loadAppOpenAd() async {
+-    if (_appOpenAd != null) return;
+-
+-    if (!await hasInternet()) return;
+-
+-    AppOpenAd.load(
+-      adUnitId: AdHelper.appOpenAdUnitId,
+-      request: const AdRequest(),
+-      adLoadCallback: AppOpenAdLoadCallback(
+-        onAdLoaded: (ad) {
+-          _appOpenAd = ad;
+-          isAppOpenLoaded = true;
+-        },
+-        onAdFailedToLoad: (error) {
+-          _appOpenAd = null;
+-          isAppOpenLoaded = false;
+-        },
+-      ),
+-    );
+-  }
+-  // ads_manager.dart - Update the showAppOpenAd method
+-
+-  static Future<void> showAppOpenAd({VoidCallback? onAdDismissed}) async {
+-    // ✅ Check if ad is already showing
+-    if (_isShowingAppOpenAd) {
+-      onAdDismissed?.call();
+-      return;
+-    }
+-
+-    // ✅ Check if ad is loaded
+-    if (_appOpenAd == null || !isAppOpenLoaded) {
+-      loadAppOpenAd();
+-      onAdDismissed?.call();
+-      return;
+-    }
+-
+-    _isShowingAppOpenAd = true;
+-
+-    _appOpenAd!.fullScreenContentCallback = FullScreenContentCallback(
+-      onAdDismissedFullScreenContent: (ad) {
+-        ad.dispose();
+-        _appOpenAd = null;
+-        isAppOpenLoaded = false;
+-        _isShowingAppOpenAd = false;
+-
+-        // ✅ Reload for next time
+-        loadAppOpenAd();
+-
+-        // ✅ Call user callback
+-        onAdDismissed?.call();
+-      },
+-      onAdFailedToShowFullScreenContent: (ad, error) {
+-        ad.dispose();
+-        _appOpenAd = null;
+-        isAppOpenLoaded = false;
+-        _isShowingAppOpenAd = false;
+-
+-        // ✅ Reload for next time
+-        loadAppOpenAd();
+-
+-        // ✅ Call user callback
+-        onAdDismissed?.call();
+-      },
+-      onAdShowedFullScreenContent: (ad) {
+-        _isShowingAppOpenAd = true;
+-      },
+-    );
+-
+-    _appOpenAd!.show();
+-  }
+-
+-  static void disposeAppOpenAd() {
+-    _appOpenAd?.dispose();
+-    _appOpenAd = null;
+-    isAppOpenLoaded = false;
+-  }
+-}
++import 'package:flutter/material.dart';class AdManager{static bool isBannerLoaded=false,isInterstitialLoaded=false,isRewardedLoaded=false,isNativeLoaded=false,isAppOpenLoaded=false;static dynamic bannerAd;static Future<bool> hasInternet()async=>false;static Future<void> loadBannerAd({VoidCallback? onLoaded})async{}static Widget getBannerWidget()=>const SizedBox.shrink();static void disposeBanner(){}static Future<void> loadInterstitialAd({VoidCallback? onLoaded})async{}static Future<void> showInterstitial(BuildContext context, {VoidCallback? onAdDismissed})async{onAdDismissed?.call();}static Future<void> loadRewardedAd()async{}static void showRewarded({Function(int)? onReward}){}static void disposeRewarded(){}static Future<void> loadNativeAd({VoidCallback? onLoaded})async{}static Widget getNativeAdWidget()=>const SizedBox.shrink();static void disposeNativeAd(){}static void disposeAll(){}static Future<void> loadAppOpenAd()async{}static Future<void> showAppOpenAd({VoidCallback? onAdDismissed})async{onAdDismissed?.call();}static void disposeAppOpenAd(){}}
+\ No newline at end of file
+diff --git a/lib/ads/native_ad.dart b/lib/ads/native_ad.dart
+index 32ee0b6..7f78e73 100644
+--- a/lib/ads/native_ad.dart
++++ b/lib/ads/native_ad.dart
+@@ -1,5 +1,4 @@
+ import 'package:flutter/material.dart';
+-import 'package:google_mobile_ads/google_mobile_ads.dart';
+ import '/ads/ads_helper.dart';
+ 
+ class NativeAdView extends StatefulWidget {
+diff --git a/lib/screens/splash_screen.dart b/lib/screens/splash_screen.dart
+index dc9b7ef..d368864 100644
+--- a/lib/screens/splash_screen.dart
++++ b/lib/screens/splash_screen.dart
+@@ -1,10 +1,9 @@
++import '../widgets/browser_sprites.dart';
+ import 'dart:async';
+ import 'dart:math' as math;
+ import 'package:flutter/material.dart';
+ import 'package:fruit_cut/game/slice_game.dart';
+ import 'package:hive_flutter/hive_flutter.dart';
+-import 'package:google_mobile_ads/google_mobile_ads.dart';
+-import 'package:gma_mediation_unity/gma_mediation_unity.dart';
+ 
+ import '../storage/progress.dart';
+ import '../widgets/artwork.dart';
+@@ -104,6 +103,7 @@ class _SplashScreenState extends State<SplashScreen>
+   Future<void> _boot() async {
+     final started = DateTime.now();
+     try {
++      await loadBrowserEmojiSprites();
+       await Hive.initFlutter();
+       await Hive.openBox('gameBox');
+ 
+@@ -118,9 +118,9 @@ class _SplashScreenState extends State<SplashScreen>
+       _progress = await Progress.load();
+ 
+       try {
+-        await MobileAds.instance.initialize();
+-        GmaMediationUnity().setGDPRConsent(true);
+-        GmaMediationUnity().setCCPAConsent(true);
++        
++        
++        
+       } catch (e) {
+         debugPrint('Ads init error: $e');
+       }
+diff --git a/lib/services/app_review.dart b/lib/services/app_review.dart
+index 59c7ad4..9f3b15b 100644
+--- a/lib/services/app_review.dart
++++ b/lib/services/app_review.dart
+@@ -1,79 +1 @@
+-import 'package:flutter/material.dart';
+-import 'package:hive/hive.dart';
+-import 'package:in_app_review/in_app_review.dart';
+-
+-class InAppReviewService {
+-  static final InAppReview _inAppReview = InAppReview.instance;
+-
+-  static const _boxName = 'gameBox';
+-
+-  static const _keySessionCount = 'review_session_count';
+-  static const _keyInstallDate = 'review_install_date';
+-  static const _keyLastAsked = 'review_last_asked';
+-
+-  static const _minSessions = 0;
+-  static const _minDaysAfterInstall = 0;
+-  static const _minDaysBetweenAsk = 0;
+-
+-  static Box get _box => Hive.box(_boxName);
+-
+-  // ─── call this once in main() ───────────────────────────────────────────────
+-  static Future<void> init() async {
+-    if (!_box.containsKey(_keyInstallDate)) {
+-      await _box.put(
+-        _keyInstallDate,
+-        DateTime.now().millisecondsSinceEpoch,
+-      );
+-    }
+-
+-    final sessions = (_box.get(_keySessionCount, defaultValue: 0) as int) + 1;
+-    await _box.put(_keySessionCount, sessions);
+-  }
+-
+-  // ─── call this in initState of your inner screen ────────────────────────────
+-  static Future<void> showReviewIfEligible(BuildContext context) async {
+-    try {
+-      final sessions = _box.get(_keySessionCount, defaultValue: 0) as int;
+-      final installMillis = _box.get(_keyInstallDate, defaultValue: 0) as int;
+-      final lastAskedMillis = _box.get(_keyLastAsked, defaultValue: 0) as int;
+-
+-      final installDate =
+-          DateTime.fromMillisecondsSinceEpoch(installMillis);
+-      final lastAskedDate =
+-          DateTime.fromMillisecondsSinceEpoch(lastAskedMillis);
+-
+-      final now = DateTime.now();
+-
+-      final daysSinceInstall = now.difference(installDate).inDays;
+-      final daysSinceLastAsk = now.difference(lastAskedDate).inDays;
+-      final neverAsked = lastAskedMillis == 0;
+-
+-      final isEligible =
+-          sessions >= _minSessions &&
+-          daysSinceInstall >= _minDaysAfterInstall &&
+-          (neverAsked || daysSinceLastAsk >= _minDaysBetweenAsk);
+-
+-      if (!isEligible) return;
+-
+-      if (!await _inAppReview.isAvailable()) return;
+-
+-      await _inAppReview.requestReview();
+-
+-      await _box.put(
+-        _keyLastAsked,
+-        now.millisecondsSinceEpoch,
+-      );
+-    } catch (e) {
+-      debugPrint('InAppReview error: $e');
+-    }
+-  }
+-
+-  // ─── use this for a permanent "Rate Us" button in settings ──────────────────
+-  static Future<void> openStoreListing() async {
+-    try {
+-      await _inAppReview.openStoreListing();
+-    } catch (e) {
+-      debugPrint('InAppReview openStoreListing error: $e');
+-    }
+-  }
+-}
+\ No newline at end of file
++import 'package:flutter/material.dart';class InAppReviewService{static Future<void> init()async{}static Future<void> showReviewIfEligible(BuildContext context)async{}static Future<void> openStoreListing()async{}}
+\ No newline at end of file
+diff --git a/lib/services/NotificationPermissionService.dart b/lib/services/NotificationPermissionService.dart
+index 92f177a..b0d9965 100644
+--- a/lib/services/NotificationPermissionService.dart
++++ b/lib/services/NotificationPermissionService.dart
+@@ -1,105 +1,3 @@
+-import 'dart:io';
+-
+-import 'package:app_settings/app_settings.dart';
+-import '/services/notification_service.dart';
+ import 'package:flutter/material.dart';
+-import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+-
+-class NotificationPermissionService {
+-  NotificationPermissionService._();
+-
+-  static final instance = NotificationPermissionService._();
+-
+-  final FlutterLocalNotificationsPlugin _plugin =
+-      FlutterLocalNotificationsPlugin();
+-
+-  AndroidFlutterLocalNotificationsPlugin? get _android =>
+-      _plugin.resolvePlatformSpecificImplementation<
+-          AndroidFlutterLocalNotificationsPlugin>();
+-
+-  Future<bool> isGranted() async {
+-    return await _android?.areNotificationsEnabled() ?? false;
+-  }
+-
+-  Future<bool> requestPermission() async {
+-    await _android?.requestNotificationsPermission();
+-
+-    await Future.delayed(const Duration(milliseconds: 400));
+-
+-    return isGranted();
+-  }
+-}
+-
+-class NotificationPermissionProvider extends ChangeNotifier {
+-  NotificationPermissionProvider();
+-
+-  final FlutterLocalNotificationsPlugin _plugin =
+-      FlutterLocalNotificationsPlugin();
+-
+-  AndroidFlutterLocalNotificationsPlugin? get _android =>
+-      _plugin.resolvePlatformSpecificImplementation<
+-          AndroidFlutterLocalNotificationsPlugin>();
+-
+-  bool _enabled = true;
+-  bool _loading = false;
+-
+-  bool get enabled => _enabled;
+-  bool get loading => _loading;
+-
+-  /// Number of times user tapped "Enable Notifications"
+-  int _requestCount = 0;
+-
+-  /// Returns notification permission status
+-  Future<bool> _isNotificationEnabled() async {
+-    return (await _android?.areNotificationsEnabled()) ?? false;
+-  }
+-
+-  /// Load current permission status
+-  Future<void> load() async {
+-    _enabled = await _isNotificationEnabled();
+-    notifyListeners();
+-  }
+-
+-  /// Ask for notification permission
+- Future<void> requestPermission(BuildContext context) async {
+-  _loading = true;
+-  notifyListeners();
+-
+-  bool enabled = await _isNotificationEnabled();
+-
+-  if (!enabled) {
+-    await _android?.requestNotificationsPermission();
+-
+-    await Future.delayed(const Duration(milliseconds: 500));
+-
+-    enabled = await _isNotificationEnabled();
+-
+-    // Android didn't grant permission
+-    if (!enabled) {
+-      AppSettings.openAppSettings(
+-        type: AppSettingsType.notification,
+-      );
+-    }
+-  }
+-
+-  _enabled = enabled;
+-
+-  if (_enabled) {
+-    await NotificationService.instance.scheduleDailyNotifications();
+-  }
+-
+-  _loading = false;
+-  notifyListeners();
+-}
+-  /// Refresh permission after returning from Settings
+-  Future<void> refresh() async {
+-    _enabled = await _isNotificationEnabled();
+-
+-    if (_enabled) {
+-      await NotificationService.instance.scheduleDailyNotifications();
+-    }
+-
+-    notifyListeners();
+-  }
+-
+-}
+\ No newline at end of file
++class NotificationPermissionService { static final instance=NotificationPermissionService(); Future<bool> isGranted() async=>false; Future<bool> requestPermission() async=>false; }
++class NotificationPermissionProvider extends ChangeNotifier {bool get enabled=>false; bool get loading=>false; Future<void> load() async{} Future<void> refresh() async{} Future<void> requestPermission(BuildContext context) async {ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Notifications are available in the Android app.')));} }
+diff --git a/lib/services/notification_service.dart b/lib/services/notification_service.dart
+index 82b41e1..ce2a277 100644
+--- a/lib/services/notification_service.dart
++++ b/lib/services/notification_service.dart
+@@ -1,273 +1 @@
+-import 'dart:math';
+-
+-import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+-import 'package:flutter_timezone/flutter_timezone.dart';
+-import 'package:timezone/data/latest.dart' as tz;
+-import 'package:timezone/timezone.dart' as tz;
+-
+-class NotificationService {
+-  NotificationService._();
+-
+-  static final NotificationService instance = NotificationService._();
+-
+-  final FlutterLocalNotificationsPlugin _plugin =
+-      FlutterLocalNotificationsPlugin();
+-
+-  final Random _random = Random();
+-
+-  static const int _morningNotificationId = 1;
+-  static const int _afternoonNotificationId = 2;
+-  static const int _eveningNotificationId = 3;
+-
+-  // ============================================================
+-  // 🌅 MORNING MESSAGES (6:30 AM)
+-  // ============================================================
+-
+-  final List<Map<String, String>> morningMessages = [
+-    {
+-      "title": "🍉 Good morning, slicer!",
+-      "body": "Fresh fruit is ripe for the taking. Start your combo today!",
+-    },
+-    {
+-      "title": "⚡ Your blade is waiting",
+-      "body": "Beat your best score before breakfast. Arcade mode is ready.",
+-    },
+-    {
+-      "title": "🍓 Sweet start to the day",
+-      "body": "A quick round of Fruit Rush always sharpens the mind.",
+-    },
+-    {
+-      "title": "🌿 Morning flow",
+-      "body": "Zen mode: 60 peaceful seconds. Find your rhythm.",
+-    },
+-    {
+-      "title": "🥝 Combo time!",
+-      "body": "Can you chain 10 fruits in a row today?",
+-    },
+-    {
+-      "title": "🍊 Rise and slice",
+-      "body": "Your daily challenge is refreshed. Come claim the XP.",
+-    },
+-    {
+-      "title": "✨ New day, new best",
+-      "body": "The orchard is full. Show it what you've got.",
+-    },
+-    {
+-      "title": "🍋 Squeeze the day",
+-      "body": "Three lives. One perfect run. Ready when you are.",
+-    },
+-    {
+-      "title": "🥭 Morning rush",
+-      "body": "60 seconds of mayhem. Perfect before your coffee.",
+-    },
+-    {
+-      "title": "🔥 Sharpen up",
+-      "body": "Log in, slice a few, keep the streak alive.",
+-    },
+-  ];
+-
+-  // ============================================================
+-  // ☀️ AFTERNOON MESSAGES (3:15 PM)
+-  // ============================================================
+-
+-  final List<Map<String, String>> afternoonMessages = [
+-    {
+-      "title": "⚡ Midday combo break",
+-      "body": "A quick Arcade run resets the brain. 60 seconds, go!",
+-    },
+-    {
+-      "title": "🍉 Perfect slice awaits",
+-      "body": "Center-cut bonus is worth extra. Can you land it?",
+-    },
+-    {
+-      "title": "🥝 Fruit frenzy time",
+-      "body": "Special fruit spawns faster in frenzy. Ride the wave.",
+-    },
+-    {
+-      "title": "🍓 Beat your best",
+-      "body": "Your record is on the leaderboard. Time to top it.",
+-    },
+-    {
+-      "title": "🌿 Afternoon zen",
+-      "body": "No hazards. No lives. Just 60 seconds of pure flow.",
+-    },
+-    {
+-      "title": "🍊 Chill & slice",
+-      "body": "Take a 60-second break. Your combo will thank you.",
+-    },
+-    {
+-      "title": "✨ Daily challenge check",
+-      "body": "New rewards are waiting in the Challenges tab.",
+-    },
+-    {
+-      "title": "🍋 Keep the rhythm",
+-      "body": "Reach a 10x combo for the sweet bonus.",
+-    },
+-    {
+-      "title": "🥭 Chain them up",
+-      "body": "Multiplier jumps at 3, 5, 10, 15 and 20. Go big!",
+-    },
+-    {
+-      "title": "🔥 Sharp shooter",
+-      "body": "Time your swipe. Perfect slices give extra points.",
+-    },
+-  ];
+-
+-  // ============================================================
+-  // 🌙 EVENING MESSAGES (8:45 PM)
+-  // ============================================================
+-
+-  final List<Map<String, String>> eveningMessages = [
+-    {
+-      "title": "🌙 Evening wind-down",
+-      "body": "A calm Zen round before bed. No lives, no pressure.",
+-    },
+-    {
+-      "title": "⚡ One last run?",
+-      "body": "Squeeze in a final Arcade round before you sleep.",
+-    },
+-    {
+-      "title": "🍉 Late-night combo",
+-      "body": "The best scores are set after dark. Try yours.",
+-    },
+-    {
+-      "title": "🥝 Chill slice session",
+-      "body": "60 seconds. Sweet music of the blade. Enjoy.",
+-    },
+-    {
+-      "title": "🍓 Beat today's best",
+-      "body": "You can still top your high score before midnight.",
+-    },
+-    {
+-      "title": "🌿 Flow state",
+-      "body": "Zen mode is waiting for one more session.",
+-    },
+-    {
+-      "title": "🍊 Refill your XP",
+-      "body": "Every sliced fruit counts toward your level.",
+-    },
+-    {
+-      "title": "✨ Tomorrow's challenge",
+-      "body": "New daily rewards unlock at midnight. Don't miss them.",
+-    },
+-    {
+-      "title": "🍋 Sweet dreams, slicer",
+-      "body": "One quick round to finish the day with a smile.",
+-    },
+-    {
+-      "title": "🥭 Final frenzy",
+-      "body": "Fruit Frenzy is the perfect nightcap. Go!",
+-    },
+-  ];
+-
+-  // ============================================================
+-  // INIT
+-  // ============================================================
+-
+-  Future<void> init() async {
+-    tz.initializeTimeZones();
+-    final timezone = await FlutterTimezone.getLocalTimezone();
+-    tz.setLocalLocation(tz.getLocation(timezone));
+-
+-    const androidInit = AndroidInitializationSettings('@mipmap/launcher_icon');
+-    const initializationSettings = InitializationSettings(android: androidInit);
+-
+-    await _plugin.initialize(settings: initializationSettings);
+-
+-    final androidImpl = _plugin
+-        .resolvePlatformSpecificImplementation<
+-            AndroidFlutterLocalNotificationsPlugin>();
+-
+-    await androidImpl?.requestNotificationsPermission();
+-  }
+-
+-  // ============================================================
+-  // SCHEDULE DAILY
+-  // ============================================================
+-
+-  Future<void> scheduleDailyNotifications() async {
+-    await _plugin.cancelAll();
+-
+-    final morningMessage = _getRandomMessage(morningMessages);
+-    final afternoonMessage = _getRandomMessage(afternoonMessages);
+-    final eveningMessage = _getRandomMessage(eveningMessages);
+-
+-    // 🌅 Morning - 6:30 AM
+-    await _plugin.zonedSchedule(
+-      id: _morningNotificationId,
+-      title: morningMessage['title']!,
+-      body: morningMessage['body']!,
+-      scheduledDate: _nextInstanceOf(hour: 6, minute: 30),
+-      notificationDetails: _notificationDetails(),
+-      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+-      matchDateTimeComponents: DateTimeComponents.time,
+-    );
+-
+-    // ☀️ Afternoon - 3:15 PM
+-    await _plugin.zonedSchedule(
+-      id: _afternoonNotificationId,
+-      title: afternoonMessage['title']!,
+-      body: afternoonMessage['body']!,
+-      scheduledDate: _nextInstanceOf(hour: 15, minute: 15),
+-      notificationDetails: _notificationDetails(),
+-      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+-      matchDateTimeComponents: DateTimeComponents.time,
+-    );
+-
+-    // 🌙 Evening - 8:45 PM
+-    await _plugin.zonedSchedule(
+-      id: _eveningNotificationId,
+-      title: eveningMessage['title']!,
+-      body: eveningMessage['body']!,
+-      scheduledDate: _nextInstanceOf(hour: 20, minute: 45),
+-      notificationDetails: _notificationDetails(),
+-      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+-      matchDateTimeComponents: DateTimeComponents.time,
+-    );
+-  }
+-
+-  Map<String, String> _getRandomMessage(List<Map<String, String>> messages) {
+-    return messages[_random.nextInt(messages.length)];
+-  }
+-
+-  Future<void> cancelDailyNotifications() async {
+-    await _plugin.cancel(id: _morningNotificationId);
+-    await _plugin.cancel(id: _afternoonNotificationId);
+-    await _plugin.cancel(id: _eveningNotificationId);
+-  }
+-
+-  Future<List<PendingNotificationRequest>> pendingNotifications() {
+-    return _plugin.pendingNotificationRequests();
+-  }
+-
+-  NotificationDetails _notificationDetails() {
+-    return const NotificationDetails(
+-      android: AndroidNotificationDetails(
+-        'daily_channel',
+-        'Daily Fruit Rush Reminders',
+-        channelDescription: 'Reminders to slice, combo, and beat your best',
+-        importance: Importance.max,
+-        priority: Priority.high,
+-      ),
+-    );
+-  }
+-
+-  tz.TZDateTime _nextInstanceOf({required int hour, required int minute}) {
+-    final now = tz.TZDateTime.now(tz.local);
+-
+-    var scheduled = tz.TZDateTime(
+-      tz.local,
+-      now.year,
+-      now.month,
+-      now.day,
+-      hour,
+-      minute,
+-    );
+-
+-    if (scheduled.isBefore(now)) {
+-      scheduled = scheduled.add(const Duration(days: 1));
+-    }
+-
+-    return scheduled;
+-  }
+-}
+\ No newline at end of file
++class NotificationService {static final instance=NotificationService(); Future<void> init() async{} Future<void> scheduleDailyNotifications() async{} Future<void> cancelDailyNotifications() async{} Future<List<dynamic>> pendingNotifications() async=>[]; Future<bool> areEnabled() async=>false; Future<bool> requestPermission() async=>false;}
+\ No newline at end of file
+diff --git a/lib/widgets/artwork.dart b/lib/widgets/artwork.dart
+index 7c7e37f..8c5331f 100644
+--- a/lib/widgets/artwork.dart
++++ b/lib/widgets/artwork.dart
+@@ -1,3 +1,4 @@
++import 'browser_sprites.dart';
+ import 'dart:math' as math;
+ import 'package:flutter/material.dart';
+ 
+@@ -203,6 +204,7 @@ void paintEmoji(
+   double size, [
+   double angle = 0,
+ ]) {
++  final image=browserEmojiImages[emoji.runes.first];if(image!=null){canvas.save();canvas.translate(position.dx,position.dy);canvas.rotate(angle);canvas.drawImageRect(image,Rect.fromLTWH(0,0,image.width.toDouble(),image.height.toDouble()),Rect.fromCenter(center:Offset.zero,width:size,height:size),Paint()..filterQuality=FilterQuality.medium);canvas.restore();return;}
+   final key = '$emoji:${size.round()}';
+   final painter = _emojiCache.putIfAbsent(
+     key,

@@ -3,8 +3,10 @@
 .play-layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px;align-items:start}
 .play-main{min-width:0}.player-box{overflow:hidden;border:1px solid #292631;border-radius:10px;background:#1c1b24}
 .gaming-site .wide-stage{position:relative;width:100%;height:auto;aspect-ratio:16/9;max-height:min(640px,calc(100dvh - 170px));min-height:300px;border-radius:0;background:#14121e;overflow:hidden;isolation:isolate}
-.stage-backdrop{position:absolute;inset:-8%;width:116%;height:116%;object-fit:cover;filter:blur(30px);opacity:.16;z-index:-1;pointer-events:none}
+.stage-backdrop{position:absolute;inset:0;width:100%;height:100%;background:radial-gradient(circle at 50% 30%,#29213955,transparent 65%),radial-gradient(#34303f 1px,transparent 1px);background-size:auto,22px 22px;z-index:-1;pointer-events:none}
 .gaming-site .wide-stage .stage-frame{position:absolute;inset:0;width:100%;height:100%;border:0;background:#15121d}
+.gaming-site .wide-stage .stage-frame{opacity:0;transition:opacity .2s}
+.gaming-site .wide-stage .stage-frame.is-ready{opacity:1}
 .gaming-site .wide-stage .portrait-frame{top:0;bottom:0;left:50%;right:auto;transform:translateX(-50%);width:auto;max-width:100%;height:100%;aspect-ratio:9/16;background:#14121e}
 .stage-poster{position:absolute;inset:0;display:grid;place-items:center}
 .stage-poster-art{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:.78}
@@ -22,6 +24,12 @@
 .play-next-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px 11px}
 .play-next .game-card .game-card-copy{padding-top:8px;gap:6px;min-height:47px}.play-next .game-card .portal-title-logo{width:23px;height:23px;border-radius:6px}.gaming-site .play-next .game-card h3{font-size:10px;line-height:1.4}.play-next .card-studio{font-size:8px}.play-next .card-play-badge{display:none}.play-next .game-art{border-radius:8px}
 .play-next-all{display:block;font-size:11px;color:#bc9ee9;margin-top:19px}
+.wide-stage .player-loading{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#13131e;color:#a9a0bc;font-size:12px;pointer-events:auto}
+.player-loading>img{width:60px;height:60px;border-radius:14px;object-fit:contain}.player-loading>strong{font-size:16px;color:#eee8fa}.player-loading>button{padding:9px 15px;background:#c9ff55;color:#1c2610;border-radius:7px;font-weight:700}
+.game-loading-spinner{width:23px;height:23px;border:2px solid #42374e;border-top-color:#c9ff55;border-radius:50%;animation:game-spin .8s linear infinite}
+@keyframes game-spin{to{transform:rotate(360deg)}}
+@media(min-width:1001px){.wide-player-page.is-theater .play-layout{grid-template-columns:minmax(0,1fr)}.wide-player-page.is-theater .play-next{display:none}.wide-player-page.is-theater .wide-stage{aspect-ratio:2/1;max-height:min(600px,calc(100dvh - 170px))}}
+@media(max-width:1000px){.wide-view-toggle{display:none!important}}
 .gaming-site .wide-stage:fullscreen{width:100vw;height:100dvh!important;aspect-ratio:auto!important;max-height:none;min-height:0;border-radius:0}
 @media(min-width:1800px){.play-layout{grid-template-columns:minmax(0,1fr) 340px;gap:28px}.gaming-site .play-next .game-card h3{font-size:12px}.play-next .game-card .portal-title-logo{width:28px;height:28px}}
 @media(max-width:1200px){.play-layout{grid-template-columns:minmax(0,1fr) 240px;gap:18px}.player-actionbar{flex-wrap:wrap;gap:10px}.player-actions{gap:6px}.player-actions button,.player-actions a{font-size:9px;padding:7px 9px}.play-next .game-card .portal-title-logo{width:20px;height:20px}.gaming-site .play-next .game-card h3{font-size:9px}.play-next .card-studio{display:none}}

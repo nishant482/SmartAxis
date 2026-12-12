@@ -1,0 +1,12 @@
+/* Full sidebar with labels, as requested by the owner. */
+.portal-sidebar.restored-sidebar{width:224px;overflow-y:auto;overflow-x:hidden;background:#181820;padding:20px 13px;gap:3px}
+.restored-sidebar .rail-item>a,.restored-sidebar .rail-item>button{display:flex;align-items:center;justify-content:flex-start;gap:12px;width:100%;min-height:43px;height:auto;padding:11px 12px;border-radius:8px;color:#aaa5bc;text-align:left;line-height:1.4;font-size:12px;font-weight:550}
+.restored-sidebar .rail-item svg{width:21px;height:21px;color:#9384b1;flex:none}
+.restored-sidebar .rail-label{display:inline;white-space:normal;font-size:12px}
+.restored-sidebar .rail-item>a.selected,.restored-sidebar .rail-item>button[aria-pressed=true]{color:#d7c0ff;background:#30243f}
+.restored-sidebar .rail-item>a.selected svg,.restored-sidebar .rail-item>button[aria-pressed=true] svg{color:#b99be9}
+.restored-sidebar .rail-item>a:hover,.restored-sidebar .rail-item>button:hover{background:#26212f;color:#e4d3ff}
+.sidebar-section-label{font-size:9px;letter-spacing:1.2px;color:#81758f;padding:25px 12px 9px;font-weight:700}
+.restored-sidebar .rail-separated{margin-top:15px;padding-top:17px}
+@media(min-width:761px){.gaming-site>main,.portal-footer{margin-left:224px}.portal-menu-toggle{display:none}.portal-header.navigation-open .restored-sidebar{width:224px}.portal-header.navigation-open+main,.portal-header.navigation-open~.portal-footer{margin-left:224px}}
+@media(max-width:760px){.gaming-site>main,.portal-footer{margin-left:0}.portal-sidebar.restored-sidebar{width:224px}.sidebar-section-label{padding-top:18px}}

@@ -1,5 +1,4 @@
 // Owner-selected Google Play catalogue with official artwork.
-export const magnetShift={"id":"magnet-shift","title":"MAGNET SHIFT","genre":"Games","platform":"Browser","description":"Pull. Push. Escape. Solve 30 magnetic physics puzzles across three worlds.","image":"/games/magnet-shift.webp","cover":"/games/magnet-shift.webp","online":true,"category":"Physics"}
 export const androidGames=[
   {
     "id": "blockade",
@@ -525,19 +524,17 @@ export const androidGames=[
   }
 ]
 export const rollDice={id:'roll-dice',title:'Roll Dice',genre:'Games',platform:'Browser',description:'Roll one to six dice, play a local multiplayer match and keep track of your roll history.',category:'Board',image:'/games/roll-dice-icon.webp',cover:'/games/roll-dice-feature.webp',featureGraphic:'/games/roll-dice-feature.webp',featureWidth:1024,featureHeight:500,online:true,orientation:'landscape',mobilePortrait:true,playPath:'/play/roll-dice',browserSrc:'/playable/roll-dice/index.html',instructions:'Choose how many dice to roll and tap Roll. Use the game menu for local multiplayer, roll history and statistics.',controls:[['Roll','Tap or click Roll'],['Modes','Choose a game mode from the in-game navigation']]}
+export const fruitRush={id:'fruit-rush',title:'Fruit Rush',genre:'Games',platform:'Browser',description:'Slice flying fruits in Arcade, Classic and Zen modes.',category:'Arcade',image:'/games/fruit-rush-icon.webp',featureGraphic:'/games/fruit-rush-feature.webp',featureWidth:1024,featureHeight:500,online:true,orientation:'landscape',playPath:'/play/fruit-rush',browserSrc:'/playable/fruit-rush/index.html',instructions:'Choose Arcade, Classic or Zen, then drag across flying fruits to slice them. Avoid bombs and build your score.',controls:[['Slice','Click or touch and drag across fruit'],['Modes','Choose Arcade, Classic or Zen from the game menu']]}
 const browserVersions={
+ 'fruit-drop':{slug:'fruit-merge',browserTitle:'Fruit Merge',orientation:'portrait',instructions:'Drop fruits into the box. Matching fruits merge into bigger fruits. Keep the stack below the top and build your score.',controls:[['Drop','Tap or click inside the box'],['Aim','Move the pointer before dropping']]},
+ 'guess-emoji':{slug:'emoji-quiz',browserTitle:'Emoji Quiz',browserImage:'/games/emoji-quiz-icon.webp',browserFeatureGraphic:'/games/emoji-quiz-feature.webp',orientation:'portrait',instructions:'Solve compound-word emoji puzzles. Choose Play, Word Mode or Emoji Mode. This browser edition includes a local pack of 30 puzzles per mode.',controls:[['Answer','Tap or click the matching emoji, word or letters'],['Modes','Choose a mode from the main menu']]},
  'hole-in':{slug:'hole-in',orientation:'landscape',mobilePortrait:true,instructions:'Drag on the city to move your hole. Swallow smaller objects to grow, reach the level target and unlock the next city challenge.',controls:[['Move','Click or touch and drag'],['Pause','Pause button or Escape'],['Progress','Complete a level to unlock the next']]},
  'fruit-merge-drop':{slug:'fruit-merge-drop',orientation:'portrait',instructions:'Tap a fruit group to merge matching fruits. Plan each move and work through the puzzle levels.',controls:[['Play','Tap or click matching fruit groups'],['Menus','Tap the on-screen buttons']]},
  'chess':{slug:'chess',orientation:'portrait',instructions:'Play against the computer or take turns on the same device. Select a piece, then choose a legal destination.',controls:[['Move','Tap or click a piece, then its destination'],['Options','Choose difficulty and mode in the game menu']]},
  'water-sort':{slug:'water-sort',orientation:'portrait',instructions:'Sort the coloured water into matching bottles. Select a bottle, then a destination with enough room.',controls:[['Pour','Tap a bottle, then another bottle'],['Goal','Group each colour into its own bottle']]},
  'emoji-puzzle':{slug:'emoji-match',browserTitle:'Emoji Match Game',orientation:'portrait',instructions:'Find the related emoji pairs and match them to complete each level. This browser edition comes from our original Emoji game source.',controls:[['Match','Tap or click the related emojis'],['Progress','Finish a level to unlock the next']]},
 }
-magnetShift.playPath='/play/magnet-shift'
-magnetShift.browserSrc='/playable/magnet-shift/index.html'
-magnetShift.orientation='landscape'
-magnetShift.instructions='Move steel spheres into their sockets, collect gold cores and explore 30 magnetic puzzles across three worlds.'
-magnetShift.controls=[['Move','A / D or left / right'],['Jump','Space or up'],['Pull / push','Hold Q / E'],['Polarity / field','X / hold F'],['Pause / restart','Esc / R']]
 for(const game of androidGames){const version=browserVersions[game.id];if(version)Object.assign(game,version,{online:true,playPath:'/play/'+version.slug,browserSrc:'/playable/'+version.slug+'/index.html'})}
-export const studioGames=[magnetShift,rollDice,...androidGames]
+export const studioGames=[fruitRush,rollDice,...androidGames]
 export const browserGames=studioGames.filter(game=>game.online)
 export const gameCategories=["All games","Puzzle","Arcade","Action","Strategy","Merge","Board","Cards","Physics","Wallpapers"]

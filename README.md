@@ -149,20 +149,6 @@ The active site uses the owner's dark-theme reference: three large landscape fea
 
 The owner-selected catalogue contains 29 exact Google Play packages in src/data/owner-packages.json, including one clearly labelled wallpaper app. src/data/games.js is shared by the catalogue, portfolio/API and SEO. Legacy client and devotional URLs remain available.
 
-Five browser games are available at /play: MAGNET SHIFT, Fruit Drop (FruitMergeDrop), Chess, Water Sort and Emoji Match. Each player loads only on Play, supports fullscreen/direct opening and unloads on Close. The four new games are compiled from the owner's private source repositories; only public runtime files are deployed. Native ads, purchases and notification prompts are disabled in browser editions. Android and browser saves are separate; each new game namespaces both Web Storage and IndexedDB to avoid collisions.
+Browser games use original owner source ports, isolated saves and a shared CanvasKit renderer. See scripts/browser-ports/README.md for source revisions and rebuild instructions.
 
-Original source revisions and browser adapter patches are recorded in scripts/browser-ports/. Keep the source clones private. Apply the corresponding patch in an isolated checkout, add a minimal Flutter web entry, and build using Flutter 3.50.2: flutter build web --release --no-wasm-dry-run --no-web-resources-cdn --base-href /playable/SLUG/. For Emoji Match, copy the licensed bundled sprites from public/playable/emoji-match/assets/assets/images/emoji to assets/images/emoji before building. Import only build/web via node scripts/import-browser-game.mjs SLUG PATH_TO_BUILD_WEB. The importer shares MAGNET SHIFT's matching CanvasKit renderer and adds startup feedback, save isolation and noindex directives. MAGNET SHIFT retains its separate scripts/import-magnet-shift.mjs importer.
-
-Emoji artwork comes from Google Noto Emoji v2.047 (Apache 2.0); the full licence is bundled with the runtime assets. Other dependency notices stay in each Flutter assets/NOTICES file.
-
-Validate with npm run lint, npm run build, node --test tests/game-catalogue.test.mjs tests/seo.test.mjs tests/portfolio.test.mjs tests/blogs.test.mjs tests/origins.test.mjs tests/clarity.test.mjs, and node scripts/check-gaming-browser.mjs. The browser script covers four widths, eleven routes, dark surfaces, artwork positioning, search, categories, mobile columns/navigation and actual MAGNET SHIFT startup.
-
-New browser and Android detail pages are prerendered with canonical URLs, structured game/application metadata and sitemap entries. Verification files, privacy content and analytics route guards remain intact.
-
-The discovery layout uses Offline Games / Play Store Games tabs. Offline Games is the owner-selected label for the hosted browser collection. The homepage and /play show seven browser games; /games keeps the 29 exact Google Play titles and direct store links. Genre chips and the marketing introduction are removed. The desktop sidebar defaults to an 84px icon rail with tooltips; mobile uses a dismissible drawer.
-
-Desktop game pages now use a wide 16:9 stage capped at 640px, a compact title/control bar, Play next cards and collapsed instructions. Portrait runtimes stay centred at 9:16 inside the wide stage; mobile retains the portrait player. Landscape games fill the stage. Restart, fullscreen, direct opening and Close work for every game.
-
-The added Roll Dice browser edition uses the owner's RollDice project and bundled original artwork. The original Hole In City Three.js runtime is imported with scripts/import-hole-in.mjs SOURCE_PROJECT; its browser adapter provides level progression, pause/resume and results without mobile platform bridges. The browser version defaults to the source game's low graphics preset for lighter rendering. Runtime/vendor licences are retained.
-
-Run scripts/check-added-games.mjs to exercise a real dice roll/history and the 3D game's drag movement, pause and resume. The responsive portal script now covers thirteen routes at four widths, including the desktop stage cap and mobile portrait ratio.
+The homepage and /play contain nine browser games, with Offline Games / Play Store Games tabs. /games retains the 29 exact Play Store titles. Desktop navigation uses a labelled 224px sidebar; mobile uses a dismissible drawer. Games start directly from catalogue cards, with a loading indicator, wide view, restart, fullscreen and close controls.

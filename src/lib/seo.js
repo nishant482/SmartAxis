@@ -5,18 +5,17 @@ import { devotionalPages,bhaktiStoreUrl } from '../data/devotional.js'
 
 export const siteUrl = 'https://smartxapp-studio.vercel.app'
 export const pageMetadata = {
-  '/': ['SmartXApp Studio | Free Browser Games', 'Play Fruit Drop, Hole In, Chess, Water Sort, Emoji Match, Roll Dice and MAGNET SHIFT in your browser. Explore more SmartXApp Studio games on Google Play.'],
+  '/': ['SmartXApp Studio | Free Browser Games', 'Play Fruit Drop, Hole In, Chess, Water Sort, Emoji Match, Roll Dice, Fruit Merge, Fruit Rush and Emoji Quiz in your browser. Explore more SmartXApp Studio games on Google Play.'],
   '/games': ['Play Store Games | SmartXApp Studio', 'Browse Android puzzle, arcade, merge and board games by SmartXApp Studio. Open the official Google Play listings directly from the collection.'],
-  '/play': ['Offline Games — Browser Arcade | SmartXApp Studio', 'Explore our Offline Games collection: Fruit Drop, Hole In, Chess, Water Sort, Emoji Match, Roll Dice and MAGNET SHIFT. Play directly in your browser.'],
-  '/play/magnet-shift': ['Play MAGNET SHIFT Online - Magnetic Physics Puzzle | SmartXApp Studio', 'Play MAGNET SHIFT free in your browser. Pull and push steel spheres, collect cores and solve 30 levels across three worlds. Keyboard and touch controls.'],
+  '/play': ['Offline Games — Browser Arcade | SmartXApp Studio', 'Explore our Offline Games collection: Fruit Drop, Hole In, Chess, Water Sort, Emoji Match, Roll Dice, Fruit Merge, Fruit Rush and Emoji Quiz. Play directly in your browser.'],
   '/services': ['Web & App Development Services in India | SmartXApp Studio', 'Explore SmartXApp Studio services for businesses in India: websites, mobile apps, UI/UX design, e-commerce, SaaS, custom software and API integrations.'],
   '/solutions': ['Digital Solutions for Your Business | SmartXApp Studio', 'Discover web, mobile and software solutions from SmartXApp Studio, designed around your business workflows, customers and growth plans.'],
   '/websites': ['Website Development Portfolio | SmartXApp Studio', 'Explore business websites, online stores and web platforms designed and developed by SmartXApp Studio.'],
   '/apps/sanatan-wallpapers': ['Sanatan Wallpapers: Hindu Devotional Android App | SmartXApp Studio', 'Discover Sanatan Wallpaper: Hindu Gods, an Android devotional wallpaper app. Preview official screenshots and download from Google Play.'],
-  '/apps': ['Android & Browser Game Collection | SmartXApp Studio', 'Browse puzzle, merge, arcade and board games by SmartXApp Studio. Find Google Play downloads and play MAGNET SHIFT online.'],
+  '/apps': ['Android & Browser Game Collection | SmartXApp Studio', 'Browse puzzle, merge, arcade and board games by SmartXApp Studio. Find Google Play downloads and play our browser games.'],
   '/blogs': ['Blogs & Guides by Category | SmartXApp Studio', 'Read articles about Sanatan bhakti and devotional content, games, study material and studio updates.'],
   '/about': ['About SmartXApp Studio | Independent Game Studio', 'Meet SmartXApp Studio, an independent game studio creating colourful puzzles, casual games and browser adventures for everyday play.'],
-  '/contact': ['Player Support & Contact | SmartXApp Studio', 'Contact SmartXApp Studio for game support, bug reports, privacy requests and enquiries. Get help with MAGNET SHIFT and our Android games.'],
+  '/contact': ['Player Support & Contact | SmartXApp Studio', 'Contact SmartXApp Studio for game support, bug reports, privacy requests and enquiries. Get help with our browser and Android games.'],
   '/privacy': ['Privacy Policy | SmartXApp Studio', 'Read the SmartXApp Studio privacy policy for Google Play apps, games and wallpapers, including data use, advertising, permissions and privacy requests.'],
   '/terms': ['Website & Game Information | SmartXApp Studio', 'Information about using SmartXApp Studio games, browser progress, Google Play links and player support.'],
 }
@@ -93,4 +92,4 @@ export function updateMetadata(path, overrides={}) {
 
 // Keep the discovery sitemap focused on the active gaming site. Legacy app
 // and client portfolio URLs remain available for existing external links.
-export const gamingSitemapRoutes=Object.keys(pageMetadata).filter(route=>['/','/games','/play','/play/magnet-shift','/about','/contact','/privacy','/terms'].includes(route)||browserGames.some(game=>route===game.playPath)||studioGames.some(game=>route==='/portfolio/'+game.id))
+export const gamingSitemapRoutes=Object.keys(pageMetadata).filter(route=>['/','/games','/play','/about','/contact','/privacy','/terms'].includes(route)||browserGames.some(game=>route===game.playPath)||studioGames.some(game=>route==='/portfolio/'+game.id))

@@ -235,6 +235,7 @@ export function createApp({getDb, uploadDir, origins, production = false, distDi
     app.use('/admin',(req,res,next)=>{res.set('X-Robots-Tag','noindex, nofollow');next()})
     app.get('/games',(req,res)=>res.sendFile(path.join(distDir,'games.html')))
     app.get('/play',(req,res)=>res.sendFile(path.join(distDir,'play.html')))
+    app.get('/play/magnet-shift',(req,res)=>res.redirect(301,'/play'))
     app.use('/playable',(req,res,next)=>{res.set('X-Robots-Tag','noindex, follow');next()})
     app.get('/services',(req,res)=>res.sendFile(path.join(distDir,'services.html')))
     app.get('/portfolio',(req,res)=>res.redirect(301,'/websites'))
