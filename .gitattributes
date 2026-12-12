@@ -1,0 +1,4 @@
+# Preserve compiled game manifests, shaders and vendor files byte for byte.
+public/playable/** -text -diff
+# Unified-diff context lines intentionally contain a leading space.
+scripts/browser-ports/*.patch -text whitespace=-blank-at-eol

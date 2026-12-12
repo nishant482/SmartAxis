@@ -1,0 +1,107 @@
+diff --git a/pubspec.yaml b/pubspec.yaml
+index 95b003f..74702ab 100644
+--- a/pubspec.yaml
++++ b/pubspec.yaml
+@@ -58,6 +58,8 @@ flutter:
+   # included with your application, so that you can use the icons in
+   # the material Icons class.
+   uses-material-design: true
++  assets:
++    - assets/images/emoji/
+ 
+   # To add assets to your application, add an assets section, like this:
+   # assets:
+diff --git a/lib/e_card.dart b/lib/e_card.dart
+index d357d5b..5cc18c2 100644
+--- a/lib/e_card.dart
++++ b/lib/e_card.dart
+@@ -9,7 +9,7 @@ class EmojiCard extends PositionComponent with TapCallbacks {
+   final EmojiMatchGame game;
+   bool isSelected = false;
+ 
+-  late TextComponent text;
++  late SpriteComponent text;
+   late RectangleComponent background;
+ 
+   EmojiCard({
+@@ -25,18 +25,11 @@ class EmojiCard extends PositionComponent with TapCallbacks {
+ 
+     background = RectangleComponent(
+       size: size,
+-      paint: Paint()..color = Colors.white,
++      paint: Paint()..color = const Color(0xFFF5F0FF),
+     );
+     add(background);
+ 
+-    text = TextComponent(
+-      text: emoji,
+-      textRenderer: TextPaint(
+-        style: TextStyle(fontSize: size.x / 2, fontWeight: FontWeight.bold),
+-      ),
+-      anchor: Anchor.center,
+-      position: size / 2,
+-    );
++    text = SpriteComponent(sprite: await Sprite.load('emoji/'+emoji.runes.first.toRadixString(16)+'.png'),size: size*0.72,anchor: Anchor.center,position: size/2);
+     add(text);
+   }
+ 
+diff --git a/lib/e_match_g.dart b/lib/e_match_g.dart
+index 76fe3fa..25bb71d 100644
+--- a/lib/e_match_g.dart
++++ b/lib/e_match_g.dart
+@@ -2,10 +2,13 @@ import 'dart:math';
+ import 'package:flame/components.dart';
+ import 'package:flame/game.dart';
+ import 'package:flutter/foundation.dart';
++import 'package:flutter/material.dart' show Color;
+ 
+ import 'e_card.dart';
+ 
+ class EmojiMatchGame extends FlameGame {
++  @override
++  Color backgroundColor() => const Color(0xFF26113F);
+   final int level;
+   final void Function(int score) onLevelComplete;
+ 
+@@ -60,7 +63,7 @@ class EmojiMatchGame extends FlameGame {
+   }
+ 
+   void onCardTapped(EmojiCard card) async {
+-    if (selected.contains(card) || levelCompleted) return;
++    if (selected.length >= 2 || selected.contains(card) || levelCompleted) return;
+ 
+     card.setSelected(true);
+     selected.add(card);
+diff --git a/lib/g_screen.dart b/lib/g_screen.dart
+index 27d59e6..58def09 100644
+--- a/lib/g_screen.dart
++++ b/lib/g_screen.dart
+@@ -39,7 +39,7 @@ class _GameScreenState extends State<GameScreen> {
+ 
+   @override
+   Widget build(BuildContext context) {
+-    return SafeArea(
++    return Scaffold(backgroundColor: const Color(0xFF26113F), body: SafeArea(
+       child: Stack(
+         children: [
+           GameWidget(game: game),
+@@ -61,9 +61,9 @@ class _GameScreenState extends State<GameScreen> {
+                     ],
+                   ),
+                   child: Text(
+-                    'Level ${widget.level} | Score: $score',
++                    'Level ${widget.level} · Score: $score',
+                     style: const TextStyle(
+-                        color: Colors.white, fontWeight: FontWeight.bold),
++                        fontSize: 16, color: Colors.white, fontWeight: FontWeight.bold, decoration: TextDecoration.none),
+                   ),
+                 );
+               },
+@@ -71,6 +71,6 @@ class _GameScreenState extends State<GameScreen> {
+           ),
+         ],
+       ),
+-    );
++    ));
+   }
+ }

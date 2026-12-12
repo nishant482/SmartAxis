@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+  <defs>
+    <linearGradient id="rib" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#A9B6C8"/>
+      <stop offset="1" stop-color="#7C8AA0"/>
+    </linearGradient>
+    <radialGradient id="disc" cx="0.4" cy="0.35" r="0.75">
+      <stop offset="0" stop-color="#D6DDE7"/>
+      <stop offset="1" stop-color="#8E9BB0"/>
+    </radialGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#C3CCD9"/>
+      <stop offset="1" stop-color="#7A879C"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="80" cy="152" rx="40" ry="5" fill="#000000" opacity="0.1"/>
+  <g opacity="0.7">
+    <path d="M42 6 H76 L88 62 H62 Z" fill="url(#rib)" stroke="#5E6B80" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M118 6 H84 L72 62 H98 Z" fill="url(#rib)" stroke="#5E6B80" stroke-width="3" stroke-linejoin="round"/>
+    <circle cx="80" cy="100" r="46" fill="url(#rim)" stroke="#5E6B80" stroke-width="4"/>
+    <circle cx="80" cy="100" r="35" fill="url(#disc)" stroke="#6E7B90" stroke-width="3"/>
+    <path d="M80 74 L88 91 L106 93 L93 105 L96 123 L80 114 L64 123 L67 105 L54 93 L72 91 Z" fill="#E4E9F0" stroke="#7A879C" stroke-width="2.5" stroke-linejoin="round" opacity="0.8"/>
+  </g>
+</svg>

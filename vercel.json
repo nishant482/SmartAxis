@@ -10,6 +10,74 @@
   },
   "rewrites": [
     {
+      "source": "/play/fruit-merge-drop",
+      "destination": "/play/fruit-merge-drop.html"
+    },
+    {
+      "source": "/play/water-sort",
+      "destination": "/play/water-sort.html"
+    },
+    {
+      "source": "/play/chess",
+      "destination": "/play/chess.html"
+    },
+    {
+      "source": "/play/emoji-match",
+      "destination": "/play/emoji-match.html"
+    },
+    {
+      "source": "/portfolio/fruit-merge-drop",
+      "destination": "/portfolio/fruit-merge-drop.html"
+    },
+    {
+      "source": "/portfolio/gold-shredder",
+      "destination": "/portfolio/gold-shredder.html"
+    },
+    {
+      "source": "/portfolio/color-connect",
+      "destination": "/portfolio/color-connect.html"
+    },
+    {
+      "source": "/portfolio/arrow-blast",
+      "destination": "/portfolio/arrow-blast.html"
+    },
+    {
+      "source": "/portfolio/bus-jam",
+      "destination": "/portfolio/bus-jam.html"
+    },
+    {
+      "source": "/portfolio/chess",
+      "destination": "/portfolio/chess.html"
+    },
+    {
+      "source": "/portfolio/pixel-shoot",
+      "destination": "/portfolio/pixel-shoot.html"
+    },
+    {
+      "source": "/portfolio/dice-roller",
+      "destination": "/portfolio/dice-roller.html"
+    },
+    {
+      "source": "/portfolio/dice-multiplayer",
+      "destination": "/portfolio/dice-multiplayer.html"
+    },
+    {
+      "source": "/portfolio/crazy-eights",
+      "destination": "/portfolio/crazy-eights.html"
+    },
+    {
+      "source": "/portfolio/blockade-board",
+      "destination": "/portfolio/blockade-board.html"
+    },
+    {
+      "source": "/portfolio/block-blast",
+      "destination": "/portfolio/block-blast.html"
+    },
+    {
+      "source": "/portfolio/guess-emoji",
+      "destination": "/portfolio/guess-emoji.html"
+    },
+    {
       "source": "/games",
       "destination": "/games.html"
     },

@@ -9,6 +9,7 @@ import Header from './components/Header'
 import Footer from './components/Footer'
 import GameLibrary from './pages/GameLibrary'
 import PlayGame from './pages/PlayGame'
+import { browserGames } from './data/games'
 import GameSupport from './pages/GameSupport'
 import Home from './pages/Home'
 import DevotionalApp from './pages/DevotionalApp'
@@ -34,7 +35,7 @@ const pages = {
   ...devotionalRoutes,
   '/games': [GameLibrary, 'Our games'],
   '/play': [() => <GameLibrary onlineOnly/>, 'Play online'],
-  '/play/magnet-shift': [PlayGame, 'Play MAGNET SHIFT'],
+  ...Object.fromEntries(browserGames.map(game=>[game.playPath,[()=> <PlayGame game={game}/>, 'Play '+game.title]])),
   '/apps/games': [GameLibrary, 'Android Games'],
   '/': [Home, 'Digital experiences. Real impact.'],
   '/apps': [GameLibrary, 'Our games'],
@@ -91,3 +92,4 @@ import './styles/devotional.css'
 import './styles/gaming.css'
 
 import './styles/portal.css'
+import './styles/dark-portal.css'

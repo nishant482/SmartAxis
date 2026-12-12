@@ -1,13 +1,13 @@
-import { studioGames,androidGames } from '../data/games.js'
+import { studioGames,androidGames,browserGames } from '../data/games.js'
 import { services } from '../data/site.js'
 import { portfolio } from '../data/portfolio.js'
 import { devotionalPages,bhaktiStoreUrl } from '../data/devotional.js'
 
 export const siteUrl = 'https://smartxapp-studio.vercel.app'
 export const pageMetadata = {
-  '/': ['SmartXApp Studio | Playful Puzzles & Online Games', 'Discover puzzle, merge and arcade games by SmartXApp Studio. Play MAGNET SHIFT free in your browser or explore our Android games on Google Play.'],
-  '/games': ['Games | SmartXApp Studio', 'Discover SmartXApp Studio puzzle, merge, arcade and board games. Play MAGNET SHIFT in your browser or open our Android games on Google Play.'],
-  '/play': ['Play Online Games Free | SmartXApp Studio', 'Play MAGNET SHIFT online with no download or account. Explore 30 magnetic physics puzzle levels with keyboard and touch controls.'],
+  '/': ['SmartXApp Studio | Playful Puzzles & Online Games', 'Discover puzzle, merge and arcade games by SmartXApp Studio. Play fruit, chess, water sort and emoji games free in your browser, or explore our Android games on Google Play.'],
+  '/games': ['Games | SmartXApp Studio', 'Discover SmartXApp Studio puzzle, merge, arcade and board games. Play fruit, chess, water sort and emoji puzzles in your browser, or open our Android games on Google Play.'],
+  '/play': ['Play Online Games Free | SmartXApp Studio', 'Play Fruit Drop, Chess, Water Sort, Emoji Match and MAGNET SHIFT online. Free browser games with touch and mouse controls.'],
   '/play/magnet-shift': ['Play MAGNET SHIFT Online - Magnetic Physics Puzzle | SmartXApp Studio', 'Play MAGNET SHIFT free in your browser. Pull and push steel spheres, collect cores and solve 30 levels across three worlds. Keyboard and touch controls.'],
   '/services': ['Web & App Development Services in India | SmartXApp Studio', 'Explore SmartXApp Studio services for businesses in India: websites, mobile apps, UI/UX design, e-commerce, SaaS, custom software and API integrations.'],
   '/solutions': ['Digital Solutions for Your Business | SmartXApp Studio', 'Discover web, mobile and software solutions from SmartXApp Studio, designed around your business workflows, customers and growth plans.'],
@@ -20,10 +20,14 @@ export const pageMetadata = {
   '/privacy': ['Privacy Policy | SmartXApp Studio', 'Read the SmartXApp Studio privacy policy for Google Play apps, games and wallpapers, including data use, advertising, permissions and privacy requests.'],
   '/terms': ['Website & Game Information | SmartXApp Studio', 'Information about using SmartXApp Studio games, browser progress, Google Play links and player support.'],
 }
+for(const game of browserGames)pageMetadata[game.playPath]=[`Play ${game.browserTitle||game.title} Online | SmartXApp Studio`,game.instructions]
 for(const page of devotionalPages)pageMetadata[page.path]=[page.seoTitle,page.description]
 pageMetadata['/apps/games']=['Android Puzzle & Casual Games | SmartXApp Studio','Explore Fruit Drop, block puzzles, emoji games and more Android games from SmartAxis. Open official Google Play links and see clearly marked testing games.']
 for (const service of services) pageMetadata[`/services/${service.slug}`] = [`${service.title} Services in India | SmartXApp Studio`, service.detail]
 for (const project of portfolio.filter(project=>project.id!=='sanatan-bhakti')) pageMetadata[`/portfolio/${project.id}`] = [`${project.displayTitle||project.title} | SmartXApp Studio`,project.summary||project.description]
+pageMetadata['/portfolio/fruit-drop'][0]='Fruit Drop: Juicy Merge Blast | SmartXApp Studio'
+pageMetadata['/portfolio/fruit-merge-drop'][0]='Fruit Drop: Fruit Merge Puzzles | SmartXApp Studio'
+pageMetadata['/portfolio/arrow-blast'][0]='Arrow Puzzle: Arrow Blast | SmartXApp Studio'
 
 export function metadataFor(path) {
   const info = pageMetadata[path]
@@ -48,16 +52,17 @@ export function structuredData(path, metadata) {
     graph.push({'@type':'BreadcrumbList',itemListElement:crumbs.map(([name,url],index)=>({'@type':'ListItem',position:index+1,name,item:siteUrl+url}))})
   }
   if(path==='/apps/games')graph.push({'@type':'ItemList',name:'Android games by SmartXApp Studio',itemListElement:androidGames.filter(app=>app.genre==='Games').map((app,index)=>({'@type':'ListItem',position:index+1,name:app.title,url:app.link}))})
-  if(['/games','/play','/'].includes(path))graph.push({'@type':'ItemList',name:path==='/play'?'Browser games by SmartXApp Studio':'Games and apps by SmartXApp Studio',itemListElement:studioGames.filter(game=>(path!=='/play'||game.online)&&game.releaseStage!=='testing').map((game,index)=>({'@type':'ListItem',position:index+1,name:game.title,url:game.online?siteUrl+'/play/magnet-shift':game.link}))})
+  if(['/games','/play','/'].includes(path))graph.push({'@type':'ItemList',name:path==='/play'?'Browser games by SmartXApp Studio':'Games and apps by SmartXApp Studio',itemListElement:studioGames.filter(game=>(path!=='/play'||game.online)&&game.releaseStage!=='testing').map((game,index)=>({'@type':'ListItem',position:index+1,name:game.title,url:game.online?siteUrl+game.playPath:game.link}))})
   const androidGame=androidGames.find(game=>path==='/portfolio/'+game.id)
   if(androidGame)graph.push({'@type':'SoftwareApplication',name:androidGame.title,operatingSystem:'Android',applicationCategory:androidGame.genre==='Games'?'GameApplication':'LifestyleApplication',url:metadata.canonical,installUrl:androidGame.link,image:siteUrl+androidGame.image,publisher:{'@id':organization['@id']}})
-  if(path==='/play/magnet-shift')graph.push({'@type':'VideoGame',name:'MAGNET SHIFT',url:metadata.canonical,image:siteUrl+'/games/magnet-shift.webp',description:metadata.description,genre:['Physics','Puzzle'],gamePlatform:'Web browser',playMode:'SinglePlayer',isAccessibleForFree:true,publisher:{'@id':organization['@id']}})
+  const browserGame=browserGames.find(game=>game.playPath===path)
+  if(browserGame)graph.push({'@type':'VideoGame',name:browserGame.browserTitle||browserGame.title,url:metadata.canonical,image:siteUrl+(browserGame.featureGraphic||browserGame.image),description:metadata.description,genre:[browserGame.category],gamePlatform:'Web browser',isAccessibleForFree:true,publisher:{'@id':organization['@id']}})
   if(!devotional){
     const project=portfolio.find(project=>path===`/portfolio/${project.id}`)
     const crumbs=[['Home','/']]
     if(service)crumbs.push(['Services','/services'],[service.title,path])
     else if(project)crumbs.push([project.category==='Mobile apps'?'Apps':'Websites',project.category==='Mobile apps'?'/apps':'/websites'],[project.displayTitle||project.title,path])
-    else if(path==='/play/magnet-shift')crumbs.push(['Play online','/play'],['MAGNET SHIFT',path])
+    else if(browserGame)crumbs.push(['Play online','/play'],[browserGame.browserTitle||browserGame.title,path])
     else if(path==='/apps/games')crumbs.push(['Apps','/apps'],['Games',path])
     else if(path!=='/'&&pageMetadata[path])crumbs.push([metadata.title.split(' | ')[0],path])
     if(crumbs.length>1)graph.push({'@type':'BreadcrumbList',itemListElement:crumbs.map(([name,url],index)=>({'@type':'ListItem',position:index+1,name,item:siteUrl+(url==='/'?'':url)}))})
@@ -88,4 +93,4 @@ export function updateMetadata(path, overrides={}) {
 
 // Keep the discovery sitemap focused on the active gaming site. Legacy app
 // and client portfolio URLs remain available for existing external links.
-export const gamingSitemapRoutes=Object.keys(pageMetadata).filter(route=>['/','/games','/play','/play/magnet-shift','/about','/contact','/privacy','/terms'].includes(route)||studioGames.some(game=>route==='/portfolio/'+game.id))
+export const gamingSitemapRoutes=Object.keys(pageMetadata).filter(route=>['/','/games','/play','/play/magnet-shift','/about','/contact','/privacy','/terms'].includes(route)||browserGames.some(game=>route===game.playPath)||studioGames.some(game=>route==='/portfolio/'+game.id))

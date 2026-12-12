@@ -1,0 +1,89 @@
+/* The owner's reference: one feature graphic, then the app logo and title. */
+:root{color-scheme:dark}
+:root,body{background:#101018;color:#f4f3fa}
+.light-site.gaming-site{--game-paper:#101018;--game-ink:#f4f3fa;--game-muted:#a6a3b8;--game-orange:#ac91ff;background:#101018;color:#f4f3fa}
+.gaming-site>main{padding:34px 36px 40px}
+.gaming-site .gaming-container{max-width:1660px}
+.gaming-site h1,.gaming-site h2,.gaming-site h3{color:#f4f3fa}
+.gaming-site p{color:#a6a3b8}
+.gaming-site em{color:#c4acff}
+.gaming-site a:focus-visible,.gaming-site button:focus-visible{outline:2px solid #c9b2ff;outline-offset:4px}
+.portal-header,.portal-sidebar{background:#181820;border-color:#2a2938}
+.portal-topbar{gap:28px;padding-inline:25px}
+.gaming-brand{color:#fbfaff;font-size:20px;letter-spacing:-.6px}
+.gaming-brand-icon{background:#8b5cf6;color:#fff;border-radius:12px}
+.gaming-brand-sub{color:#9c94b2}
+.portal-search{background:#24232f;border-color:#32303f;border-radius:24px;height:43px;max-width:600px}
+.portal-search input{color:#f4f0ff;font-size:13px}.portal-search input::placeholder{color:#9b96ad}
+.portal-search button,.portal-search svg{color:#b6adc9}
+.portal-search:focus-within{border-color:#a187e0;box-shadow:0 0 0 3px #8b5cf620}
+.portal-online-button{background:#a78bfa;color:#171025;font-size:12px;font-weight:800;border-radius:22px}
+.portal-online-button:hover{background:#bea8ff}
+.portal-sidebar>a,.portal-sidebar-main>a,.portal-sidebar-categories>button{color:#b6b2c7;font-size:12px}
+.portal-sidebar svg,.sidebar-play{color:#8d879f}
+.portal-sidebar a:hover,.portal-sidebar button:hover{background:#24212f;color:#ede5ff}
+.portal-sidebar .selected,.portal-sidebar button[aria-pressed=true]{background:#302341;color:#d0b7ff}
+.portal-sidebar .selected svg,.portal-sidebar button[aria-pressed=true] svg{color:#c8aaff}
+.portal-sidebar-label{color:#7e778f}.portal-sidebar small{background:#483060;color:#e6d0ff}
+.portal-sidebar-divider{border-color:#2c2838}.portal-sidebar-bottom,.portal-sidebar-bottom a{color:#898295}
+.portal-menu-toggle span{background:#e4dbf7}.portal-menu-backdrop{background:#000a}
+.portal-page-heading{align-items:center;margin-bottom:32px;gap:24px}
+.portal-eyebrow{display:block;color:#aa8bdf;font-size:9px;font-weight:750;letter-spacing:1.8px;margin-bottom:12px}
+.gaming-site .portal-page-heading h1{font-size:34px;line-height:1.2;letter-spacing:-1.1px;margin-bottom:9px}
+.portal-page-heading p{font-size:12px;color:#9690a7}
+.home-online-link{display:flex;align-items:center;gap:9px;color:#d8c8fc;background:#231c30;border:1px solid #49345e;border-radius:23px;padding:12px 17px;white-space:nowrap;font-size:11px;font-weight:650}
+.home-online-link>span:last-child{font-size:9px;margin-left:6px}.online-dot{width:6px;height:6px;background:#a3e4aa;border-radius:50%;box-shadow:0 0 12px #a3e4aa44}
+.portal-section-heading{margin-bottom:8px}.gaming-site .portal-section-heading h2{font-size:18px;font-weight:650;letter-spacing:-.3px}
+.portal-library-count{color:#b6a8cd;background:#292332;font-size:10px;padding:5px 9px}
+.game-library-tools{padding:10px 0 25px;align-items:flex-start;gap:14px}
+.game-filters{gap:7px}.game-filters button{background:#1a1924;color:#b5afc7;border:1px solid #302c3f;border-radius:20px;font-size:11px;padding:8px 13px;font-weight:550}
+.game-filters button[aria-pressed=true]{background:#d8c3ff;color:#241338;border-color:#d8c3ff;font-weight:750}
+.game-filters button:hover{border-color:#9977c2;color:#f0e2ff}.game-filters button[aria-pressed=true]:hover{color:#241338}
+.portal-result-count{color:#938caa;font-size:10px;padding-top:10px}
+.gaming-site .gaming-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:30px 23px}
+.gaming-site .game-card{display:flex;flex-direction:column;background:transparent;border-radius:0;box-shadow:none;border:0;overflow:visible;transition:transform .2s}
+.gaming-site .game-card:hover{transform:translateY(-4px);box-shadow:none}
+.gaming-site .game-art{aspect-ratio:1024/500;border:1px solid #363044;border-radius:13px;background:#1c1827!important;overflow:hidden;box-shadow:0 5px 14px #0003;transition:border-color .2s,box-shadow .2s}
+.gaming-site .game-card:hover .game-art{border-color:#ab87f0;box-shadow:0 8px 24px #0006}
+.game-art .game-cover,.browser-art .game-cover{inset:0;width:100%;height:100%;object-fit:contain!important;transform:none!important}
+.gaming-site .game-card-copy{display:flex;align-items:flex-start;gap:12px;background:transparent;padding:14px 1px 0;min-height:78px;flex:1}
+.gaming-site .portal-title-logo{width:45px;height:45px;flex:none;border-radius:11px;object-fit:contain;margin:0;box-shadow:0 2px 5px #0004}
+.portal-card-title{min-width:0;flex:1}
+.gaming-site .game-card h3{color:#f0ecf8;font-size:14px;line-height:1.45;font-weight:600;letter-spacing:0;margin:0 0 4px;overflow-wrap:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card-studio{display:block;color:#9b94ab;font-size:11px;line-height:1.4;margin-bottom:5px}
+.game-card-category{font-size:9px;color:#837c95;gap:7px;line-height:1.5}
+.game-card-category small{font-size:9px;color:#9e94b4}.game-card-category small:before{background:#665776}
+.game-card-category small.is-browser{color:#a3dfad}
+.card-play-badge{display:flex;align-items:center;justify-content:center;width:27px;height:27px;border-radius:50%;font-size:8px;background:#302340;color:#d7bdff;margin-top:2px;flex:none}
+.portal-explainer{background:#18151f;border-color:#30263b;padding:22px 24px;justify-content:space-between;gap:24px;margin-top:38px}
+.gaming-site .portal-explainer h2{color:#e7daff;font-size:15px}.portal-explainer p{color:#8e829f;font-size:11px;max-width:800px}
+.portal-explainer>a{color:#ccb0f6;font-size:12px;white-space:nowrap}
+.portal-footer{background:#101018;border-color:#272230;color:#82798f;font-size:10px;padding:22px 36px}.portal-footer a{color:#a89ab8}
+.gaming-site .gaming-button{background:#aa8af3;color:#181021}.gaming-site .gaming-button:hover{background:#c0a2ff}
+.gaming-site .gaming-outline-button{background:#211b2a;border-color:#473255;color:#dfc9ff}
+.gaming-site .gaming-kicker{color:#b499d4}.gaming-site .gaming-kicker i{background:#b994ff}
+.portal-online-notes>div,.gaming-empty,.support-panel,.gaming-site .legal-copy,.arcade-sidebar,.arcade-controls,.arcade-screen{background:#1b1723;border-color:#352b41}
+.portal-online-notes strong{color:#d4c3e8}.portal-online-notes p{color:#9c8eac}
+.arcade-title-note,.player-breadcrumb{color:#9b8caa}.player-breadcrumb a{color:#c5a9ee}
+.portrait-layout .arcade-screen{background:#1b1723}
+.player-toolbar,.player-toolbar a,.player-toolbar button{color:#bba4d1}
+.arcade-stats>div,.arcade-controls dl>div{border-color:#36293f}.arcade-stats dt,.arcade-controls dt{color:#9a86ad}.arcade-stats dd,.arcade-controls dd{color:#dac4ec}
+.arcade-controls summary{color:#dbc6ee}.arcade-controls p,.arcade-sidebar>p,.arcade-bottom p{color:#ad9cbd}
+.arcade-mobile-hint{background:#2b2135;color:#c4aed7}
+.arcade-more{border-color:#32263d}.arcade-more .gaming-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.arcade-more .game-card{padding:0}.arcade-more .game-card .portal-title-logo{width:40px;height:40px;border-radius:9px}
+.support-panel>a{color:#c3a4f2}.support-panel p,.support-faq p,.gaming-page-intro p,.gaming-about-values p{color:#ad9cbd}.support-faq details{border-color:#392d45}.support-faq summary{color:#ddceed}
+.gaming-site .legal-copy,.gaming-site .legal-copy p,.gaming-site .legal-copy li{color:#bfb1ce}.gaming-site .legal-copy a{color:#c3a4f2}.legal-copy strong{color:#e6d7f2}
+.gaming-about-cta{border-color:#392a47}.about-game-art{border-radius:14px;overflow:hidden}.gaming-about-values{border-color:#392a47}
+@media(min-width:1800px){.gaming-site .game-card h3{font-size:17px}.card-studio{font-size:13px}.gaming-site .portal-title-logo{width:55px;height:55px}.game-card-category,.game-card-category small{font-size:11px}}
+@media(max-width:1100px) and (min-width:761px){.gaming-site>main{padding:28px 23px}.gaming-site .gaming-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 16px}.gaming-site .portal-title-logo{width:32px;height:32px}.gaming-site .game-card-copy{gap:8px}.gaming-site .game-card h3{font-size:11px}.card-studio{font-size:9px}.game-card-category{font-size:8px}.game-card-category small{font-size:8px}.card-play-badge{display:none}.home-online-link{font-size:9px;padding:10px 12px}.gaming-site .portal-page-heading h1{font-size:27px}}
+@media(max-width:760px){
+ .gaming-site>main{padding:24px 14px 30px}.portal-sidebar{background:#181820}.portal-topbar{padding-inline:14px;gap:11px}.portal-search{border-radius:20px}.portal-search input{font-size:12px}.portal-online-button{padding:10px 13px;font-size:10px}.gaming-brand{font-size:17px}.gaming-brand-icon{width:32px;height:32px}.gaming-brand-sub{font-size:5px}
+ .portal-page-heading{align-items:flex-start;flex-direction:column;gap:16px;margin-bottom:25px}.portal-eyebrow{font-size:7px;letter-spacing:1.3px;margin-bottom:10px}.gaming-site .portal-page-heading h1{font-size:27px;letter-spacing:-.8px}.portal-page-heading p{font-size:11px}.home-online-link{font-size:10px;padding:9px 13px}.gaming-site .portal-section-heading h2{font-size:16px}.portal-library-count{font-size:9px}
+ .game-library-tools{padding-block:8px 20px;gap:10px}.game-filters{gap:6px}.game-filters button{font-size:9px;padding:7px 10px}.portal-result-count{font-size:8px;padding-top:7px}
+ .gaming-site .gaming-grid,.arcade-more .gaming-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 9px}.gaming-site .game-art{border-radius:8px}.gaming-site .game-card-copy{padding:9px 0 0;gap:6px;min-height:61px}.gaming-site .portal-title-logo,.arcade-more .game-card .portal-title-logo{width:24px;height:24px;border-radius:6px}.gaming-site .game-card h3{font-size:9px;line-height:1.45;font-weight:600;margin-bottom:4px;-webkit-line-clamp:2}.card-studio{font-size:7px;line-height:1.4;margin-bottom:0;color:#9e93b1}.game-card-category{display:none}.card-play-badge{display:none}
+ .portal-explainer{padding:18px 15px;gap:15px;margin-top:27px;align-items:flex-start;flex-direction:column}.gaming-site .portal-explainer h2{font-size:13px}.portal-explainer p{font-size:10px}.portal-explainer>a{font-size:11px}.portal-footer{background:#101018;padding:20px 14px;font-size:8px;gap:13px}.portal-footer nav{gap:13px}.portal-online-notes>div{padding:14px}.portal-online-notes strong{font-size:11px}.portal-online-notes p{font-size:9px}
+ .arcade-title-note{display:none}.portrait-layout .arcade-screen{max-width:430px}.player-toolbar a,.player-toolbar button{font-size:10px}.arcade-controls{padding:20px}.gaming-site .arcade-sidebar h2{font-size:23px}.arcade-more .game-card-copy{min-height:60px}
+}
+@media(max-width:370px){.gaming-site>main{padding-inline:10px}.portal-topbar{padding-inline:10px}.gaming-brand{font-size:15px}.gaming-site .gaming-grid{gap:17px 7px}.gaming-site .portal-title-logo,.arcade-more .game-card .portal-title-logo{width:21px;height:21px;border-radius:5px}.gaming-site .game-card-copy{gap:5px}.gaming-site .game-card h3{font-size:8px}.card-studio{font-size:6px}.gaming-site .portal-page-heading h1{font-size:25px}.portal-online-button{font-size:9px;padding:10px}.game-filters button{font-size:8px;padding:6px 9px}}
+@media(prefers-reduced-motion:reduce){.gaming-site .game-card{transition:none}.gaming-site .game-card:hover{transform:none}}

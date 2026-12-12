@@ -57,3 +57,39 @@
 .gaming-site .game-card h3{font-size:11px}.portal-featured-tile h3{font-size:10px!important}
 @media(max-width:760px){.gaming-site .game-card h3{font-size:10px}.portal-featured-tile h3{font-size:9px!important}.game-card-category{font-size:8px}}
 @media(max-width:370px){.gaming-site .game-card h3{font-size:9px}.portal-featured-tile h3{font-size:8px!important}.game-card-category{font-size:7px}}
+/* One complete landscape feature graphic, with the app logo beside its title. */
+.game-art{aspect-ratio:1024/500;background:#eeeef5!important}
+.game-art .game-cover,.browser-art .game-cover{inset:0;width:100%;height:100%;object-fit:contain!important;object-position:center;transform:none!important}
+.game-card-copy{display:flex;align-items:flex-start;gap:8px;padding:10px 9px;min-height:54px}
+.portal-title-logo{display:block;width:28px;height:28px;object-fit:contain;border-radius:7px;flex:none}
+.portal-card-title{min-width:0;flex:1}
+.game-card-category{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.game-card-category small{font-size:7px;font-weight:450;color:#a19bb2;display:inline-flex;align-items:center;gap:5px}
+.game-card-category small:before{content:'';width:2px;height:2px;border-radius:50%;background:#c8c2d2}
+.game-card-category small.is-browser{color:#79a28b}
+.portal-featured-tile .game-card-copy{display:flex;min-height:44px;gap:6px;padding:8px}
+.portal-featured-tile .portal-title-logo{width:23px;height:23px;border-radius:6px}
+.portal-featured-tile .game-art{aspect-ratio:auto}
+@media(max-width:760px){
+ .game-art{aspect-ratio:1024/500}
+ .game-art .game-cover,.browser-art .game-cover{inset:0;width:100%;height:100%;object-fit:contain!important;transform:none!important}
+ .game-card-copy{display:flex;gap:6px;padding:8px 6px;min-height:54px}
+ .portal-title-logo{width:22px;height:22px;border-radius:5px;margin-top:1px}
+ .gaming-site .game-card h3{font-size:9px;line-height:1.45;margin-bottom:4px}
+ .game-card-category{font-size:7px;gap:4px}
+ .game-card-category small{display:none}
+ .portal-featured-tile .game-card-copy{display:flex;min-height:43px;padding:7px 5px;gap:5px}
+ .portal-featured-tile .portal-title-logo{width:19px;height:19px;border-radius:5px}
+ .portal-featured-tile h3{font-size:8px!important}
+}
+@media(max-width:370px){.portal-title-logo{width:19px;height:19px}.game-card-copy{gap:5px;padding:7px 5px}.gaming-site .game-card h3{font-size:8px}.portal-featured-tile .portal-title-logo{width:17px;height:17px}.portal-featured-tile h3{font-size:7.5px!important}}
+.portrait-layout{grid-template-columns:minmax(0,480px) minmax(220px,340px);justify-content:center;gap:32px}
+.portrait-player{aspect-ratio:9/16;height:auto;max-height:780px;width:100%;background:#f6f3ff}
+.portrait-player iframe{background:#f6f3ff}
+.portrait-layout .arcade-screen{background:#fff}
+.player-store-link{display:flex;justify-content:center;margin-top:20px;font-size:12px}
+.arcade-more .gaming-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.arcade-more .game-card{display:block;padding:0;overflow:hidden}
+.arcade-more .game-card img{width:100%;height:100%;border-radius:0}
+.arcade-more .game-card .portal-title-logo{width:28px;height:28px;object-fit:contain;border-radius:7px}
+@media(max-width:760px){.portrait-layout{grid-template-columns:1fr;gap:22px}.portrait-player{aspect-ratio:9/16;height:auto;max-height:none}.portrait-layout .arcade-screen{max-width:430px;width:100%;margin-inline:auto}.arcade-more .gaming-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.arcade-more .game-card .portal-title-logo{width:22px;height:22px}.gaming-site .arcade-title h1{font-size:27px;line-height:1.2}}

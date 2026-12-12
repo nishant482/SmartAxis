@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+  <defs>
+    <linearGradient id="box" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FF8FC8"/>
+      <stop offset="1" stop-color="#9B3FD9"/>
+    </linearGradient>
+    <linearGradient id="lid" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFB0DA"/>
+      <stop offset="1" stop-color="#C055E0"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#E89A12"/>
+      <stop offset="0.45" stop-color="#FFE58A"/>
+      <stop offset="1" stop-color="#D9860C"/>
+    </linearGradient>
+    <linearGradient id="goldV" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFE58A"/>
+      <stop offset="1" stop-color="#E0900E"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="80" cy="148" rx="54" ry="7" fill="#000000" opacity="0.15"/>
+  <rect x="28" y="70" width="104" height="74" rx="10" fill="url(#box)" stroke="#6E2399" stroke-width="4"/>
+  <rect x="22" y="54" width="116" height="26" rx="9" fill="url(#lid)" stroke="#6E2399" stroke-width="4"/>
+  <rect x="70" y="54" width="20" height="90" fill="url(#gold)" stroke="#A86206" stroke-width="2"/>
+  <path d="M80 54 C70 30 40 22 38 38 C36 52 62 54 80 54 Z" fill="url(#goldV)" stroke="#A86206" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M80 54 C90 30 120 22 122 38 C124 52 98 54 80 54 Z" fill="url(#goldV)" stroke="#A86206" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M50 38 C56 42 66 46 74 50" fill="none" stroke="#C47A0B" stroke-width="3" stroke-linecap="round" opacity="0.6"/>
+  <circle cx="80" cy="52" r="9" fill="url(#goldV)" stroke="#A86206" stroke-width="3"/>
+  <rect x="34" y="84" width="8" height="40" rx="4" fill="#FFFFFF" opacity="0.35"/>
+  <rect x="28" y="58" width="36" height="6" rx="3" fill="#FFFFFF" opacity="0.4"/>
+  <path d="M132 20 L135 28 L143 31 L135 34 L132 42 L129 34 L121 31 L129 28 Z" fill="#FFF6C8"/>
+  <path d="M24 26 L26 31 L31 33 L26 35 L24 40 L22 35 L17 33 L22 31 Z" fill="#FFF6C8"/>
+</svg>

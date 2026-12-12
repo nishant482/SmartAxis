@@ -1,0 +1,291 @@
+diff --git a/pubspec.yaml b/pubspec.yaml
+index 4f5a164..923c5cb 100644
+--- a/pubspec.yaml
++++ b/pubspec.yaml
+@@ -16,7 +16,6 @@ dependencies:
+   hive_ce_flutter: ^2.3.4
+   flutter_svg: ^2.2.1
+   audioplayers: ^6.5.1
+-  google_mobile_ads: ^5.1.0
+ 
+ dev_dependencies:
+   flutter_test:
+diff --git a/lib/ads/ads_manager.dart b/lib/ads/ads_manager.dart
+index 962f0e1..0d83d0f 100644
+--- a/lib/ads/ads_manager.dart
++++ b/lib/ads/ads_manager.dart
+@@ -1,187 +1 @@
+-import 'dart:async';
+-
+-import 'package:flutter/foundation.dart';
+-import 'package:google_mobile_ads/google_mobile_ads.dart';
+-
+-import '../services/audio_service.dart';
+-import '../services/monetization_service.dart';
+-import 'ad_helper.dart';
+-
+-class AdManager implements MonetizationService {
+-  final AudioService audio;
+-
+-  AdManager(this.audio);
+-
+-  final ValueNotifier<bool> _rewardedReady = ValueNotifier(false);
+-
+-  RewardedAd? _rewarded;
+-  InterstitialAd? _interstitial;
+-
+-  bool _loadingRewarded = false;
+-  bool _loadingInterstitial = false;
+-  bool _showing = false;
+-
+-  int _rewardedRetries = 0;
+-  int _interstitialRetries = 0;
+-
+-  @override
+-  ValueListenable<bool> get rewardedReady => _rewardedReady;
+-
+-  Future<void> init() async {
+-    try {
+-      await MobileAds.instance.initialize();
+-
+-      _loadRewarded();
+-      _loadInterstitial();
+-    } catch (e) {
+-      debugPrint('Ads unavailable: $e');
+-    }
+-  }
+-
+-  void _loadRewarded() {
+-    if (_loadingRewarded || _rewarded != null) return;
+-
+-    _loadingRewarded = true;
+-
+-    RewardedAd.load(
+-      adUnitId: AdHelper.rewardedAdUnitId,
+-      request: const AdRequest(),
+-      rewardedAdLoadCallback: RewardedAdLoadCallback(
+-        onAdLoaded: (ad) {
+-          _loadingRewarded = false;
+-          _rewardedRetries = 0;
+-          _rewarded = ad;
+-          _rewardedReady.value = true;
+-        },
+-        onAdFailedToLoad: (err) {
+-          _loadingRewarded = false;
+-          _retry(() => _loadRewarded(), ++_rewardedRetries);
+-        },
+-      ),
+-    );
+-  }
+-
+-  void _loadInterstitial() {
+-    if (_loadingInterstitial || _interstitial != null) return;
+-
+-    _loadingInterstitial = true;
+-
+-    InterstitialAd.load(
+-      adUnitId: AdHelper.interstitialAdUnitId,
+-      request: const AdRequest(),
+-      adLoadCallback: InterstitialAdLoadCallback(
+-        onAdLoaded: (ad) {
+-          _loadingInterstitial = false;
+-          _interstitialRetries = 0;
+-          _interstitial = ad;
+-        },
+-        onAdFailedToLoad: (err) {
+-          _loadingInterstitial = false;
+-          _retry(() => _loadInterstitial(), ++_interstitialRetries);
+-        },
+-      ),
+-    );
+-  }
+-
+-  void _retry(void Function() load, int attempt) {
+-    final seconds = (15 * attempt).clamp(15, 300);
+-    Timer(Duration(seconds: seconds), load);
+-  }
+-
+-  @override
+-  Future<bool> showRewarded() {
+-    final ad = _rewarded;
+-
+-    if (ad == null || _showing) {
+-      return Future.value(false);
+-    }
+-
+-    _rewarded = null;
+-    _rewardedReady.value = false;
+-    _showing = true;
+-
+-    final done = Completer<bool>();
+-    var earned = false;
+-
+-    audio.onAppPaused();
+-
+-    ad.fullScreenContentCallback = FullScreenContentCallback(
+-      onAdDismissedFullScreenContent: (ad) {
+-        ad.dispose();
+-        _afterShow();
+-
+-        if (!done.isCompleted) {
+-          done.complete(earned);
+-        }
+-
+-        _loadRewarded();
+-      },
+-      onAdFailedToShowFullScreenContent: (ad, err) {
+-        ad.dispose();
+-        _afterShow();
+-
+-        if (!done.isCompleted) {
+-          done.complete(false);
+-        }
+-
+-        _loadRewarded();
+-      },
+-    );
+-
+-    ad.show(
+-      onUserEarnedReward: (_, _) {
+-        earned = true;
+-      },
+-    );
+-
+-    return done.future;
+-  }
+-
+-  @override
+-  Future<void> showThemesInterstitialIfDue() {
+-    final ad = _interstitial;
+-
+-    if (ad == null || _showing) {
+-      return Future.value();
+-    }
+-
+-    _interstitial = null;
+-    _showing = true;
+-
+-    final done = Completer<void>();
+-
+-    audio.onAppPaused();
+-
+-    ad.fullScreenContentCallback = FullScreenContentCallback(
+-      onAdDismissedFullScreenContent: (ad) {
+-        ad.dispose();
+-        _afterShow();
+-
+-        if (!done.isCompleted) {
+-          done.complete();
+-        }
+-
+-        _loadInterstitial();
+-      },
+-      onAdFailedToShowFullScreenContent: (ad, err) {
+-        ad.dispose();
+-        _afterShow();
+-
+-        if (!done.isCompleted) {
+-          done.complete();
+-        }
+-
+-        _loadInterstitial();
+-      },
+-    );
+-
+-    ad.show();
+-
+-    return done.future;
+-  }
+-
+-  void _afterShow() {
+-    _showing = false;
+-    audio.onAppResumed();
+-  }
+-}
+\ No newline at end of file
++import '../services/audio_service.dart'; import '../services/monetization_service.dart'; class AdManager extends NoAdsMonetization {AdManager(AudioService audio); Future<void> init() async{}}
+\ No newline at end of file
+diff --git a/lib/app/bootstrap.dart b/lib/app/bootstrap.dart
+index a629d32..578cea2 100644
+--- a/lib/app/bootstrap.dart
++++ b/lib/app/bootstrap.dart
+@@ -32,7 +32,8 @@ class AppBootstrap extends Notifier<AppServices?> {
+     final prefs = await SharedPreferences.getInstance();
+ 
+     final audio = GameAudio();
+-    await audio.init();
++    // Browser audio permissions must not block reaching the game menu.
++    unawaited(audio.init().timeout(const Duration(seconds: 4), onTimeout: () {}));
+ 
+     final ads = AdManager(audio);
+     // Ads need the network; never let a slow or offline connection hold the
+diff --git a/lib/app/theme/app_theme.dart b/lib/app/theme/app_theme.dart
+index ef43fd5..7e5781a 100644
+--- a/lib/app/theme/app_theme.dart
++++ b/lib/app/theme/app_theme.dart
+@@ -82,7 +82,7 @@ ThemeData buildAppTheme() {
+     ),
+     pageTransitionsTheme: const PageTransitionsTheme(builders: {
+       TargetPlatform.android: FadeForwardsPageTransitionsBuilder(),
+-      TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
++      TargetPlatform.iOS: FadeForwardsPageTransitionsBuilder(),
+     }),
+     splashFactory: NoSplash.splashFactory,
+     snackBarTheme: const SnackBarThemeData(
+diff --git a/lib/features/gameplay/providers/game_controller.dart b/lib/features/gameplay/providers/game_controller.dart
+index 77fa1dc..21cdbbf 100644
+--- a/lib/features/gameplay/providers/game_controller.dart
++++ b/lib/features/gameplay/providers/game_controller.dart
+@@ -2,6 +2,7 @@ import 'dart:isolate';
+ import 'dart:math';
+ 
+ import 'package:flutter_riverpod/flutter_riverpod.dart';
++import 'package:flutter/foundation.dart' show kIsWeb;
+ 
+ import '../../../app/providers.dart';
+ import '../../../core/storage/profile.dart';
+@@ -10,6 +11,8 @@ import '../../../services/reward_service.dart';
+ import '../logic/solver.dart';
+ import '../models/board.dart';
+ 
++Future<T> runGameTask<T>(T Function() task) => kIsWeb ? Future<T>(task) : Isolate.run(task);
++
+ enum GameMode { level, daily }
+ 
+ /// A pour that just happened, for the board to animate.
+@@ -171,7 +174,7 @@ class GameController extends Notifier<GameSession?> {
+         return;
+       }
+     }
+-    final g = await Isolate.run(() => LevelGenerator.generateLevel(level));
++    final g = await runGameTask(() => LevelGenerator.generateLevel(level));
+     state = GameSession(
+         mode: GameMode.level, level: level, initial: g.board, board: g.board, par: g.par);
+     _persist();
+@@ -188,7 +191,7 @@ class GameController extends Notifier<GameSession?> {
+         return;
+       }
+     }
+-    final g = await Isolate.run(() => LevelGenerator.generateDaily(date));
++    final g = await runGameTask(() => LevelGenerator.generateDaily(date));
+     state = GameSession(
+       mode: GameMode.daily,
+       level: 0,
+@@ -326,7 +329,7 @@ class GameController extends Notifier<GameSession?> {
+     }
+     state = s.copyWith(busy: true, selected: null);
+     final board = s.board;
+-    final move = await Isolate.run(() => Solver.hint(board, maxNodes: 120000));
++    final move = await runGameTask(() => Solver.hint(board, maxNodes: 120000));
+     final cur = state;
+     if (cur == null) return PowerUpResult.failed;
+     if (move == null) {
+@@ -355,7 +358,7 @@ class GameController extends Notifier<GameSession?> {
+     state = s.copyWith(busy: true, selected: null);
+     final board = s.board;
+     final seed = _rng.nextInt(1 << 30);
+-    final next = await Isolate.run(() => LevelGenerator.shuffle(board, Random(seed)));
++    final next = await runGameTask(() => LevelGenerator.shuffle(board, Random(seed)));
+     final cur = state;
+     if (cur == null) return PowerUpResult.failed;
+     if (next == null) {

@@ -1,0 +1,426 @@
+diff --git a/pubspec.yaml b/pubspec.yaml
+index f24e39f..703aad3 100644
+--- a/pubspec.yaml
++++ b/pubspec.yaml
+@@ -36,13 +36,8 @@ dependencies:
+   share_plus: ^13.3.1
+   audioplayers: ^6.5.1
+   in_app_review: ^2.0.12
+-  flutter_local_notifications: ^22.0.1
+-  timezone: ^0.11.1
+-  app_settings: ^5.1.1
+-  flutter_timezone: ^4.1.1
+   hive_flutter: ^1.1.0
+   # google_mobile_ads: ^9.1.0
+-  in_app_purchase: ^3.3.1
+   provider: ^6.1.5+1
+   # gma_mediation_unity: ^1.11.0
+   connectivity_plus: ^7.0.0
+diff --git a/lib/services/NotificationPermissionService.dart b/lib/services/NotificationPermissionService.dart
+index 92f177a..b0d9965 100644
+--- a/lib/services/NotificationPermissionService.dart
++++ b/lib/services/NotificationPermissionService.dart
+@@ -1,105 +1,3 @@
+-import 'dart:io';
+-
+-import 'package:app_settings/app_settings.dart';
+-import '/services/notification_service.dart';
+ import 'package:flutter/material.dart';
+-import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+-
+-class NotificationPermissionService {
+-  NotificationPermissionService._();
+-
+-  static final instance = NotificationPermissionService._();
+-
+-  final FlutterLocalNotificationsPlugin _plugin =
+-      FlutterLocalNotificationsPlugin();
+-
+-  AndroidFlutterLocalNotificationsPlugin? get _android =>
+-      _plugin.resolvePlatformSpecificImplementation<
+-          AndroidFlutterLocalNotificationsPlugin>();
+-
+-  Future<bool> isGranted() async {
+-    return await _android?.areNotificationsEnabled() ?? false;
+-  }
+-
+-  Future<bool> requestPermission() async {
+-    await _android?.requestNotificationsPermission();
+-
+-    await Future.delayed(const Duration(milliseconds: 400));
+-
+-    return isGranted();
+-  }
+-}
+-
+-class NotificationPermissionProvider extends ChangeNotifier {
+-  NotificationPermissionProvider();
+-
+-  final FlutterLocalNotificationsPlugin _plugin =
+-      FlutterLocalNotificationsPlugin();
+-
+-  AndroidFlutterLocalNotificationsPlugin? get _android =>
+-      _plugin.resolvePlatformSpecificImplementation<
+-          AndroidFlutterLocalNotificationsPlugin>();
+-
+-  bool _enabled = true;
+-  bool _loading = false;
+-
+-  bool get enabled => _enabled;
+-  bool get loading => _loading;
+-
+-  /// Number of times user tapped "Enable Notifications"
+-  int _requestCount = 0;
+-
+-  /// Returns notification permission status
+-  Future<bool> _isNotificationEnabled() async {
+-    return (await _android?.areNotificationsEnabled()) ?? false;
+-  }
+-
+-  /// Load current permission status
+-  Future<void> load() async {
+-    _enabled = await _isNotificationEnabled();
+-    notifyListeners();
+-  }
+-
+-  /// Ask for notification permission
+- Future<void> requestPermission(BuildContext context) async {
+-  _loading = true;
+-  notifyListeners();
+-
+-  bool enabled = await _isNotificationEnabled();
+-
+-  if (!enabled) {
+-    await _android?.requestNotificationsPermission();
+-
+-    await Future.delayed(const Duration(milliseconds: 500));
+-
+-    enabled = await _isNotificationEnabled();
+-
+-    // Android didn't grant permission
+-    if (!enabled) {
+-      AppSettings.openAppSettings(
+-        type: AppSettingsType.notification,
+-      );
+-    }
+-  }
+-
+-  _enabled = enabled;
+-
+-  if (_enabled) {
+-    await NotificationService.instance.scheduleDailyNotifications();
+-  }
+-
+-  _loading = false;
+-  notifyListeners();
+-}
+-  /// Refresh permission after returning from Settings
+-  Future<void> refresh() async {
+-    _enabled = await _isNotificationEnabled();
+-
+-    if (_enabled) {
+-      await NotificationService.instance.scheduleDailyNotifications();
+-    }
+-
+-    notifyListeners();
+-  }
+-
+-}
+\ No newline at end of file
++class NotificationPermissionService { static final instance=NotificationPermissionService(); Future<bool> isGranted() async=>false; Future<bool> requestPermission() async=>false; }
++class NotificationPermissionProvider extends ChangeNotifier {bool get enabled=>false; bool get loading=>false; Future<void> load() async{} Future<void> refresh() async{} Future<void> requestPermission(BuildContext context) async {ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Notifications are available in the Android app.')));} }
+diff --git a/lib/services/notification_service.dart b/lib/services/notification_service.dart
+index ce63d51..ce2a277 100644
+--- a/lib/services/notification_service.dart
++++ b/lib/services/notification_service.dart
+@@ -1,288 +1 @@
+-import 'dart:math';
+-
+-import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+-import 'package:flutter_timezone/flutter_timezone.dart';
+-import 'package:timezone/data/latest.dart' as tz;
+-import 'package:timezone/timezone.dart' as tz;
+-
+-class NotificationService {
+-  NotificationService._();
+-
+-  static final NotificationService instance = NotificationService._();
+-
+-  final FlutterLocalNotificationsPlugin _plugin =
+-      FlutterLocalNotificationsPlugin();
+-
+-  final Random _random = Random();
+-
+-  static const int _morningNotificationId = 1;
+-  static const int _afternoonNotificationId = 2;
+-  static const int _eveningNotificationId = 3;
+-
+-  // ============================================================
+-  // 🌅 MORNING MESSAGES (8:00 AM) — start the day with a match
+-  // ============================================================
+-  final List<Map<String, String>> morningMessages = [
+-    {
+-      "title": "♟️ Good morning, grandmaster",
+-      "body": "A fresh board is waiting. Play one quick match with the AI.",
+-    },
+-    {
+-      "title": "🎯 Sharpen your opening",
+-      "body": "Win a match before breakfast and start your day on a high.",
+-    },
+-    {
+-      "title": "🧠 Morning brain workout",
+-      "body": "Chess keeps your mind sharp. Pick a difficulty and play.",
+-    },
+-    {
+-      "title": "♟️ Your daily chess is ready",
+-      "body": "Challenge the AI, choose a level, and improve your game.",
+-    },
+-    {
+-      "title": "🔥 Keep your streak alive",
+-      "body": "One match a day keeps the tactics sharp. Jump in!",
+-    },
+-    {
+-      "title": "✨ New day, new strategy",
+-      "body": "Try a harder level today. How far can your skills take you?",
+-    },
+-    {
+-      "title": "🥇 Morning challenge",
+-      "body": "Beat the AI today and boost your win count. The board awaits.",
+-    },
+-    {
+-      "title": "♟️ Rise and play",
+-      "body": "A quick game of chess is a perfect warm-up for the day.",
+-    },
+-    {
+-      "title": "🪙 Play a match, learn a tactic",
+-      "body": "Every game teaches something new. Take the board.",
+-    },
+-    {
+-      "title": "🎮 Quick morning match",
+-      "body": "Play vs computer and sharpen your endgame. Start now!",
+-    },
+-  ];
+-
+-  // ============================================================
+-  // ☀️ AFTERNOON MESSAGES (1:30 PM) — a midday mental break
+-  // ============================================================
+-  final List<Map<String, String>> afternoonMessages = [
+-    {
+-      "title": "♟️ Midday chess break",
+-      "body": "Reset your focus — one match against the AI does the trick.",
+-    },
+-    {
+-      "title": "🎯 Stuck in a rut?",
+-      "body": "Play a quick game and clear your head. The board is ready.",
+-    },
+-    {
+-      "title": "🧠 Tactics time",
+-      "body": "Sharpen your strategy with a match right now.",
+-    },
+-    {
+-      "title": "🔥 Beat your best level",
+-      "body": "Try the hardest difficulty and see if you can win.",
+-    },
+-    {
+-      "title": "♟️ Lunch break match",
+-      "body": "60 seconds is all you need to feel sharper. Play now.",
+-    },
+-    {
+-      "title": "🥇 Climb the levels",
+-      "body": "Every game makes you stronger. Take on the AI today.",
+-    },
+-    {
+-      "title": "✨ New strategy unlocked?",
+-      "body": "Test it against the computer and see what happens.",
+-    },
+-    {
+-      "title": "🧩 One puzzle-like match",
+-      "body": "Think a few moves ahead — the AI won't go easy.",
+-    },
+-    {
+-      "title": "🪙 Play now, improve later",
+-      "body": "A quick match today builds better habits tomorrow.",
+-    },
+-    {
+-      "title": "♟️ You vs the AI",
+-      "body": "Choose your level, make your move, and have fun.",
+-    },
+-  ];
+-
+-  // ============================================================
+-  // 🌙 EVENING MESSAGES (9:00 PM) — unwind with a game
+-  // ============================================================
+-  final List<Map<String, String>> eveningMessages = [
+-    {
+-      "title": "🌙 Evening chess session",
+-      "body": "One calm match before bed? The board is waiting.",
+-    },
+-    {
+-      "title": "⚡ Beat today's best",
+-      "body": "You still have time to win one more game. Go for it!",
+-    },
+-    {
+-      "title": "♟️ Relax and play",
+-      "body": "A quiet game of chess is a perfect way to end the day.",
+-    },
+-    {
+-      "title": "🧠 End-of-day focus",
+-      "body": "A short match keeps your mind sharp. Tap in.",
+-    },
+-    {
+-      "title": "🥇 Final challenge of the day",
+-      "body": "Win one more match and finish on a strong note.",
+-    },
+-    {
+-      "title": "✨ Tomorrow's goals",
+-      "body": "Play tonight, set a new target for tomorrow. The AI is ready.",
+-    },
+-    {
+-      "title": "🌙 Sweet dreams, grandmaster",
+-      "body": "One last match to end the day sharp and clear.",
+-    },
+-    {
+-      "title": "♟️ Ready for one last game?",
+-      "body": "The board never sleeps — neither do the best players.",
+-    },
+-    {
+-      "title": "🪙 Every match counts",
+-      "body": "Play one game tonight and finish your day stronger.",
+-    },
+-    {
+-      "title": "🎯 One clean victory",
+-      "body": "Win a final match before bed. You've earned it.",
+-    },
+-  ];
+-
+-  // ============================================================
+-  // INIT
+-  // ============================================================
+-  Future<void> init() async {
+-    tz.initializeTimeZones();
+-    final timezone = await FlutterTimezone.getLocalTimezone();
+-    tz.setLocalLocation(tz.getLocation(timezone));
+-
+-    const androidInit = AndroidInitializationSettings('@mipmap/launcher_icon');
+-    const initializationSettings = InitializationSettings(android: androidInit);
+-
+-    await _plugin.initialize(settings: initializationSettings);
+-
+-    final androidImpl = _plugin
+-        .resolvePlatformSpecificImplementation<
+-          AndroidFlutterLocalNotificationsPlugin
+-        >();
+-
+-    await androidImpl?.requestNotificationsPermission();
+-  }
+-
+-  // ============================================================
+-  // SCHEDULE DAILY
+-  // ============================================================
+-  Future<void> scheduleDailyNotifications() async {
+-    await _plugin.cancelAll();
+-
+-    final morningMessage = _getRandomMessage(morningMessages);
+-    final afternoonMessage = _getRandomMessage(afternoonMessages);
+-    final eveningMessage = _getRandomMessage(eveningMessages);
+-
+-    // 🌅 Morning — 8:00 AM
+-    await _plugin.zonedSchedule(
+-      id: _morningNotificationId,
+-      title: morningMessage['title']!,
+-      body: morningMessage['body']!,
+-      scheduledDate: _nextInstanceOf(hour: 8, minute: 0),
+-      notificationDetails: _notificationDetails(),
+-      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+-      matchDateTimeComponents: DateTimeComponents.time,
+-    );
+-
+-    // ☀️ Afternoon — 1:30 PM
+-    await _plugin.zonedSchedule(
+-      id: _afternoonNotificationId,
+-      title: afternoonMessage['title']!,
+-      body: afternoonMessage['body']!,
+-      scheduledDate: _nextInstanceOf(hour: 13, minute: 30),
+-      notificationDetails: _notificationDetails(),
+-      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+-      matchDateTimeComponents: DateTimeComponents.time,
+-    );
+-
+-    // 🌙 Evening — 9:00 PM
+-    await _plugin.zonedSchedule(
+-      id: _eveningNotificationId,
+-      title: eveningMessage['title']!,
+-      body: eveningMessage['body']!,
+-      scheduledDate: _nextInstanceOf(hour: 21, minute: 0),
+-      notificationDetails: _notificationDetails(),
+-      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+-      matchDateTimeComponents: DateTimeComponents.time,
+-    );
+-  }
+-
+-  Map<String, String> _getRandomMessage(List<Map<String, String>> messages) {
+-    return messages[_random.nextInt(messages.length)];
+-  }
+-
+-  Future<void> cancelDailyNotifications() async {
+-    await _plugin.cancel(id: _morningNotificationId);
+-    await _plugin.cancel(id: _afternoonNotificationId);
+-    await _plugin.cancel(id: _eveningNotificationId);
+-  }
+-
+-  Future<List<PendingNotificationRequest>> pendingNotifications() {
+-    return _plugin.pendingNotificationRequests();
+-  }
+-
+-  /// Whether notifications are currently allowed on the device.
+-  Future<bool> areEnabled() async {
+-    final androidImpl = _plugin
+-        .resolvePlatformSpecificImplementation<
+-          AndroidFlutterLocalNotificationsPlugin
+-        >();
+-    return await androidImpl?.areNotificationsEnabled() ?? false;
+-  }
+-
+-  /// Request notification permission (used by the settings sheet card).
+-  Future<bool> requestPermission() async {
+-    final androidImpl = _plugin
+-        .resolvePlatformSpecificImplementation<
+-          AndroidFlutterLocalNotificationsPlugin
+-        >();
+-    return await androidImpl?.requestNotificationsPermission() ?? false;
+-  }
+-
+-  NotificationDetails _notificationDetails() {
+-    return const NotificationDetails(
+-      android: AndroidNotificationDetails(
+-        'daily_channel',
+-        'Chess Reminders',
+-        channelDescription:
+-            'Daily reminders to play chess against the AI, improve your skills, and beat your best match',
+-        importance: Importance.max,
+-        priority: Priority.high,
+-      ),
+-    );
+-  }
+-
+-  tz.TZDateTime _nextInstanceOf({required int hour, required int minute}) {
+-    final now = tz.TZDateTime.now(tz.local);
+-
+-    var scheduled = tz.TZDateTime(
+-      tz.local,
+-      now.year,
+-      now.month,
+-      now.day,
+-      hour,
+-      minute,
+-    );
+-
+-    if (scheduled.isBefore(now)) {
+-      scheduled = scheduled.add(const Duration(days: 1));
+-    }
+-
+-    return scheduled;
+-  }
+-}
++class NotificationService {static final instance=NotificationService(); Future<void> init() async{} Future<void> scheduleDailyNotifications() async{} Future<void> cancelDailyNotifications() async{} Future<List<dynamic>> pendingNotifications() async=>[]; Future<bool> areEnabled() async=>false; Future<bool> requestPermission() async=>false;}
+\ No newline at end of file

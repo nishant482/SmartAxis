@@ -9,19 +9,29 @@ page.on('pageerror',error=>errors.push(error.message))
 try{
  for(const width of [1440,768,390,320]){
   await page.setViewportSize({width,height:900})
-  for(const route of ['/','/games','/play','/play/magnet-shift','/about','/contact']){
-   await page.goto(base+route)
+  for(const route of ['/','/games','/play','/play/magnet-shift','/play/chess','/play/water-sort','/play/fruit-merge-drop','/play/emoji-match','/about','/contact','/privacy']){
+   await page.goto(base+route,{waitUntil:'domcontentloaded'})
    await page.locator('h1').waitFor()
    assert.equal(await page.locator('h1').count(),1,route)
+   assert.equal(await page.locator('.gaming-site').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(16, 16, 24)','dark theme on '+route)
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,route+' overflow at '+width)
    assert.equal(await page.locator('header.gaming-header a[href="/websites"]').count(),0)
+   const cardLayoutErrors=await page.locator('.game-card').evaluateAll(cards=>cards.flatMap(card=>{
+    const logo=card.querySelector('.portal-title-logo'),title=card.querySelector('h3')
+    const errors=[]
+    if(card.querySelectorAll('.game-art img').length!==1)errors.push('thumbnail must have one image')
+    if(!logo||!title||!logo.closest('.game-card-copy'))errors.push('logo missing beside title')
+    else if(logo.getBoundingClientRect().right>title.getBoundingClientRect().left+1)errors.push('logo is not left of title')
+    return errors
+   }))
+   assert.deepEqual(cardLayoutErrors,[],route+' card layout at '+width)
    for(const image of await page.locator('.game-art .game-cover').all()){
     assert.equal(await image.evaluate(el=>getComputedStyle(el).objectFit),'contain','complete artwork at '+width)
     assert.equal(await image.evaluate(el=>getComputedStyle(el).transform),'none','no zoom crop at '+width)
    }
 
   }
-  await page.goto(base+'/games')
+  await page.goto(base+'/games',{waitUntil:'domcontentloaded'})
   assert.equal(await page.locator('.game-card').count(),studioGames.length)
   await page.getByRole('button',{name:'Physics',exact:true}).click()
   assert.equal(await page.locator('.game-card').count(),1)
@@ -40,20 +50,20 @@ try{
   }
  }
  await page.setViewportSize({width:1440,height:1000})
- await page.goto(base+'/')
+ await page.goto(base+'/',{waitUntil:'domcontentloaded'})
  await page.getByRole('searchbox',{name:'Search games'}).fill('Hungry')
  assert.equal(await page.locator('.portal-featured').count(),0,'search hides unrelated featured games')
  assert.equal(await page.locator('.game-card').count(),1)
  await page.getByRole('searchbox',{name:'Search games'}).fill('')
  await page.getByRole('button',{name:'Browse Action games',exact:true}).click()
- assert.equal(await page.locator('.game-card').count(),3,'sidebar and collection share category state')
+ assert.equal(await page.locator('.game-card').count(),studioGames.filter(game=>game.category==='Action').length,'sidebar and collection share category state')
  await page.getByRole('link',{name:'Player support',exact:true}).click()
  await page.getByRole('searchbox',{name:'Search games'}).fill('water')
  await page.getByRole('searchbox',{name:'Search games'}).press('Enter')
  await page.waitForURL('**/games')
  assert.equal(await page.locator('.game-card').count(),1,'header search works from support and resets the old category')
  await page.setViewportSize({width:1440,height:1000})
- await page.goto(base+'/play/magnet-shift')
+ await page.goto(base+'/play/magnet-shift',{waitUntil:'domcontentloaded'})
  assert.equal(await page.locator('iframe').count(),0,'game files load only after player chooses to play')
  await page.getByRole('button',{name:'Play MAGNET SHIFT',exact:true}).click()
  const game=page.frameLocator('iframe')
@@ -70,5 +80,5 @@ try{
  await page.getByRole('button',{name:'Close game',exact:true}).click()
  assert.equal(await page.locator('iframe').count(),0,'closing stops and unloads the game')
  assert.deepEqual(errors,[])
- console.log('Gaming browser checks passed: 4 widths, 6 routes, filters, search, 3 mobile columns, menu, real Flutter startup and campaign launch.')
+ console.log('Gaming browser checks passed: 4 widths, 11 routes, dark theme, single-image cards, filters, search, 3 mobile columns, menu, real Flutter startup and campaign launch.')
 }finally{await browser.close()}
