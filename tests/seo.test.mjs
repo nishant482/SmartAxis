@@ -11,7 +11,7 @@ test('browser and Android editions have matching artwork, names and breadcrumbs'
   const browser=metadataFor('/play/emoji-quiz'),store=metadataFor('/portfolio/guess-emoji')
   assert.equal(browser.image,siteUrl+'/games/emoji-quiz-feature.webp')
   assert.notEqual(browser.image,store.image)
-  assert.match(browser.title,/Emoji Quiz Online Free/)
+  assert.match(browser.title,/Emoji Quiz Online - Free Emoji Word Puzzles/)
   const crumbs=structuredData('/portfolio/guess-emoji',store)['@graph'].find(item=>item['@type']==='BreadcrumbList')
   assert.equal(crumbs.itemListElement[1].item,siteUrl+'/games')
   assert.equal(crumbs.itemListElement[1].name,'Play Store Games')

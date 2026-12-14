@@ -10,6 +10,30 @@
   },
   "rewrites": [
     {
+      "source": "/play/arcade-games",
+      "destination": "/play/arcade-games.html"
+    },
+    {
+      "source": "/play/emoji-games",
+      "destination": "/play/emoji-games.html"
+    },
+    {
+      "source": "/play/fruit-games",
+      "destination": "/play/fruit-games.html"
+    },
+    {
+      "source": "/play/board-games",
+      "destination": "/play/board-games.html"
+    },
+    {
+      "source": "/play/puzzle-games",
+      "destination": "/play/puzzle-games.html"
+    },
+    {
+      "source": "/play/blockade",
+      "destination": "/play/blockade.html"
+    },
+    {
       "source": "/play/knife-hit",
       "destination": "/play/knife-hit.html"
     },

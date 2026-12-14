@@ -4,19 +4,20 @@ import { androidGames,browserGames } from '../src/data/games.js'
 const base=process.env.BROWSER_BASE_URL||'http://127.0.0.1:5173'
 const browser=await chromium.launch({headless:true,executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',args:['--disable-gpu']})
 const errors=[]
-const page=await browser.newPage({colorScheme:'dark'})
-page.on('pageerror',error=>errors.push(error.message))
+let page
+async function freshPage(){const context=await browser.newContext({colorScheme:'dark'});const next=await context.newPage();next.on('pageerror',error=>errors.push(error.message));return next}
 try{
  for(const width of [1440,768,390,320]){
+  page=await freshPage()
   await page.setViewportSize({width,height:900})
-  for(const route of ['/','/games','/play','/play/fruit-merge','/play/fruit-rush','/play/emoji-quiz','/play/block-blast','/play/color-dots','/play/knife-hit','/play/chess','/play/water-sort','/play/fruit-merge-drop','/play/emoji-match','/play/hole-in','/play/roll-dice','/about','/contact','/privacy']){
+  for(const route of ['/','/games','/play','/play/fruit-merge','/play/fruit-rush','/play/emoji-quiz','/play/block-blast','/play/color-dots','/play/knife-hit','/play/blockade','/play/puzzle-games','/play/board-games','/play/fruit-games','/play/emoji-games','/play/arcade-games','/play/chess','/play/water-sort','/play/fruit-merge-drop','/play/emoji-match','/play/hole-in','/play/roll-dice','/about','/contact','/privacy']){
    await page.goto(base+route,{waitUntil:'domcontentloaded'})
    await page.locator('h1').waitFor()
    assert.equal(await page.locator('h1').count(),1,route)
    assert.equal(await page.locator('.gaming-site').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(246, 247, 251)','default light theme on '+route)
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,route+' overflow at '+width)
    assert.equal(await page.locator('header.gaming-header a[href="/websites"]').count(),0)
-   if(route.startsWith('/play/')){
+   if(browserGames.some(game=>game.playPath===route)){
     const stage=await page.locator('.wide-stage').boundingBox()
     assert.equal(await page.locator('.play-next').count(),1,'recommendations beside the player')
     assert.equal(await page.locator('.player-help').getAttribute('open'),null,'instructions stay collapsed')
@@ -80,12 +81,23 @@ try{
    await page.keyboard.press('Escape')
    assert.equal(await page.getByRole('button',{name:'Open menu',exact:true}).getAttribute('aria-expanded'),'false')
   }
+  await page.context().close()
  }
+ page=await freshPage()
  await page.setViewportSize({width:1440,height:1000})
  await page.goto(base+'/',{waitUntil:'domcontentloaded'})
  await page.getByRole('searchbox',{name:'Search games'}).fill('Chess')
  assert.equal(await page.locator('.portal-featured').count(),0,'home has no promotional banner')
  assert.equal(await page.locator('.game-card').count(),1)
+ await page.getByRole('button',{name:'Show all games',exact:true}).click()
+ assert.equal(await page.locator('.game-card').count(),browserGames.length,'clear filter exposes every playable game')
+ await page.getByRole('searchbox',{name:'Search games'}).fill('Chess')
+ await page.getByRole('navigation',{name:'Game platform'}).getByRole('link',{name:'Offline Games',exact:true}).click()
+ assert.equal(await page.locator('.game-card').count(),browserGames.length,'platform tabs clear a stale search')
+ await page.getByRole('searchbox',{name:'Search games'}).fill('Chess')
+ await page.getByRole('link',{name:'SmartXApp Studio home',exact:true}).click()
+ assert.equal(await page.locator('.game-card').count(),browserGames.length,'logo navigation restores the complete home catalogue')
+ assert.equal(await page.locator('.game-card').first().getAttribute('href'),'/play/blockade')
  await page.getByRole('searchbox',{name:'Search games'}).fill('')
  await page.getByRole('link',{name:'Player support',exact:true}).click()
  await page.getByRole('searchbox',{name:'Search games'}).fill('water')
@@ -106,9 +118,9 @@ try{
  await page.getByRole('button',{name:'Close game',exact:true}).click()
  assert.equal(await page.locator('iframe').count(),0,'closing stops and unloads the game')
  await page.goto(base+'/',{waitUntil:'domcontentloaded'})
- await page.getByRole('button',{name:'Browse Fruit games',exact:true}).click()
+ await page.getByRole('link',{name:'Browse Fruit games',exact:true}).click()
  assert.ok(await page.locator('.game-card').count()>=3,'fruit shortcut finds the new fruit games')
- await page.getByRole('button',{name:'Browse Emoji games',exact:true}).click()
+ await page.getByRole('link',{name:'Browse Emoji games',exact:true}).click()
  assert.equal(await page.locator('.game-card').count(),2,'both emoji browser games appear')
  await page.getByRole('link',{name:'Home',exact:true}).click()
  await page.screenshot({path:'qa/dark-1600.png',fullPage:true})
@@ -123,5 +135,5 @@ try{
  assert.ok(runtime.x>=bounds.x-1&&runtime.y>=bounds.y-1&&runtime.x+runtime.width<=bounds.x+bounds.width+1&&runtime.y+runtime.height<=bounds.y+bounds.height+1,'the full original game viewport fits in the desktop stage')
  assert.equal(await page.locator('iframe').evaluate(el=>el.contentWindow.innerWidth),390,'original block tray retains a usable layout width')
  assert.deepEqual(errors,[])
- console.log('Gaming browser checks passed: 4 widths, 18 routes, default light theme, persistent light/dark toggle, single-image cards, two platform tabs and correct destinations, restored text sidebar, search, 3 mobile columns, menu and real game launch.')
+ console.log('Gaming browser checks passed: 4 widths, 24 routes, default light theme, persistent light/dark toggle, single-image cards, two platform tabs and correct destinations, restored text sidebar, search, 3 mobile columns, menu and real game launch.')
 }finally{await browser.close()}

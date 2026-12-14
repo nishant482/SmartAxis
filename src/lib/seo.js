@@ -1,13 +1,15 @@
 import { studioGames,androidGames,browserGames } from '../data/games.js'
+import {gameCollections,gamesForCatalogue} from '../data/game-collections.js'
+import {gameGuides} from '../data/game-guides.js'
 import { services } from '../data/site.js'
 import { portfolio } from '../data/portfolio.js'
 import { devotionalPages,bhaktiStoreUrl } from '../data/devotional.js'
 
 export const siteUrl = 'https://smartxapp-studio.vercel.app'
 export const pageMetadata = {
-  '/': ['SmartXApp Studio | Free Browser Games', 'Play free browser games from SmartXApp Studio: fruit puzzles, Block Blast, Chess, Color Dots and Knife Hit. Discover our Android games on Google Play.'],
+  '/': ['Free Online Games - No Download | SmartXApp Studio', 'Play free browser games from SmartXApp Studio: Blockade, fruit puzzles, Block Blast, Chess, Color Dots and Knife Hit. Discover our Android games on Google Play.'],
   '/games': ['Play Store Games | SmartXApp Studio', 'Browse Android puzzle, arcade, merge and board games by SmartXApp Studio. Open the official Google Play listings directly from the collection.'],
-  '/play': ['Offline Games — Browser Arcade | SmartXApp Studio', 'Play free browser games by SmartXApp Studio. Try fruit merge puzzles, Chess, Water Sort, Color Dots, Block Blast and Knife Hit with mouse or touch controls.'],
+  '/play': ['Free Browser Games - Play Online | SmartXApp Studio', 'Play free browser games by SmartXApp Studio. Try Blockade, fruit merge puzzles, Chess, Water Sort, Color Dots, Block Blast and Knife Hit with mouse or touch controls.'],
   '/services': ['Web & App Development Services in India | SmartXApp Studio', 'Explore SmartXApp Studio services for businesses in India: websites, mobile apps, UI/UX design, e-commerce, SaaS, custom software and API integrations.'],
   '/solutions': ['Digital Solutions for Your Business | SmartXApp Studio', 'Discover web, mobile and software solutions from SmartXApp Studio, designed around your business workflows, customers and growth plans.'],
   '/websites': ['Website Development Portfolio | SmartXApp Studio', 'Explore business websites, online stores and web platforms designed and developed by SmartXApp Studio.'],
@@ -19,7 +21,8 @@ export const pageMetadata = {
   '/privacy': ['Privacy Policy | SmartXApp Studio', 'Read the SmartXApp Studio privacy policy for Google Play apps, games and wallpapers, including data use, advertising, permissions and privacy requests.'],
   '/terms': ['Website & Game Information | SmartXApp Studio', 'Information about using SmartXApp Studio games, browser progress, Google Play links and player support.'],
 }
-for(const game of browserGames){const title=game.browserTitle||game.title;pageMetadata[game.playPath]=[`Play ${title} Online Free | SmartXApp Studio`,`Play ${title} free in your browser. ${game.instructions.split('. ')[0]}. No app download needed.`]}
+for(const game of browserGames){const guide=gameGuides[game.slug||game.id],title=game.browserTitle||game.title;pageMetadata[game.playPath]=[guide?guide.title+' | SmartXApp Studio':`Play ${title} Online Free | SmartXApp Studio`,guide?.description||game.instructions]}
+for(const topic of gameCollections)pageMetadata[topic.path]=[topic.heading+' - No Download | SmartXApp Studio',topic.description]
 for(const page of devotionalPages)pageMetadata[page.path]=[page.seoTitle,page.description]
 pageMetadata['/apps/games']=['Android Puzzle & Casual Games | SmartXApp Studio','Explore official Android puzzle, emoji, fruit merge, arcade and board games by SmartXApp Studio. Visit Google Play to download each game.']
 for (const service of services) pageMetadata[`/services/${service.slug}`] = [`${service.title} Services in India | SmartXApp Studio`, service.detail]
@@ -39,6 +42,7 @@ export function metadataFor(path) {
   return {image,title: info?.[0] || (path.startsWith('/admin') ? 'Admin | SmartXApp Studio' : 'Page not found | SmartXApp Studio'), description:info?.[1] || 'SmartXApp Studio website.', canonical:siteUrl+(path==='/'?'':path), noindex:!info}
 }
 export function structuredData(path, metadata) {
+  const collection=gameCollections.find(topic=>topic.path===path)
   const organization = {'@type':'Organization','@id':`${siteUrl}/#organization`,name:'SmartXApp Studio',url:siteUrl,logo:`${siteUrl}/favicon.svg`,sameAs:['https://play.google.com/store/apps/developer?id=SmartAxis']}
   const graph = [organization, {'@type':'WebSite','@id':`${siteUrl}/#website`,name:'SmartXApp Studio',url:siteUrl,publisher:{'@id':organization['@id']}}, {'@type':'WebPage','@id':`${metadata.canonical}#page`,url:metadata.canonical,name:metadata.title,description:metadata.description,isPartOf:{'@id':`${siteUrl}/#website`}}]
   const service=services.find(value=>path===`/services/${value.slug}`)
@@ -54,11 +58,11 @@ export function structuredData(path, metadata) {
     graph.push({'@type':'BreadcrumbList',itemListElement:crumbs.map(([name,url],index)=>({'@type':'ListItem',position:index+1,name,item:siteUrl+url}))})
   }
   if(path==='/apps/games')graph.push({'@type':'ItemList',name:'Android games by SmartXApp Studio',itemListElement:androidGames.filter(app=>app.genre==='Games').map((app,index)=>({'@type':'ListItem',position:index+1,name:app.title,url:app.link}))})
-  if(['/games','/play','/'].includes(path)){const games=path==='/games'?androidGames:browserGames;graph.push({'@type':'ItemList',name:path==='/games'?'Google Play games by SmartXApp Studio':'Browser games by SmartXApp Studio',itemListElement:games.map((game,index)=>({'@type':'ListItem',position:index+1,name:path==='/games'?game.title:game.browserTitle||game.title,url:path==='/games'?game.link:siteUrl+game.playPath}))})}
+  if(['/games','/play','/'].includes(path)||collection){const games=gamesForCatalogue({androidOnly:path==='/games',onlineOnly:path!=='/games',collection});graph[2].inLanguage='en';graph.push({'@type':'ItemList',name:collection?.heading||(path==='/games'?'Google Play games by SmartXApp Studio':'Browser games by SmartXApp Studio'),itemListElement:games.map((game,index)=>({'@type':'ListItem',position:index+1,name:path==='/games'?game.title:game.browserTitle||game.title,url:path==='/games'?game.link:siteUrl+game.playPath}))})}
   const androidGame=androidGames.find(game=>path==='/portfolio/'+game.id)
   if(androidGame)graph.push({'@type':'SoftwareApplication',name:androidGame.title,operatingSystem:'Android',applicationCategory:androidGame.genre==='Games'?'GameApplication':'LifestyleApplication',url:metadata.canonical,installUrl:androidGame.link,image:siteUrl+androidGame.image,publisher:{'@id':organization['@id']}})
   const browserGame=browserGames.find(game=>game.playPath===path)
-  if(browserGame)graph.push({'@type':'VideoGame',name:browserGame.browserTitle||browserGame.title,url:metadata.canonical,image:siteUrl+(browserGame.browserFeatureGraphic||browserGame.featureGraphic||browserGame.image),description:metadata.description,genre:[browserGame.category],gamePlatform:'Web browser',isAccessibleForFree:true,publisher:{'@id':organization['@id']}})
+  if(browserGame){graph[2].inLanguage='en';graph[2].mainEntity={'@id':metadata.canonical+'#game'};graph.push({'@type':'VideoGame','@id':metadata.canonical+'#game',name:browserGame.browserTitle||browserGame.title,url:metadata.canonical,image:siteUrl+(browserGame.browserFeatureGraphic||browserGame.featureGraphic||browserGame.image),description:metadata.description,genre:[browserGame.category],gamePlatform:'Web browser',inLanguage:'en',isAccessibleForFree:true,publisher:{'@id':organization['@id']}})}
   if(!devotional){
     const project=portfolio.find(project=>path===`/portfolio/${project.id}`)
     const crumbs=[['Home','/']]
@@ -66,6 +70,7 @@ export function structuredData(path, metadata) {
     else if(androidGame)crumbs.push(['Play Store Games','/games'],[androidGame.title,path])
     else if(project)crumbs.push([project.category==='Mobile apps'?'Apps':'Websites',project.category==='Mobile apps'?'/apps':'/websites'],[project.displayTitle||project.title,path])
     else if(browserGame)crumbs.push(['Play online','/play'],[browserGame.browserTitle||browserGame.title,path])
+    else if(collection)crumbs.push(['Play online','/play'],[collection.label,path])
     else if(path==='/apps/games')crumbs.push(['Apps','/apps'],['Games',path])
     else if(path!=='/'&&pageMetadata[path])crumbs.push([metadata.title.split(' | ')[0],path])
     if(crumbs.length>1)graph.push({'@type':'BreadcrumbList',itemListElement:crumbs.map(([name,url],index)=>({'@type':'ListItem',position:index+1,name,item:siteUrl+(url==='/'?'':url)}))})
@@ -96,4 +101,4 @@ export function updateMetadata(path, overrides={}) {
 
 // Keep the discovery sitemap focused on the active gaming site. Legacy app
 // and client portfolio URLs remain available for existing external links.
-export const gamingSitemapRoutes=Object.keys(pageMetadata).filter(route=>['/','/games','/play','/about','/contact','/privacy','/terms'].includes(route)||browserGames.some(game=>route===game.playPath)||studioGames.some(game=>route==='/portfolio/'+game.id))
+export const gamingSitemapRoutes=Object.keys(pageMetadata).filter(route=>['/','/games','/play','/about','/contact','/privacy','/terms'].includes(route)||gameCollections.some(topic=>route===topic.path)||browserGames.some(game=>route===game.playPath)||studioGames.some(game=>route==='/portfolio/'+game.id))

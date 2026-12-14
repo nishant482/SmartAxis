@@ -10,6 +10,7 @@ import Footer from './components/Footer'
 import GameLibrary from './pages/GameLibrary'
 import PlayGame from './pages/PlayGame'
 import { browserGames } from './data/games'
+import { gameCollections } from './data/game-collections'
 import GameSupport from './pages/GameSupport'
 import Home from './pages/Home'
 import DevotionalApp from './pages/DevotionalApp'
@@ -33,11 +34,12 @@ const Admin = lazy(() => import('./pages/Admin'))
 const devotionalRoutes=Object.fromEntries(devotionalPages.map(page=>[page.path,[()=> <DevotionalApp path={page.path}/>,page.title]]))
 const pages = {
   ...devotionalRoutes,
+  ...Object.fromEntries(gameCollections.map(topic=>[topic.path,[()=> <GameLibrary onlineOnly topic={topic}/>,topic.heading]])),
   '/games': [GameLibrary, 'Our games'],
   '/play': [() => <GameLibrary onlineOnly/>, 'Play online'],
   ...Object.fromEntries(browserGames.map(game=>[game.playPath,[()=> <PlayGame game={game}/>, 'Play '+game.title]])),
   '/apps/games': [GameLibrary, 'Android Games'],
-  '/': [Home, 'Digital experiences. Real impact.'],
+  '/': [Home, 'Free online browser games'],
   '/apps': [GameLibrary, 'Our games'],
   '/apps/sanatan-wallpapers': [SanatanWallpapers, 'Sanatan Wallpapers'],
   '/websites': [Portfolio, 'Our websites'],
@@ -98,3 +100,5 @@ import './styles/player-stage.css'
 import './styles/sidebar-restored.css'
 
 import './styles/theme.css'
+
+import './styles/game-discovery.css'

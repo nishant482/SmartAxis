@@ -3,6 +3,7 @@ import { Link } from '../lib/router'
 import { useDiscovery } from '../lib/discovery'
 import { browserGames } from '../data/games'
 import GameCard from '../components/GameCard'
+import GameGuide from '../components/GameGuide'
 
 function frameStatus(frame){
  try{
@@ -15,7 +16,7 @@ function frameStatus(frame){
 }
 
 export default function PlayGame({game}){
- const {playRequest,setPlayRequest}=useDiscovery()
+ const {playRequest,setPlayRequest,resetDiscovery}=useDiscovery()
  const [started,setStarted]=useState(()=>playRequest===game.id)
  const [loaded,setLoaded]=useState(false),[slow,setSlow]=useState(false),[failed,setFailed]=useState(false)
  const [reload,setReload]=useState(0),[theater,setTheater]=useState(false),[message,setMessage]=useState('')
@@ -42,7 +43,7 @@ export default function PlayGame({game}){
  function restart(){setLoaded(false);setSlow(false);setFailed(false);setReload(value=>value+1)}
  function close(){setStarted(false);setLoaded(false);setSlow(false);setFailed(false)}
  return <div className={'gaming-container player-page wide-player-page '+(theater?'is-theater':'')}>
-  <nav className="sr-only" aria-label="Breadcrumb"><Link to="/play">Offline Games</Link><span>{title}</span></nav>
+  <nav className="sr-only" aria-label="Breadcrumb"><Link to="/play" onClick={resetDiscovery}>Offline Games</Link><span>{title}</span></nav>
   <div className="play-layout"><div className="play-main"><div className="player-box">
    <section ref={player} className={'game-player wide-stage '+(game.orientation==='portrait'?'is-portrait':game.mobilePortrait?'is-mobile-portrait':'is-landscape')} aria-label={title+' game player'}>
     <div className="stage-backdrop" aria-hidden="true"/>
@@ -53,7 +54,7 @@ export default function PlayGame({game}){
    </section>
    <div className="player-actionbar"><div className="player-game-title"><img src={game.browserImage||game.image} alt="" width="32" height="32"/><h1>{title}</h1></div><div className="player-actions">{started&&<button onClick={restart} aria-label="Restart game">Restart</button>}<button className="wide-view-toggle" onClick={()=>setTheater(!theater)} aria-pressed={theater}>{theater?'Standard view':'Wide view'}</button><a href={game.browserSrc} target="_blank" rel="noopener noreferrer">Open game</a><button onClick={fullscreen}>Fullscreen</button>{started&&<button onClick={close}>Close game</button>}</div></div>
   </div>{message&&<p role="status" className="player-message">{message}</p>}
-  <details className="player-help"><summary>How to play {title}</summary><p>{game.instructions}</p><dl>{game.controls.map(([key,value])=><div key={key}><dt>{key}</dt><dd>{value}</dd></div>)}</dl><p>Progress stays in this browser on this device. Clearing site data removes your save. Android and browser saves are separate.</p>{game.link&&<a href={game.link} target="_blank" rel="noopener noreferrer">Get on Google Play</a>}</details>
-  </div><aside className="play-next" aria-label="More browser games"><h2>Play next</h2><div className="play-next-grid">{browserGames.filter(other=>other.id!==game.id).slice(0,8).map(other=><GameCard key={other.id} game={other}/>)}</div><Link to="/play" className="play-next-all">Browse Offline Games</Link></aside></div>
+  <details className="player-help"><summary>How to play {title}</summary><p>{game.instructions}</p><dl>{game.controls.map(([key,value])=><div key={key}><dt>{key}</dt><dd>{value}</dd></div>)}</dl><p>Progress stays in this browser on this device. Clearing site data removes your save. Android and browser saves are separate.</p>{game.link&&<a href={game.link} target="_blank" rel="noopener noreferrer">Get on Google Play</a>}</details><GameGuide game={game}/>
+  </div><aside className="play-next" aria-label="More browser games"><h2>Play next</h2><div className="play-next-grid">{browserGames.filter(other=>other.id!==game.id).slice(0,8).map(other=><GameCard key={other.id} game={other}/>)}</div><Link to="/play" className="play-next-all" onClick={resetDiscovery}>Browse Offline Games</Link></aside></div>
  </div>
 }

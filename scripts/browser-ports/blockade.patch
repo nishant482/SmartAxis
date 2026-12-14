@@ -1,0 +1,511 @@
+diff --git a/pubspec.yaml b/pubspec.yaml
+index 96c94ce..40a09e3 100644
+--- a/pubspec.yaml
++++ b/pubspec.yaml
+@@ -11,10 +11,6 @@ dependencies:
+     sdk: flutter
+   shared_preferences: 2.5.5
+   audioplayers: 6.7.1
+-  google_mobile_ads: 6.0.0
+-  flutter_local_notifications: 22.3.3
+-  timezone: 0.11.2
+-  in_app_review: 2.0.12
+ 
+ dev_dependencies:
+   flutter_test:
+diff --git a/lib/core/ads.dart b/lib/core/ads.dart
+index 4d29467..e2f5af6 100644
+--- a/lib/core/ads.dart
++++ b/lib/core/ads.dart
+@@ -1,221 +1 @@
+-// Rewarded ads on buttons the player taps (hint, skip, undo, theme unlock)
+-// and one adaptive banner, shown only at the bottom of the match screen
+-// (game_screen.dart); no other screen shows a banner.
+-// Interstitials on a count, with two separate saved counters (both carry over
+-// between sessions):
+-//  - every 6th mini-game opened from Brain Games, and
+-//  - every 6th Blockade match started (vs bot, Pass & Play or Bulls Eye).
+-import 'dart:async';
+-
+-import 'package:flutter/material.dart';
+-import 'package:google_mobile_ads/google_mobile_ads.dart';
+-
+-import 'store.dart';
+-
+-class Ads {
+-  Ads._();
+-  static final Ads i = Ads._();
+-
+-  static const rewardedUnit = 'ca-app-pub-2152992983423568/1565886500';
+-  static const bannerUnit = 'ca-app-pub-2152992983423568/1949029882';
+-  static const interstitialUnit = 'ca-app-pub-2152992983423568/1757458194';
+-
+-  /// An interstitial is shown on every Nth mini-game opened.
+-  static const miniGameEvery = 6;
+-
+-  /// An interstitial is shown on every Nth Blockade match started.
+-  static const matchEvery = 6;
+-  bool started = false;
+-
+-  RewardedAd? _ad;
+-  bool _loading = false;
+-  final ready = ValueNotifier<bool>(false);
+-
+-  InterstitialAd? _inter;
+-  bool _interLoading = false;
+-
+-  Future<void> init() async {
+-    try {
+-      await MobileAds.instance.initialize();
+-      started = true;
+-      _load();
+-      _loadInterstitial();
+-    } catch (_) {}
+-  }
+-
+-  void _loadInterstitial() {
+-    if (!started || _interLoading || _inter != null) return;
+-    _interLoading = true;
+-    InterstitialAd.load(
+-      adUnitId: interstitialUnit,
+-      request: const AdRequest(),
+-      adLoadCallback: InterstitialAdLoadCallback(
+-        onAdLoaded: (ad) {
+-          _inter = ad;
+-          _interLoading = false;
+-        },
+-        onAdFailedToLoad: (e) {
+-          _interLoading = false;
+-          Timer(const Duration(seconds: 30), _loadInterstitial);
+-        },
+-      ),
+-    );
+-  }
+-
+-  /// Call each time the player opens a mini-game. Counts the open and, on
+-  /// every [miniGameEvery]th one, shows an interstitial. Completes once the
+-  /// ad is closed (or straight away when no ad is due or none has loaded).
+-  Future<void> miniGameOpened() => _countAndShow('mgOpens', miniGameEvery);
+-
+-  /// Call each time a new Blockade match starts (not when a saved match is
+-  /// resumed). Its own counter, separate from the mini-games'.
+-  Future<void> matchStarted() => _countAndShow('matchStarts', matchEvery);
+-
+-  Future<void> _countAndShow(String counter, int every) async {
+-    final n = Store.i.getInt(counter) + 1;
+-    Store.i.setInt(counter, n);
+-    if (n % every != 0) return;
+-    final ad = _inter;
+-    if (ad == null) {
+-      _loadInterstitial();
+-      return;
+-    }
+-    _inter = null;
+-    final done = Completer<void>();
+-    ad.fullScreenContentCallback = FullScreenContentCallback(
+-      onAdDismissedFullScreenContent: (a) {
+-        a.dispose();
+-        _loadInterstitial();
+-        if (!done.isCompleted) done.complete();
+-      },
+-      onAdFailedToShowFullScreenContent: (a, e) {
+-        a.dispose();
+-        _loadInterstitial();
+-        if (!done.isCompleted) done.complete();
+-      },
+-    );
+-    await ad.show();
+-    return done.future;
+-  }
+-
+-  void _load() {
+-    if (_loading || _ad != null) return;
+-    _loading = true;
+-    RewardedAd.load(
+-      adUnitId: rewardedUnit,
+-      request: const AdRequest(),
+-      rewardedAdLoadCallback: RewardedAdLoadCallback(
+-        onAdLoaded: (ad) {
+-          _ad = ad;
+-          _loading = false;
+-          ready.value = true;
+-        },
+-        onAdFailedToLoad: (e) {
+-          _loading = false;
+-          ready.value = false;
+-          Timer(const Duration(seconds: 30), _load);
+-        },
+-      ),
+-    );
+-  }
+-
+-  /// Shows a rewarded ad. Completes with true if the reward was earned.
+-  Future<bool> showRewarded() async {
+-    final ad = _ad;
+-    if (ad == null) {
+-      _load();
+-      return false;
+-    }
+-    _ad = null;
+-    ready.value = false;
+-    final done = Completer<bool>();
+-    var earned = false;
+-    ad.fullScreenContentCallback = FullScreenContentCallback(
+-      onAdDismissedFullScreenContent: (a) {
+-        a.dispose();
+-        _load();
+-        if (!done.isCompleted) done.complete(earned);
+-      },
+-      onAdFailedToShowFullScreenContent: (a, e) {
+-        a.dispose();
+-        _load();
+-        if (!done.isCompleted) done.complete(false);
+-      },
+-    );
+-    ad.show(onUserEarnedReward: (_, _) => earned = true);
+-    return done.future;
+-  }
+-}
+-
+-/// Anchored adaptive banner for the bottom of the match screen. Takes no
+-/// space until an ad has loaded.
+-class BannerSlot extends StatefulWidget {
+-  const BannerSlot({super.key});
+-  @override
+-  State<BannerSlot> createState() => _BannerSlotState();
+-}
+-
+-class _BannerSlotState extends State<BannerSlot> {
+-  BannerAd? _ad;
+-  bool _loaded = false;
+-  bool _asked = false;
+-
+-  @override
+-  void didChangeDependencies() {
+-    super.didChangeDependencies();
+-    if (_asked || !Ads.i.started) return;
+-    _asked = true;
+-    _load(MediaQuery.sizeOf(context).width.truncate());
+-  }
+-
+-  Future<void> _load(int width) async {
+-    final size = await AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(
+-      width,
+-    );
+-    if (size == null || !mounted) return;
+-    final ad = BannerAd(
+-      adUnitId: Ads.bannerUnit,
+-      size: size,
+-      request: const AdRequest(),
+-      listener: BannerAdListener(
+-        onAdLoaded: (a) {
+-          if (mounted) setState(() => _loaded = true);
+-        },
+-        onAdFailedToLoad: (a, e) {
+-          a.dispose();
+-          if (mounted) setState(() => _ad = null);
+-        },
+-      ),
+-    );
+-    _ad = ad;
+-    await ad.load();
+-  }
+-
+-  @override
+-  void dispose() {
+-    _ad?.dispose();
+-    super.dispose();
+-  }
+-
+-  @override
+-  Widget build(BuildContext context) {
+-    final ad = _ad;
+-    if (ad == null || !_loaded) return const SizedBox.shrink();
+-    // Clear gap above the ad so taps meant for the game controls just above
+-    // (the wall buttons) never land on it: AdMob's accidental-click rule.
+-    return Container(
+-      margin: const EdgeInsets.only(top: 14),
+-      width: double.infinity,
+-      alignment: Alignment.center,
+-      decoration: const BoxDecoration(
+-        color: Color(0xFFF7F5EF),
+-        border: Border(top: BorderSide(color: Color(0x1A2E3A32))),
+-      ),
+-      child: SizedBox(
+-        width: ad.size.width.toDouble(),
+-        height: ad.size.height.toDouble(),
+-        child: AdWidget(ad: ad),
+-      ),
+-    );
+-  }
+-}
++import 'package:flutter/material.dart';class Ads{Ads._();static final Ads i=Ads._();bool started=false;final ready=ValueNotifier<bool>(false);Future<void> init()async{}Future<void> miniGameOpened()async{}Future<void> matchStarted()async{}Future<bool> showRewarded()async=>false;}class BannerSlot extends StatelessWidget{const BannerSlot({super.key});@override Widget build(BuildContext context)=>const SizedBox.shrink();}
+\ No newline at end of file
+diff --git a/lib/core/notify.dart b/lib/core/notify.dart
+index 179f8a6..0f6ad01 100644
+--- a/lib/core/notify.dart
++++ b/lib/core/notify.dart
+@@ -1,100 +1 @@
+-// Local reminders: daily maze ready + come-back nudge. Scheduled while the
+-// app is in the background, cleared when the player returns.
+-import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+-import 'package:timezone/data/latest.dart' as tzdata;
+-import 'package:timezone/timezone.dart' as tz;
+-
+-import 'store.dart';
+-
+-class Notify {
+-  Notify._();
+-  static final Notify i = Notify._();
+-  final _plugin = FlutterLocalNotificationsPlugin();
+-  bool _ok = false;
+-
+-  static const _channel = AndroidNotificationDetails(
+-    'reminders',
+-    'Reminders',
+-    channelDescription: 'Daily maze and match reminders',
+-    importance: Importance.defaultImportance,
+-    priority: Priority.defaultPriority,
+-    icon: 'ic_stat_notify',
+-  );
+-
+-  Future<void> init() async {
+-    try {
+-      tzdata.initializeTimeZones();
+-      const settings = InitializationSettings(
+-        android: AndroidInitializationSettings('ic_stat_notify'),
+-      );
+-      await _plugin.initialize(settings: settings);
+-      _ok = true;
+-    } catch (_) {}
+-  }
+-
+-  /// Ask for the Android 13+ permission (called after the first match).
+-  Future<void> requestPermission() async {
+-    if (!_ok || Store.i.flag('notifAsked')) return;
+-    Store.i.setFlag('notifAsked');
+-    Store.i.setInt('notifAskedAt', DateTime.now().millisecondsSinceEpoch);
+-    try {
+-      await _plugin
+-          .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()
+-          ?.requestNotificationsPermission();
+-    } catch (_) {}
+-  }
+-
+-  tz.TZDateTime _at(DateTime local) => tz.TZDateTime.from(local.toUtc(), tz.UTC);
+-
+-  Future<void> scheduleAll() async {
+-    if (!_ok) return;
+-    await cancelAll();
+-    if (!Store.i.notifications) return;
+-    final now = DateTime.now();
+-    final details = const NotificationDetails(android: _channel);
+-    // 1) Daily maze at 18:30 (today if not solved and still ahead, else tomorrow).
+-    final solvedToday = Store.i.dailyDone.contains(dateKey(now));
+-    var daily = DateTime(now.year, now.month, now.day, 18, 30);
+-    if (solvedToday || daily.isBefore(now.add(const Duration(minutes: 30)))) {
+-      daily = daily.add(const Duration(days: 1));
+-    }
+-    const lines = [
+-      ('A fresh maze is waiting', 'Today\'s Daily Maze is live. Can you hit par?'),
+-      ('New route unlocked', 'One maze, one perfect path. Give today\'s puzzle a try.'),
+-      ('Daily Maze is ready', 'Find the shortest route and keep your streak glowing.'),
+-    ];
+-    for (var k = 0; k < 3; k++) {
+-      final l = lines[(now.day + k) % lines.length];
+-      await _safe(100 + k, l.$1, l.$2, daily.add(Duration(days: k)), details);
+-    }
+-    // 2) Come-back nudge after two days away.
+-    final match = Store.i.savedMatch != null;
+-    await _safe(
+-      200,
+-      match ? 'Your match is still on the board' : 'The board misses you',
+-      match ? 'Your rival is waiting for your next move.' : 'A quick duel against Nova? Walls are ready.',
+-      now.add(const Duration(days: 2)),
+-      details,
+-    );
+-  }
+-
+-  Future<void> _safe(int id, String title, String body, DateTime when, NotificationDetails d) async {
+-    try {
+-      await _plugin.zonedSchedule(
+-        id: id,
+-        title: title,
+-        body: body,
+-        scheduledDate: _at(when),
+-        notificationDetails: d,
+-        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+-      );
+-    } catch (_) {}
+-  }
+-
+-  Future<void> cancelAll() async {
+-    if (!_ok) return;
+-    try {
+-      await _plugin.cancelAll();
+-    } catch (_) {}
+-  }
+-}
++class Notify{Notify._();static final Notify i=Notify._();Future<void> init()async{}Future<void> requestPermission()async{}Future<void> scheduleAll()async{}Future<void> cancelAll()async{}}
+\ No newline at end of file
+diff --git a/lib/core/review.dart b/lib/core/review.dart
+index 48e0551..6a3cb25 100644
+--- a/lib/core/review.dart
++++ b/lib/core/review.dart
+@@ -1,154 +1 @@
+-// Reviews: Google Play in-app review card + a custom 5-star "rate us" dialog.
+-//
+-// Owner rule (wins = won match, won mini-game duel, solved puzzle):
+-//  - 3rd win: show the Play in-app review card. Play never tells the app
+-//    whether the card was shown, submitted or dismissed, so if the request
+-//    returns almost instantly (the card was not shown, e.g. quota used up or
+-//    Play unavailable) the custom dialog is shown instead.
+-//  - 6th and 12th win: show the custom dialog.
+-//  - The custom dialog appears at most 3 times per player and never again once
+-//    the player has tapped "Rate us on Play Store".
+-//  - The first time it appears there is no "Maybe later" button; later times
+-//    have one. It can always be closed with Back / tapping outside.
+-// Every star leads to the same store button (no review gating, which Play
+-// forbids). The Settings / Explore "Rate" rows open the store listing directly.
+-import 'package:flutter/material.dart';
+-import 'package:in_app_review/in_app_review.dart';
+-
+-import '../ui/kit.dart';
+-import 'sfx.dart';
+-import 'store.dart';
+-
+-/// Lets services show dialogs without a BuildContext (set on MaterialApp).
+-final appNavigatorKey = GlobalKey<NavigatorState>();
+-
+-class Review {
+-  static final _r = InAppReview.instance;
+-
+-  /// Wins after which a review is asked for.
+-  static const _milestones = [3, 6, 12];
+-  static const _maxCustom = 3;
+-
+-  /// If the Play card request completes faster than this, it was not shown.
+-  static const _notShownMs = 1500;
+-
+-  /// Call when a match finishes or a puzzle is solved.
+-  /// [happy]: the player won / solved (false after a loss).
+-  static void afterGame({required bool happy}) {
+-    final s = Store.i;
+-    s.add('gamesDone');
+-    if (!happy) return;
+-    s.add('reviewWins');
+-    final wins = s.stat('reviewWins');
+-    if (!_milestones.contains(wins)) return;
+-    if (s.flag('rated') || s.getInt('rateShown') >= _maxCustom) return;
+-
+-    // Let the celebration and result card land first; wait a little longer
+-    // if the one-time notification permission dialog was just shown.
+-    final now = DateTime.now().millisecondsSinceEpoch;
+-    final recentNotif = now - s.getInt('notifAskedAt') < 60000;
+-    final delay = Duration(milliseconds: recentNotif ? 6000 : 2200);
+-    Future.delayed(delay, () async {
+-      if (wins == _milestones.first) {
+-        final shown = await _tryPlayCard();
+-        if (shown) return;
+-      }
+-      _showCustom();
+-    });
+-  }
+-
+-  /// Requests the Play review card. Returns true if it was (probably) shown.
+-  static Future<bool> _tryPlayCard() async {
+-    try {
+-      if (!await _r.isAvailable()) return false;
+-      final t0 = DateTime.now();
+-      await _r.requestReview();
+-      return DateTime.now().difference(t0).inMilliseconds >= _notShownMs;
+-    } catch (_) {
+-      return false;
+-    }
+-  }
+-
+-  static Future<void> _showCustom() async {
+-    final ctx = appNavigatorKey.currentContext;
+-    if (ctx == null || !ctx.mounted) return;
+-    final s = Store.i;
+-    final shown = s.getInt('rateShown');
+-    if (s.flag('rated') || shown >= _maxCustom) return;
+-    s.setInt('rateShown', shown + 1);
+-    await showGlassDialog<void>(ctx, (c) => _RateDialog(allowLater: shown > 0));
+-  }
+-
+-  static Future<void> openStore() async {
+-    try {
+-      await _r.openStoreListing();
+-    } catch (_) {}
+-  }
+-}
+-
+-class _RateDialog extends StatefulWidget {
+-  final bool allowLater;
+-  const _RateDialog({required this.allowLater});
+-  @override
+-  State<_RateDialog> createState() => _RateDialogState();
+-}
+-
+-class _RateDialogState extends State<_RateDialog> {
+-  int _stars = 0;
+-
+-  static const _labels = ['', 'Thanks for playing', 'Thanks!', 'Glad you like it', 'Great to hear!', 'You made our day!'];
+-
+-  @override
+-  Widget build(BuildContext context) {
+-    return Column(mainAxisSize: MainAxisSize.min, children: [
+-      const IconChip(Icons.star_rounded, color: C.gold, size: 58),
+-      const SizedBox(height: 14),
+-      Text('Rate Blockade', style: display(26), textAlign: TextAlign.center),
+-      const SizedBox(height: 6),
+-      Text('Your stars help other players find the game.', style: body(14), textAlign: TextAlign.center),
+-      const SizedBox(height: 18),
+-      Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+-        for (var i = 1; i <= 5; i++)
+-          Pressable(
+-            onTap: () {
+-              Sfx.i.tick();
+-              setState(() => _stars = i);
+-            },
+-            child: Padding(
+-              padding: const EdgeInsets.symmetric(horizontal: 3),
+-              child: AnimatedScale(
+-                scale: i <= _stars ? 1.12 : 1,
+-                duration: const Duration(milliseconds: 160),
+-                child: Icon(
+-                  i <= _stars ? Icons.star_rounded : Icons.star_outline_rounded,
+-                  size: 46,
+-                  color: i <= _stars ? C.gold : C.faint,
+-                ),
+-              ),
+-            ),
+-          ),
+-      ]),
+-      SizedBox(
+-        height: 26,
+-        child: Center(child: Text(_labels[_stars], style: body(13, color: C.dim, w: FontWeight.w700))),
+-      ),
+-      const SizedBox(height: 8),
+-      GlowButton(
+-        'Rate us on Play Store',
+-        icon: Icons.shop_rounded,
+-        fontSize: 18,
+-        onTap: _stars == 0
+-            ? null
+-            : () {
+-                Store.i.setFlag('rated');
+-                Navigator.of(context).pop();
+-                Review.openStore();
+-              },
+-      ),
+-      if (widget.allowLater) ...[
+-        const SizedBox(height: 10),
+-        GhostButton('Maybe later', onTap: () => Navigator.of(context).pop(), color: C.dim),
+-      ],
+-    ]);
+-  }
+-}
++import 'package:flutter/material.dart';final appNavigatorKey=GlobalKey<NavigatorState>();class Review{static void afterGame({required bool happy}){}static Future<void> openStore()async{}}
+\ No newline at end of file
