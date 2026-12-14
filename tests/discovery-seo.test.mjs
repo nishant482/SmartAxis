@@ -2,9 +2,9 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
 import {gameCollections,gamesForCatalogue} from '../src/data/game-collections.js'
-import {browserGames} from '../src/data/games.js'
+import {browserGames,androidGames} from '../src/data/games.js'
 import {gameGuides} from '../src/data/game-guides.js'
-import {siteUrl} from '../src/lib/seo.js'
+import {siteUrl,metadataFor} from '../src/lib/seo.js'
 
 test('Blockade is the first of thirteen playable games and maps to its original Android identity',()=>{
  const games=gamesForCatalogue({onlineOnly:true})
@@ -43,4 +43,36 @@ test('every playable game has original English guidance in the initial HTML',asy
   assert.ok(html.includes('Related game collections'),game.playPath)
   assert.ok(html.includes('inLanguage":"en"'),game.playPath)
  }
+})
+
+test('catalogue aliases consistently identify the primary Android catalogue',async()=>{
+ for(const route of ['/apps','/apps/games']){
+  assert.equal(metadataFor(route).canonical,siteUrl+'/games')
+  const html=await readFile('dist'+route+'.html','utf8')
+  assert.ok(html.includes('rel="canonical" href="'+siteUrl+'/games"'))
+  assert.ok(html.includes('property="og:url" content="'+siteUrl+'/games"'))
+ }
+})
+
+test('game information is discoverable through real internal links in the initial HTML',async()=>{
+ const directory=await readFile('dist/games.html','utf8')
+ for(const game of androidGames){
+  assert.ok(directory.includes('href="/portfolio/'+game.id+'"'),game.id+' is linked from the Android catalogue')
+  const html=await readFile('dist/portfolio/'+game.id+'.html','utf8')
+  assert.ok(html.includes(game.link),game.id+' keeps its official store link')
+  const browser=browserGames.find(item=>item.id===game.id)
+  if(browser){
+   assert.ok(html.includes('href="'+browser.playPath+'"'),game.id+' links back to the browser player')
+   const player=await readFile('dist'+browser.playPath+'.html','utf8')
+   assert.ok(player.includes('href="/portfolio/'+game.id+'"'),game.id+' links to its Android information')
+  }
+ }
+})
+
+test('homepage editorial introduction differs from the full browser catalogue',async()=>{
+ const home=await readFile('dist/index.html','utf8'),catalogue=await readFile('dist/play.html','utf8')
+ assert.ok(home.includes('Free games for your next break'))
+ assert.ok(!catalogue.includes('Free games for your next break'))
+ assert.ok(home.includes('href="/play/blockade"'))
+ assert.ok(home.includes('href="/games"'))
 })

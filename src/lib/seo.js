@@ -36,6 +36,7 @@ export function metadataFor(path) {
   const game=browserGames.find(game=>game.playPath===path)
   const androidGame=androidGames.find(game=>path==='/portfolio/'+game.id)
   const image=game?siteUrl+(game.browserFeatureGraphic||game.featureGraphic||game.image):androidGame?siteUrl+androidGame.featureGraphic:siteUrl+'/social-card.png'
+  if(path==='/apps'||path==='/apps/games')return {...metadataFor('/games'),title:info[0],description:info[1]}
   if(path==='/portfolio')return {...metadataFor('/websites'),canonical:siteUrl+'/websites'}
   if(/^\/portfolio\/[a-f\d]{24}$/i.test(path))return {title:'Project Details | SmartXApp Studio',description:'Explore this SmartXApp Studio project, its design and development details, and the live project link.',canonical:siteUrl+path,noindex:false}
   if(/^\/blogs\/[a-z0-9]+(?:-[a-z0-9]+)*$/.test(path))return {title:'Article | SmartXApp Studio Blog',description:'Articles and updates from SmartXApp Studio.',canonical:siteUrl+path,noindex:false}
@@ -90,10 +91,11 @@ export function updateMetadata(path, overrides={}) {
     Object.entries(attributes).forEach(([key,value])=>element.setAttribute(key,value))
   }
   set('meta[name="description"]',{name:'description',content:metadata.description})
-  set('meta[name="robots"]',{name:'robots',content:metadata.noindex?'noindex, follow':'index, follow, max-image-preview:large'})
+  const adminPage=path==='/admin'||path.startsWith('/admin/')
+  set('meta[name="robots"]',{name:'robots',content:metadata.noindex?(adminPage?'noindex, nofollow':'noindex, follow'):'index, follow, max-image-preview:large'})
   set('link[rel="canonical"]',{rel:'canonical',href:metadata.canonical})
   for(const [key,value] of Object.entries({title:metadata.title,description:metadata.description,url:metadata.canonical,type:'website',site_name:'SmartXApp Studio',image:metadata.image||`${siteUrl}/social-card.png`}))set(`meta[property="og:${key}"]`,{property:`og:${key}`,content:value})
-  for(const [key,value] of Object.entries({card:'summary_large_image',title:metadata.title,description:metadata.description,image:`${siteUrl}/social-card.png`}))set(`meta[name="twitter:${key}"]`,{name:`twitter:${key}`,content:value})
+  for(const [key,value] of Object.entries({card:'summary_large_image',title:metadata.title,description:metadata.description,image:metadata.image||`${siteUrl}/social-card.png`}))set(`meta[name="twitter:${key}"]`,{name:`twitter:${key}`,content:value})
   let schema=document.getElementById('structured-data')
   if(!schema){schema=document.createElement('script');schema.id='structured-data';schema.type='application/ld+json';document.head.appendChild(schema)}
   schema.textContent=JSON.stringify(structuredData(path,metadata))

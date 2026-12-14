@@ -32,7 +32,7 @@ test('prerendered routes, metadata, sitemap and crawler responses', async()=>{
       assert.equal(response.status,200,route)
       assert.equal((html.match(/<h1[ >]/g)||[]).length,1,route)
       assert.equal((html.match(/rel="canonical"/g)||[]).length,1,route)
-      assert.ok(html.includes(`href="${siteUrl}${route==='/'?'':route}"`),route)
+      assert.ok(html.includes(`href="${metadataFor(route).canonical}"`),route)
       assert.ok(html.includes('application/ld+json'),route)
       assert.ok(!html.includes('googletagmanager.com'), 'Analytics is still unpublished')
       titles.add(html.match(/<title>(.*?)<\/title>/s)[1])

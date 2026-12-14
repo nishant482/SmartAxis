@@ -36,6 +36,10 @@ The XML sitemap includes game pages, topic collections and relevant images. Veri
 
 ## Verification and measurement
 
+The homepage now has its own editorial introduction rather than duplicating the `/play` catalogue text. The identical Android catalogue routes `/apps` and `/apps/games` consistently declare `/games` as canonical in initial HTML and client metadata; they remain accessible for old links and are not separate sitemap entries. The `/games` page includes a compact expandable directory linking to all 29 on-site Android game information pages. Matching browser and Android pages link to each other, and related Android games remain within the games catalogue. Game-specific Twitter artwork now stays consistent with Open Graph after hydration. Admin pages retain noindex/nofollow directives both in their initial HTML and after client navigation.
+
+After `npm run build`, run `npm run test:seo`. The checks cover prerendered public routes, canonical tags, one H1 per page, unique titles, sitemap membership, structured data, original game guides, catalogue aliases and internal edition links. Keyword targets in this document are not claims of current ranking.
+
 Check production HTML, every browser runtime and `/sitemap-pages.xml` after deployment. Use Search Console's Pages and Sitemaps reports to inspect crawl/indexing status. Compare real queries, clicks, impressions, CTR and countries over time before changing content targets. Indexing requests and an account verification file do not establish that Google has indexed or ranked a URL.
 
 Google's [SEO Starter Guide](https://developers.google.com/search/docs/fundamentals/seo-starter-guide) supports useful original content, clear titles and internal linking. Its [international sites guidance](https://developers.google.com/search/docs/specialty/international/managing-multi-regional-sites) explains language and regional targeting. Existing Google Analytics remains the measurement setup until the owner's Google Tag Manager legal acceptance and container setup are complete.
