@@ -14,7 +14,8 @@
     "admin:setup": "node scripts/admin-setup.mjs",
     "test:backend": "node --test tests/backend.test.mjs",
     "test:traffic": "node --test tests/traffic.test.mjs",
-    "test:seo": "node --test tests/seo.test.mjs tests/discovery-seo.test.mjs"
+    "test:seo": "node --test tests/seo.test.mjs tests/discovery-seo.test.mjs",
+    "test:reviews": "node --test tests/reviews.test.mjs"
   },
   "dependencies": {
     "dotenv": "^18.0.1",

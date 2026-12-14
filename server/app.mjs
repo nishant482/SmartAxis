@@ -10,6 +10,7 @@ import { mkdir, writeFile, unlink } from 'node:fs/promises'
 import path from 'node:path'
 import { registerBlogs } from './blogs.mjs'
 import { registerTraffic } from './traffic.mjs'
+import { registerReviews } from './reviews.mjs'
 
 const deriveKey = promisify(scrypt)
 const categories = ['Web platforms', 'E-commerce', 'Mobile apps', 'Design', 'Other']
@@ -109,6 +110,7 @@ export function createApp({getDb, uploadDir, origins, production = false, distDi
   }
   registerBlogs(app,{getDb,auth,text,flag,RequestError,databaseConfigured,storeImage,removeImage})
   registerTraffic(app,{getDb,auth,production,RequestError})
+  registerReviews(app,{getDb,auth,production,RequestError,text,databaseConfigured})
   app.get('/api/health',async (req,res) => { if(!databaseConfigured)return res.json({status:'ok',database:'not configured',mode:'portfolio',contactEnabled:false}); const db=await getDb(); await db.command({ping:1}); res.json({status:'ok',database:'connected',contactEnabled:true}) })
   app.get('/sitemap-projects.xml',async (req,res)=>{
     const db=databaseConfigured?await getDb():null

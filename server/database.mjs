@@ -27,6 +27,9 @@ export async function getDb() {
       db.collection('trafficEvents').createIndex({expiresAt:1},{expireAfterSeconds:0}),
       db.collection('trafficEvents').createIndex({createdAt:-1,type:1}),
       db.collection('trafficEvents').createIndex({guestId:1,createdAt:-1}),
+      db.collection('gameReviews').createIndex({gameId:1,reviewerHash:1},{unique:true}),
+      db.collection('gameReviews').createIndex({gameId:1,status:1,publishedAt:-1}),
+      db.collection('gameReviews').createIndex({status:1,createdAt:-1}),
     ])
     await initializeAdmin(db)
     console.log('MongoDB connected; admin and indexes are ready.')
