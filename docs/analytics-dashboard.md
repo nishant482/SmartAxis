@@ -4,6 +4,8 @@ Sign in at `/admin`. Overview now shows first-party guest activity and Google re
 
 The first cards show **Total users (guest IDs)** across all currently stored guest records, **New users today**, **Visitors today**, and returning guests for the selected period. The guest table lists all retained guest IDs independently of the date filter. Today means UTC. Counts reflect retained, non-deleted browser IDs, not lifetime registered people; the retention policy still applies.
 
+The light admin interface has dedicated Overview, Offline Games, Guest users and Google reports pages. Game performance always includes the complete catalogue, with zeros for games without recorded activity. Offline-game visitors are distinct browsers that opened that specific game page or started it; players are distinct browsers with a successful embedded start. Card clicks and Play Store clicks stay separate. Historic page-view events are attributed from their game-page path, so older direct visits are included even when they lacked a game ID. Each Offline Game has a paginated visitor detail report. Game tables support search, sorting and CSV export; overview refreshes every 30 seconds without clearing current game filters.
+
 ## First-party activity
 
 On a production visit, `/api/traffic/guest` issues a random, HMAC-signed, HTTP-only, Secure, SameSite=Lax cookie scoped to `/api/traffic`. MongoDB stores the guest under a UUID. Subsequent visits from that browser keep the same ID; clearing cookies or changing browsers creates another guest. This is not a real-name account or a count of verified people.

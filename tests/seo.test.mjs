@@ -91,6 +91,14 @@ test('prerendered routes, metadata, sitemap and crawler responses', async()=>{
     const admin=await fetch(base+'/admin/projects')
     assert.equal(admin.status,200)
     assert.equal(admin.headers.get('x-robots-tag'),'noindex, nofollow')
+    assert.match(await admin.text(),/<meta name="robots" content="noindex, nofollow"/)
+    for(const route of ['/admin','/admin/games','/admin/visitors','/admin/google']){
+      const response=await fetch(base+route),html=await response.text()
+      assert.equal(response.status,200,route)
+      assert.match(html,/<title>Admin Panel \| SmartXApp Studio<\/title>/)
+      assert.match(html,/<meta name="robots" content="noindex, nofollow"/)
+      assert.ok(!html.includes('rel="canonical"'),route+' does not inherit a homepage canonical')
+    }
     assert.equal((await fetch(base+'/not-a-real-page')).status,404)
     assert.equal((await fetch(base+'/services/not-a-service')).status,404)
     assert.ok((await (await fetch(base+'/sitemap-projects.xml')).text()).includes('0123456789abcdef01234567'))
@@ -102,6 +110,7 @@ test('prerendered routes, metadata, sitemap and crawler responses', async()=>{
 
 test('Vercel serves prerendered project HTML before the dynamic shell', async()=>{
   const config=JSON.parse(await readFile('vercel.json','utf8'))
+  assert.equal(config.rewrites.find(rule=>rule.source==='/admin/:path*')?.destination,'/admin-shell.html')
   const fallback=config.rewrites.findIndex(rule=>rule.source==='/portfolio/:id')
   assert.ok(fallback>=0)
   for(const route of Object.keys(pageMetadata).filter(route=>route.startsWith('/portfolio/'))){
@@ -117,7 +126,7 @@ test('Vercel serves prerendered project HTML before the dynamic shell', async()=
   assert.equal(redirect?.destination,siteUrl+'/:path*')
   assert.equal(redirect?.permanent,true)
   const privacy=await readFile('dist/privacy.html','utf8')
-  assert.ok(privacy.includes('Last Updated: December 9, 2026'))
+  assert.ok(privacy.includes('Last Updated: December 14, 2026'))
   assert.ok(privacy.includes('ayush501garg@gmail.com'))
   assert.ok(privacy.includes('11. Contact Us'))
 })

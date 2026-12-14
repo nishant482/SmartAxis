@@ -248,7 +248,8 @@ export function createApp({getDb, uploadDir, origins, production = false, distDi
     app.get('/apps',(req,res)=>res.sendFile(path.join(distDir,'apps.html')))
     app.get('/blogs',(req,res)=>res.sendFile(path.join(distDir,'blogs.html')))
     app.use(express.static(distDir,{extensions:['html']}))
-    app.get(['/admin','/admin/{*path}','/portfolio/:id','/blogs/:slug'],(req,res)=>res.sendFile(path.join(distDir,'shell.html')))
+    app.get(['/admin','/admin/{*path}'],(req,res)=>res.sendFile(path.join(distDir,'admin-shell.html')))
+    app.get(['/portfolio/:id','/blogs/:slug'],(req,res)=>res.sendFile(path.join(distDir,'shell.html')))
     app.get('/{*path}',(req,res)=>res.status(404).sendFile(path.join(distDir,'404.html')))
   }
   app.use((error,req,res,next) => {

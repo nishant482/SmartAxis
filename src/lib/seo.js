@@ -76,7 +76,7 @@ export function structuredData(path, metadata) {
     if(crumbs.length>1)graph.push({'@type':'BreadcrumbList',itemListElement:crumbs.map(([name,url],index)=>({'@type':'ListItem',position:index+1,name,item:siteUrl+(url==='/'?'':url)}))})
   }
   if(path==='/privacy'){
-    graph[2].dateModified='2026-12-09'
+    graph[2].dateModified='2026-12-14'
     graph[2].about={'@id':organization['@id']}
   }
   return {'@context':'https://schema.org','@graph':graph}

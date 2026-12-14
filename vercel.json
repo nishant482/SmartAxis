@@ -203,7 +203,7 @@
     },
     {
       "source": "/admin/:path*",
-      "destination": "/shell.html"
+      "destination": "/admin-shell.html"
     },
     {
       "source": "/portfolio/vbike",
