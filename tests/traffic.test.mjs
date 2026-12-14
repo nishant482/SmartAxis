@@ -43,12 +43,20 @@ test('guest persistence, event ownership, deduplication, reports and privacy del
   const second=await request('/api/traffic/guest',{}),secondCookie=second.headers.get('set-cookie').split(';')[0]
   await request('/api/traffic/events',{...event,eventId:randomUUID(),sessionId:randomUUID()},secondCookie)
   const login=await request('/api/admin/login',{username:'test',password}),admin=login.headers.get('set-cookie').split(';')[0]
+  const oldDate=new Date(Date.now()-45*86400000)
+  await db.collection('guests').insertOne({_id:randomUUID(),firstSeen:oldDate,lastSeen:oldDate,device:'Test historical browser'})
   const report=await (await request('/api/admin/traffic?days=7',null,admin)).json()
   assert.equal(report.totals.visitors,2);assert.equal(report.totals.pageViews,2);assert.equal(report.totals.sessions,2)
   assert.equal(report.totals.newGuests,2);assert.equal(report.games[0]._id,'blockade-board');assert.equal(report.games[0].totalClicks,2);assert.equal(report.games[0].starts,1)
-  assert.equal(report.guests.length,2);assert.ok(report.guests.every(g=>!g.expiresAt))
+  assert.equal(report.totals.totalUsers,3,'Total users includes guest IDs outside the selected date range')
+  assert.equal(report.totals.todayNew,2);assert.equal(report.totals.todayVisitors,2)
+  assert.equal(report.totals.returningGuests,0)
+  assert.equal(report.guests.length,3);assert.ok(report.guests.every(g=>!g.expiresAt))
+  await db.collection('guests').updateOne({_id:guest.guestId},{$set:{firstSeen:oldDate}})
+  const returned=await (await request('/api/admin/traffic?days=7',null,admin)).json()
+  assert.equal(returned.totals.returningGuests,1);assert.equal(returned.totals.newGuests,1)
   assert.equal((await request('/api/traffic/forget',{},cookie)).status,200)
-  assert.equal(await db.collection('guests').countDocuments(),1)
+  assert.equal(await db.collection('guests').countDocuments(),2)
   assert.equal(await db.collection('trafficEvents').countDocuments(),1)
   assert.equal((await db.collection('trafficEvents').findOne()).guestId,(await second.json()).guestId)
  }finally{

@@ -47,9 +47,9 @@ export function registerTraffic(app,{getDb,auth,production,RequestError,secret=p
  })
  app.get('/api/admin/traffic',auth,async(req,res)=>{
   const days=[7,30,90].includes(Number(req.query.days))?Number(req.query.days):30
-  const end=new Date(),start=new Date(Date.UTC(end.getUTCFullYear(),end.getUTCMonth(),end.getUTCDate())-(days-1)*day)
+  const end=new Date(),today=new Date(Date.UTC(end.getUTCFullYear(),end.getUTCMonth(),end.getUTCDate())),start=new Date(+today-(days-1)*day)
   const match={createdAt:{$gte:start,$lte:end}},db=req.db,page=Math.max(1,Math.min(10000,parseInt(req.query.page,10)||1))
-  const [results,newGuests,guests,totalGuests]=await Promise.all([
+  const [results,newGuests,guests,totalGuests,todayNew,todayVisitors,returningGuests]=await Promise.all([
    db.collection('trafficEvents').aggregate([{$match:match},{$facet:{
     totals:[{$group:{_id:null,guests:{$addToSet:'$guestId'},sessions:{$addToSet:{$concat:['$guestId',':','$sessionId']}},pageViews:{$sum:{$cond:[{$eq:['$type','page_view']},1,0]}},clicks:{$sum:{$cond:[{$eq:['$type','game_click']},1,0]}},starts:{$sum:{$cond:[{$eq:['$type','game_start']},1,0]}},storeClicks:{$sum:{$cond:[{$eq:['$type','store_click']},1,0]}}}},{$project:{_id:0,visitors:{$size:'$guests'},sessions:{$size:'$sessions'},pageViews:1,clicks:1,starts:1,storeClicks:1}}],
     games:[{$match:{gameId:{$exists:true}}},{$group:{_id:'$gameId',visitors:{$addToSet:'$guestId'},clicks:{$sum:{$cond:[{$eq:['$type','game_click']},1,0]}},starts:{$sum:{$cond:[{$eq:['$type','game_start']},1,0]}},storeClicks:{$sum:{$cond:[{$eq:['$type','store_click']},1,0]}}}},{$project:{_id:1,visitors:{$size:'$visitors'},clicks:1,starts:1,storeClicks:1,totalClicks:{$add:['$clicks','$storeClicks']}}},{$sort:{totalClicks:-1,starts:-1,_id:1}}],
@@ -58,11 +58,14 @@ export function registerTraffic(app,{getDb,auth,production,RequestError,secret=p
     sources:[{$match:{type:'page_view'}},{$group:{_id:'$source',views:{$sum:1}}},{$sort:{views:-1}},{$limit:15}]
    }}]).toArray(),
    db.collection('guests').countDocuments({firstSeen:{$gte:start,$lte:end}}),
-   db.collection('guests').find({lastSeen:{$gte:start,$lte:end}},{projection:{expiresAt:0}}).sort({lastSeen:-1}).skip((page-1)*20).limit(20).toArray(),
-   db.collection('guests').countDocuments({lastSeen:{$gte:start,$lte:end}})
+   db.collection('guests').find({},{projection:{expiresAt:0}}).sort({lastSeen:-1}).skip((page-1)*20).limit(20).toArray(),
+   db.collection('guests').countDocuments(),
+   db.collection('guests').countDocuments({firstSeen:{$gte:today,$lte:end}}),
+   db.collection('guests').countDocuments({lastSeen:{$gte:today,$lte:end}}),
+   db.collection('guests').countDocuments({firstSeen:{$lt:start},lastSeen:{$gte:start,$lte:end}})
   ])
   const result=results[0]||{}
-  res.json({days,start,end,timezone:'UTC',totals:{visitors:0,sessions:0,pageViews:0,clicks:0,starts:0,storeClicks:0,...result.totals?.[0],newGuests},games:(result.games||[]).map(g=>({...g,title:catalogue.get(g._id)?.browserTitle||catalogue.get(g._id)?.title||g._id})),daily:result.daily||[],pages:result.pages||[],sources:result.sources||[],guests:guests.map(({_id,...g})=>({id:_id,...g})),page,totalGuests,pagesCount:Math.max(1,Math.ceil(totalGuests/20)),generatedAt:new Date()})
+  res.json({days,start,end,timezone:'UTC',totals:{visitors:0,sessions:0,pageViews:0,clicks:0,starts:0,storeClicks:0,...result.totals?.[0],newGuests,totalUsers:totalGuests,todayNew,todayVisitors,returningGuests},games:(result.games||[]).map(g=>({...g,title:catalogue.get(g._id)?.browserTitle||catalogue.get(g._id)?.title||g._id})),daily:result.daily||[],pages:result.pages||[],sources:result.sources||[],guests:guests.map(({_id,...g})=>({id:_id,...g})),page,totalGuests,pagesCount:Math.max(1,Math.ceil(totalGuests/20)),generatedAt:new Date()})
  })
  app.get('/api/admin/google-reports',auth,async(req,res)=>res.json(await googleReports(Number(req.query.days))))
 }

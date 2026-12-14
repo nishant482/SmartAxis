@@ -2,6 +2,8 @@
 
 Sign in at `/admin`. Overview now shows first-party guest activity and Google reporting connection status. Existing projects, blogs, inquiries and account controls remain available; the old content summary is under Content management.
 
+The first cards show **Total users (guest IDs)** across all currently stored guest records, **New users today**, **Visitors today**, and returning guests for the selected period. The guest table lists all retained guest IDs independently of the date filter. Today means UTC. Counts reflect retained, non-deleted browser IDs, not lifetime registered people; the retention policy still applies.
+
 ## First-party activity
 
 On a production visit, `/api/traffic/guest` issues a random, HMAC-signed, HTTP-only, Secure, SameSite=Lax cookie scoped to `/api/traffic`. MongoDB stores the guest under a UUID. Subsequent visits from that browser keep the same ID; clearing cookies or changing browsers creates another guest. This is not a real-name account or a count of verified people.
