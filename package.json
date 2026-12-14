@@ -12,7 +12,8 @@
     "dev:server": "node --watch server/index.mjs",
     "start": "node server/index.mjs",
     "admin:setup": "node scripts/admin-setup.mjs",
-    "test:backend": "node --test tests/backend.test.mjs"
+    "test:backend": "node --test tests/backend.test.mjs",
+    "test:traffic": "node --test tests/traffic.test.mjs"
   },
   "dependencies": {
     "dotenv": "^18.0.1",
@@ -29,6 +30,7 @@
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.7",
     "@vitejs/plugin-react": "^6.1.1",
+    "mongodb-memory-server-core": "^12.0.0",
     "oxlint": "^1.81.0",
     "vite": "^8.3.0"
   }

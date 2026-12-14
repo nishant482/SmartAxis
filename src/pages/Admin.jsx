@@ -4,6 +4,7 @@ import { useRouter } from '../lib/RouterContext'
 import { api, useResource } from '../lib/api'
 import Brand from '../components/Brand'
 import AdminBlogs from '../components/AdminBlogs'
+import AdminAnalytics from '../components/AdminAnalytics'
 import ResourceState from '../components/ResourceState'
 import Icon from '../components/Icon'
 import '../styles/admin.css'
@@ -19,7 +20,8 @@ function Login({onLogin,notice}) {
   return <div className="admin-login"><div className="admin-login-card"><Brand/><span className="admin-kicker">SMARTXAPP STUDIO / CONTENT STUDIO</span><h1>Welcome back.</h1><p>Manage your work. Stay close to your next opportunity.</p><Alert>{notice}</Alert><form onSubmit={submit}><label>Username<input autoComplete="username" value={username} onChange={e=>setUsername(e.target.value)} required autoFocus/></label><label>Password<input type="password" autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} required maxLength={256}/></label><Alert>{error}</Alert><button className="admin-primary" disabled={busy}>{busy?'Signing in…':'Sign in to your workspace'}</button></form><Link to="/" className="admin-back"> Back to website</Link></div><p className="admin-login-note">A private workspace for your projects and conversations.</p></div>
 }
 
-function Overview() {
+function Overview() { return <><AdminAnalytics/><details className="analytics-panel"><summary>Content management</summary><ContentOverview/></details></> }
+function ContentOverview() {
   const resource=useResource('/api/admin/overview'),stats=resource.data
   return <><div className="admin-heading"><div><span className="admin-kicker">YOUR WORKSPACE AT A GLANCE</span><h1>Good to see you.</h1><p>Keep your portfolio current and your conversations moving.</p></div><Link to="/admin/projects" className="admin-primary">Manage projects </Link></div><ResourceState {...resource}>{stats&&<><div className="admin-stats">{[['Total projects',stats.projects,'design'],['Published projects',stats.published,'globe'],['Total inquiries',stats.inquiries,'nodes'],['New inquiries',stats.unread,'bolt']].map(([label,value,icon])=><article key={label}><div><span>{label}</span><Icon name={icon} size={20}/></div><strong>{value}</strong><small>{label==='New inquiries'?'Waiting for your attention':'Live from your workspace'}</small></article>)}</div><div className="admin-quick-grid"><Link to="/admin/projects" className="admin-quick-card"><Icon name="design" size={30}/><h2>Put your work out there.</h2><p>Add a project with its image, story, and live link. Publish it when it is ready.</p><span>Open projects </span></Link><Link to="/admin/inquiries" className="admin-quick-card"><Icon name="nodes" size={30}/><h2>Your next conversation.</h2><p>Read incoming inquiries, track follow-ups, and archive completed conversations.</p><span>Open inbox </span></Link></div></>}</ResourceState></>
 }

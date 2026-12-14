@@ -38,7 +38,9 @@ The public site uses one persistent header. Route changes replace page content, 
 
 ## Data and images
 
-The database name is configured by `MONGODB_DB` (default `smartaxis`). Collections are `admins`, `sessions`, `projects`, and `inquiries`. Existing portfolio examples are not automatically inserted into the database.
+The database name is configured by `MONGODB_DB` (default `smartaxis`). Collections include `admins`, `sessions`, `projects`, `inquiries`, `blogPosts`, `guests`, and `trafficEvents`. Existing portfolio examples are not automatically inserted into the database.
+
+The `/admin` overview includes automatic guest IDs, page views, game starts, game click rankings and Play Store outbound clicks. Tracking begins with deployment and respects browser privacy signals and the opt-out/deletion controls on `/privacy`. Google Analytics and Search Console panels require separate read-only server API authorization; missing authorization is shown explicitly. See [analytics dashboard setup](docs/analytics-dashboard.md). Run `npm run test:traffic` for isolated, disposable MongoDB integration tests without production credentials.
 
 Local hosting stores images in `server/uploads` and serves them through `/uploads`; back up both MongoDB and this folder. The Vercel entrypoint stores processed images in the MongoDB `projectImages` collection and serves the same URLs, so redeploys do not lose images. Existing local files are not automatically migrated. Uploads are limited to 4 MB to leave room for multipart fields within Vercel's request limit.
 

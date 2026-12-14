@@ -4,6 +4,7 @@ import { useDiscovery } from '../lib/discovery'
 import { browserGames } from '../data/games'
 import GameCard from '../components/GameCard'
 import GameGuide from '../components/GameGuide'
+import { trackActivity } from '../lib/guest-activity'
 
 function frameStatus(frame){
  try{
@@ -22,6 +23,8 @@ export default function PlayGame({game}){
  const [reload,setReload]=useState(0),[theater,setTheater]=useState(false),[message,setMessage]=useState('')
  const [frameScale,setFrameScale]=useState(1)
  const frame=useRef(null),player=useRef(null)
+ const countedStart=useRef(false)
+ useEffect(()=>{if(loaded&&!countedStart.current){countedStart.current=true;trackActivity('game_start',game.id)}},[loaded,game.id])
  const title=game.browserTitle||game.title,art=game.browserFeatureGraphic||game.featureGraphic||game.cover||game.image
  useEffect(()=>{if(playRequest===game.id)setPlayRequest(null)},[playRequest,game.id,setPlayRequest])
  useEffect(()=>{

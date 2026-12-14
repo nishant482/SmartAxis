@@ -5,6 +5,7 @@ import { lazy, Suspense } from 'react'
 import { useRouter } from './lib/RouterContext'
 import { updateMetadata } from './lib/seo'
 import { initializeAnalytics } from './lib/analytics'
+import { recordGuestPage } from './lib/guest-activity'
 import Header from './components/Header'
 import Footer from './components/Footer'
 import GameLibrary from './pages/GameLibrary'
@@ -66,6 +67,7 @@ function Site() {
   useEffect(() => {
     updateMetadata(path)
     initializeAnalytics(path)
+    recordGuestPage(path)
     if (!initial.current) main.current?.focus({ preventScroll: true })
     initial.current = false
   }, [path, title, serviceSlug, projectSlug, isAdmin])

@@ -1,0 +1,85 @@
+import {test} from 'node:test'
+import assert from 'node:assert/strict'
+import {MongoClient} from 'mongodb'
+import {MongoMemoryServer} from 'mongodb-memory-server-core'
+import {randomUUID,generateKeyPairSync} from 'node:crypto'
+import {createApp,passwordHash} from '../server/app.mjs'
+import {googleReports} from '../server/google-reports.mjs'
+
+test('guest persistence, event ownership, deduplication, reports and privacy deletion',{timeout:120000},async()=>{
+ const memory=await MongoMemoryServer.create({binary:{downloadDir:'qa/mongodb-binaries'}})
+ const client=new MongoClient(memory.getUri(),{serverSelectionTimeoutMS:10000}),name='smartaxis_test_'+randomUUID().replaceAll('-','').slice(0,16)
+ let server
+ try{
+  await client.connect();const db=client.db(name),password=randomUUID()
+  await db.collection('admins').insertOne({username:'test',passwordHash:await passwordHash(password)})
+  const app=createApp({getDb:async()=>db,origins:['http://localhost:5173'],uploadDir:'server/uploads'})
+  server=await new Promise(resolve=>{const s=app.listen(0,'127.0.0.1',()=>resolve(s))})
+  const base='http://127.0.0.1:'+server.address().port
+  const request=(path,body,cookie='',extra={})=>fetch(base+path,{method:body?'POST':'GET',headers:{'Content-Type':'application/json','X-Requested-With':'SmartAxis',Origin:'http://localhost:5173','User-Agent':'Integration browser',Cookie:cookie,...extra},body:body?JSON.stringify(body):undefined})
+  assert.equal((await request('/api/admin/traffic')).status,401)
+  assert.equal((await request('/api/admin/google-reports')).status,401)
+  assert.equal((await request('/api/traffic/guest',{},'',{Origin:'https://example.invalid'})).status,403)
+  const first=await request('/api/traffic/guest',{}),cookie=first.headers.get('set-cookie').split(';')[0],guest=await first.json()
+  assert.match(first.headers.get('set-cookie'),/HttpOnly/)
+  assert.match(first.headers.get('set-cookie'),/SameSite=Lax/)
+  assert.equal((await (await request('/api/traffic/guest',{},cookie)).json()).guestId,guest.guestId)
+  assert.equal(await db.collection('guests').countDocuments(),1)
+  const sessionId=randomUUID(),event={eventId:randomUUID(),sessionId,type:'page_view',path:'/',referrer:'https://www.google.com/search?q=private-search&email=private@example.com',guestId:'forged'}
+  assert.equal((await request('/api/traffic/events',event)).status,401)
+  assert.equal((await request('/api/traffic/events',event,'sx_guest='+randomUUID()+'.'+'0'.repeat(64))).status,401)
+  assert.equal((await request('/api/traffic/events',event,cookie)).status,201)
+  assert.equal((await (await request('/api/traffic/events',event,cookie)).json()).duplicate,true)
+  assert.equal(await db.collection('trafficEvents').countDocuments(),1)
+  const saved=await db.collection('trafficEvents').findOne()
+  assert.equal(saved.guestId,guest.guestId);assert.equal(saved.source,'www.google.com')
+  assert.ok(!JSON.stringify(saved).includes('private-search'));assert.ok(!('ip' in saved))
+  for(const path of ['/admin','/admin/account','/contact','/api/contact','//evil','/?email=secret'])assert.equal((await request('/api/traffic/events',{...event,eventId:randomUUID(),path},cookie)).status,400)
+  assert.equal((await request('/api/traffic/events',{...event,eventId:randomUUID(),type:'game_click',gameId:'invented'},cookie)).status,400)
+  for(const type of ['game_click','game_start','store_click'])assert.equal((await request('/api/traffic/events',{...event,eventId:randomUUID(),path:'/play/blockade',type,gameId:'blockade-board'},cookie)).status,201)
+  const opted=await request('/api/traffic/guest',{},'',{DNT:'1'});assert.equal((await opted.json()).disabled,true);assert.equal(opted.headers.get('set-cookie'),null)
+  assert.equal((await (await request('/api/traffic/guest',{},'',{'Sec-GPC':'1'})).json()).disabled,true)
+  assert.equal((await (await request('/api/traffic/guest',{},'',{'User-Agent':'Googlebot'})).json()).disabled,true)
+  const second=await request('/api/traffic/guest',{}),secondCookie=second.headers.get('set-cookie').split(';')[0]
+  await request('/api/traffic/events',{...event,eventId:randomUUID(),sessionId:randomUUID()},secondCookie)
+  const login=await request('/api/admin/login',{username:'test',password}),admin=login.headers.get('set-cookie').split(';')[0]
+  const report=await (await request('/api/admin/traffic?days=7',null,admin)).json()
+  assert.equal(report.totals.visitors,2);assert.equal(report.totals.pageViews,2);assert.equal(report.totals.sessions,2)
+  assert.equal(report.totals.newGuests,2);assert.equal(report.games[0]._id,'blockade-board');assert.equal(report.games[0].totalClicks,2);assert.equal(report.games[0].starts,1)
+  assert.equal(report.guests.length,2);assert.ok(report.guests.every(g=>!g.expiresAt))
+  assert.equal((await request('/api/traffic/forget',{},cookie)).status,200)
+  assert.equal(await db.collection('guests').countDocuments(),1)
+  assert.equal(await db.collection('trafficEvents').countDocuments(),1)
+  assert.equal((await db.collection('trafficEvents').findOne()).guestId,(await second.json()).guestId)
+ }finally{
+  if(server)await new Promise(resolve=>server.close(resolve))
+  assert.match(name,/^smartaxis_test_[a-f\d]{16}$/)
+  await client.db(name).dropDatabase().catch(()=>{});await client.close();await memory.stop()
+ }
+})
+
+test('Google panels are explicitly disconnected without server credentials',async()=>{
+ const report=await googleReports(30,{env:{}})
+ assert.equal(report.connected,false);assert.equal(report.analytics.status,'not_connected')
+ assert.ok(!report.analytics.totals)
+})
+test('Google reporting uses read-only scopes and returns actual API results',async()=>{
+ const {privateKey}=generateKeyPairSync('rsa',{modulusLength:2048})
+ const calls=[],env={GOOGLE_SERVICE_ACCOUNT_JSON:JSON.stringify({client_email:'testing@example.invalid',private_key:privateKey.export({type:'pkcs8',format:'pem'})})}
+ const fetcher=async(url,options)=>{
+  calls.push({url,options})
+  if(url.includes('oauth2')){
+   const jwt=options.body.get('assertion').split('.'),claims=JSON.parse(Buffer.from(jwt[1],'base64url'))
+   assert.match(claims.scope,/analytics.readonly/);assert.match(claims.scope,/webmasters.readonly/)
+   return Response.json({access_token:'test-token',expires_in:3600})
+  }
+  const body=JSON.parse(options.body)
+  if(url.includes('analyticsdata'))return Response.json({rows:[{dimensionValues:[{value:'India'}],metricValues:body.metrics.map(()=>({value:'7'}))}]})
+  return Response.json({rows:[{keys:['example query'],clicks:3,impressions:20,position:4.5,ctr:0.15}]})
+ }
+ const report=await googleReports(7,{env,fetcher})
+ assert.equal(report.analytics.status,'connected');assert.equal(report.search.status,'connected')
+ assert.equal(report.analytics.totals[0],7);assert.equal(report.search.queries[0].clicks,3)
+ assert.ok(!JSON.stringify(report).includes('test-token'));assert.ok(!JSON.stringify(report).includes('PRIVATE KEY'))
+ assert.equal(calls.length,8)
+})
