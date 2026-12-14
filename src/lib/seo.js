@@ -7,9 +7,9 @@ import { devotionalPages,bhaktiStoreUrl } from '../data/devotional.js'
 
 export const siteUrl = 'https://smartxapp-studio.vercel.app'
 export const pageMetadata = {
-  '/': ['Free Online Games - No Download | SmartXApp Studio', 'Play free browser games from SmartXApp Studio: Blockade, fruit puzzles, Block Blast, Chess, Color Dots and Knife Hit. Discover our Android games on Google Play.'],
-  '/games': ['Play Store Games | SmartXApp Studio', 'Browse Android puzzle, arcade, merge and board games by SmartXApp Studio. Open the official Google Play listings directly from the collection.'],
-  '/play': ['Free Browser Games - Play Online | SmartXApp Studio', 'Play free browser games by SmartXApp Studio. Try Blockade, fruit merge puzzles, Chess, Water Sort, Color Dots, Block Blast and Knife Hit with mouse or touch controls.'],
+  '/': ['Free Online Games - No Download | SmartXApp Studio', 'Play free online games in your browser on mobile or PC. Try Chess, Blockade, Water Sort, Block Blast, fruit merge and emoji puzzles. No app download needed.'],
+  '/games': ['Android Games - Puzzle, Board & Arcade | SmartXApp Studio', 'Browse Android puzzle, arcade, merge and board games by SmartXApp Studio. Open the official Google Play listings directly from the collection.'],
+  '/play': ['Free Browser Games for PC & Mobile | SmartXApp Studio', 'Play browser games for PC and mobile without installing an app. Choose puzzle, strategy, board and arcade games with mouse or touch controls.'],
   '/services': ['Web & App Development Services in India | SmartXApp Studio', 'Explore SmartXApp Studio services for businesses in India: websites, mobile apps, UI/UX design, e-commerce, SaaS, custom software and API integrations.'],
   '/solutions': ['Digital Solutions for Your Business | SmartXApp Studio', 'Discover web, mobile and software solutions from SmartXApp Studio, designed around your business workflows, customers and growth plans.'],
   '/websites': ['Website Development Portfolio | SmartXApp Studio', 'Explore business websites, online stores and web platforms designed and developed by SmartXApp Studio.'],

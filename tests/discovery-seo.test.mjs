@@ -4,6 +4,7 @@ import {readFile} from 'node:fs/promises'
 import {gameCollections,gamesForCatalogue} from '../src/data/game-collections.js'
 import {browserGames,androidGames} from '../src/data/games.js'
 import {gameGuides} from '../src/data/game-guides.js'
+import {gameSearchContent} from '../src/data/game-search-content.js'
 import {siteUrl,metadataFor} from '../src/lib/seo.js'
 
 test('Blockade is the first of thirteen playable games and maps to its original Android identity',()=>{
@@ -71,8 +72,26 @@ test('game information is discoverable through real internal links in the initia
 
 test('homepage editorial introduction differs from the full browser catalogue',async()=>{
  const home=await readFile('dist/index.html','utf8'),catalogue=await readFile('dist/play.html','utf8')
- assert.ok(home.includes('Free games for your next break'))
- assert.ok(!catalogue.includes('Free games for your next break'))
+ assert.ok(home.includes('Play free online games without downloading'))
+ assert.ok(!catalogue.includes('Play free online games without downloading'))
  assert.ok(home.includes('href="/play/blockade"'))
  assert.ok(home.includes('href="/games"'))
+})
+
+test('priority keyword targets match playable games and visible player guidance',async()=>{
+ for(const [slug,content] of Object.entries(gameSearchContent)){
+  const game=browserGames.find(game=>(game.slug||game.id)===slug)
+  assert.ok(game,'Keyword target has a playable edition: '+slug)
+  const meta=metadataFor(game.playPath),html=await readFile('dist'+game.playPath+'.html','utf8')
+  assert.equal(meta.title,content.title+' | SmartXApp Studio')
+  assert.equal(meta.description,content.description)
+  for(const [question] of content.faqs)assert.ok(html.includes(question),'Player question appears in initial HTML: '+question)
+  for(const [target,label] of content.related){
+   assert.ok(html.includes('href="'+target+'"'))
+   assert.ok(html.includes(label))
+  }
+ }
+ const chess=await readFile('dist/play/chess.html','utf8'),blockade=await readFile('dist/play/blockade.html','utf8')
+ assert.ok(chess.includes('local two-player'))
+ assert.ok(blockade.includes('does not offer remote online matchmaking'))
 })
