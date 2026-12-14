@@ -30,3 +30,7 @@ Being signed in to Google in Chrome does not authenticate a Vercel server. Autom
 Service account keys and access tokens are never returned to the browser. Reports cache for five minutes within a server instance; missing credentials are shown as **not connected**, not as zero traffic. Google data covers complete UTC dates through yesterday; Search Console finalized data may lag. Query rows are limited to the top 20, and Google may omit anonymized queries. Average positions are not fixed SERP ranks.
 
 Official references: [GA4 reporting](https://developers.google.com/analytics/devguides/reporting/data/v1/basics), [GA4 authorization setup](https://developers.google.com/analytics/devguides/reporting/data/v1/quickstart), [Search Console API](https://developers.google.com/webmaster-tools/v1/searchanalytics/query).
+
+## Administrator password recovery
+
+If the current password is lost, the deployment owner can set server-only `ADMIN_PASSWORD_RESET_HASH` (the existing salted scrypt format) and a new unique `ADMIN_PASSWORD_RESET_VERSION`, then redeploy. Database initialization updates the configured administrator once per version and revokes that administrator's sessions. It records the completed version so subsequent Account password changes are preserved across cold starts. Recovery has no public HTTP endpoint. Never put a plaintext password or the recovery hash in Git or a frontend environment variable.

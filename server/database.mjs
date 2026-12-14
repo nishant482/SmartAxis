@@ -1,4 +1,5 @@
 import { MongoClient } from 'mongodb'
+import {initializeAdmin} from './admin-bootstrap.mjs'
 
 let client
 let db
@@ -27,7 +28,7 @@ export async function getDb() {
       db.collection('trafficEvents').createIndex({createdAt:-1,type:1}),
       db.collection('trafficEvents').createIndex({guestId:1,createdAt:-1}),
     ])
-    if (process.env.ADMIN_PASSWORD_HASH) await db.collection('admins').updateOne({username:process.env.ADMIN_USERNAME||'admin'},{$setOnInsert:{passwordHash:process.env.ADMIN_PASSWORD_HASH,createdAt:new Date()}},{upsert:true})
+    await initializeAdmin(db)
     console.log('MongoDB connected; admin and indexes are ready.')
     return db
   })().catch(error=>{ready=null;throw error})
