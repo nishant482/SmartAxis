@@ -162,3 +162,5 @@ The existing GA4 Google tag G-5B8S4H1W11 remains active when VITE_GTM_CONTAINER_
 ## Browser catalogue and international English search (December 14, 2026)
 
 Blockade is first in the 13-game browser catalogue and maps to the original com.blockade.board.game source. Browser tabs, the logo and collection links clear stale search filters; a Show all games control exposes filtered results. The five crawlable English topic collections and all player guides are prerendered with their own metadata, canonical URLs, sitemap entries and internal links. Structured lists share the displayed catalogue ordering. See docs/international-game-seo.md for search intents and measurement limits. The first catalogue feature image receives eager/high fetch priority; game runtime files still load only on play.
+
+Font stylesheet discovery uses HTML head links and preconnects rather than a CSS @import; the existing font families and display=swap behavior are retained. The fallback client shell describes the active gaming site instead of the retired MAGNET SHIFT game. Search Console exports and owner-specific metrics remain in ignored qa/ and are not published with the site.
