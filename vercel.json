@@ -10,6 +10,14 @@
   },
   "rewrites": [
     {
+      "source": "/guides",
+      "destination": "/guides.html"
+    },
+    {
+      "source": "/guides/:slug",
+      "destination": "/guides/:slug.html"
+    },
+    {
       "source": "/play/arcade-games",
       "destination": "/play/arcade-games.html"
     },

@@ -28,12 +28,16 @@ import About from './pages/About'
 import Privacy from './pages/Privacy'
 import Terms from './pages/Terms'
 import NotFound from './pages/NotFound'
+import PlayingGuides from './pages/PlayingGuides'
+import {playingGuides} from './data/playing-guides'
 import './App.css'
 
 const Admin = lazy(() => import('./pages/Admin'))
 
 const devotionalRoutes=Object.fromEntries(devotionalPages.map(page=>[page.path,[()=> <DevotionalApp path={page.path}/>,page.title]]))
 const pages = {
+  '/guides': [PlayingGuides,'Game guides'],
+  ...Object.fromEntries(playingGuides.map(guide=>[guide.path,[()=> <PlayingGuides slug={guide.slug}/>,guide.title]])),
   ...devotionalRoutes,
   ...Object.fromEntries(gameCollections.map(topic=>[topic.path,[()=> <GameLibrary onlineOnly topic={topic}/>,topic.heading]])),
   '/games': [GameLibrary, 'Our games'],

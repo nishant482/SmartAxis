@@ -3,6 +3,7 @@ import { readFile, writeFile, mkdir } from 'node:fs/promises'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { metadataFor, pageMetadata, structuredData, siteUrl, gamingSitemapRoutes } from '../src/lib/seo.js'
+import {playingGuides} from '../src/data/playing-guides.js'
 
 await build({build:{ssr:'src/entry-server.jsx',outDir:'.prerender',emptyOutDir:true}})
 const { render }=await import(pathToFileURL(path.resolve('.prerender/entry-server.js')))
@@ -38,5 +39,5 @@ await writeFile('dist/404.html',documentFor('/404',render('/404')))
 await writeFile('dist/shell.html',template)
 const adminShell=template.replace(/<title>.*?<\/title>/s,'<title>Admin Panel | SmartXApp Studio</title>').replace(/<meta name="description"[^>]*>/,'').replace('</head>','<meta name="robots" content="noindex, nofollow" /></head>')
 await writeFile('dist/admin-shell.html',adminShell)
-await writeFile('dist/sitemap-pages.xml',`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">${gamingSitemapRoutes.map(route=>{const metadata=metadataFor(route);return `<url><loc>${escape(metadata.canonical)}</loc>${metadata.image&&!metadata.image.endsWith('/social-card.png')?`<image:image><image:loc>${escape(metadata.image)}</image:loc></image:image>`:''}</url>`}).join('')}</urlset>`)
+await writeFile('dist/sitemap-pages.xml',`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">${gamingSitemapRoutes.map(route=>{const metadata=metadataFor(route),modified=playingGuides.find(guide=>guide.path===route)?.modified;return `<url><loc>${escape(metadata.canonical)}</loc>${modified?`<lastmod>${modified}</lastmod>`:""}${metadata.image&&!metadata.image.endsWith('/social-card.png')?`<image:image><image:loc>${escape(metadata.image)}</image:loc></image:image>`:''}</url>`}).join('')}</urlset>`)
 console.log(`Prerendered ${Object.keys(pageMetadata).length} public pages and 404.`)

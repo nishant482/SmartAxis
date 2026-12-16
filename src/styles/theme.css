@@ -1,5 +1,5 @@
 /* A white arcade by default, with the same layout in the optional dark theme. */
-:root[data-theme=light]{color-scheme:light;background:#f6f7fb;color:#252638;--portal-surface:#fff;--portal-border:#e7e8f0;--portal-ink:#292a40;--portal-muted:#70748a;--portal-accent:#7152dc;--portal-hover:#f4f1ff;--portal-selected:#eee8ff}
+:root[data-theme=light]{color-scheme:light;background:#f6f7fb;color:#252638;--portal-surface:#fff;--portal-border:#e7e8f0;--portal-ink:#292a40;--portal-muted:#646b80;--portal-accent:#7152dc;--portal-hover:#f4f1ff;--portal-selected:#eee8ff}
 :root[data-theme=dark]{color-scheme:dark;--portal-surface:#181820;--portal-border:#2a2938;--portal-ink:#eee9fa;--portal-muted:#aaa5bc;--portal-accent:#b99be9;--portal-hover:#26212f;--portal-selected:#30243f}
 html[data-theme=light] body{background:#f6f7fb;color:#252638}
 .theme-toggle,.desktop-sidebar-toggle{display:inline-flex;align-items:center;justify-content:center;gap:8px;flex:none;height:39px;padding:0 12px;border:1px solid var(--portal-border);border-radius:11px;background:var(--portal-surface);color:var(--portal-ink);font-size:11px;font-weight:650;cursor:pointer}

@@ -14,7 +14,9 @@
     "admin:setup": "node scripts/admin-setup.mjs",
     "test:backend": "node --test tests/backend.test.mjs",
     "test:traffic": "node --test tests/traffic.test.mjs",
-    "test:seo": "node --test tests/seo.test.mjs tests/discovery-seo.test.mjs",
+    "test:seo": "node --test tests/seo.test.mjs tests/discovery-seo.test.mjs tests/guides-performance.test.mjs",
+    "images:build": "node scripts/build-game-thumbnails.mjs",
+    "seo:indexnow": "node scripts/submit-indexnow.mjs",
     "test:reviews": "node --test tests/reviews.test.mjs"
   },
   "dependencies": {

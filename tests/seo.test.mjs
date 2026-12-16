@@ -126,7 +126,7 @@ test('Vercel serves prerendered project HTML before the dynamic shell', async()=
   assert.equal(redirect?.destination,siteUrl+'/:path*')
   assert.equal(redirect?.permanent,true)
   const privacy=await readFile('dist/privacy.html','utf8')
-  assert.ok(privacy.includes('Last Updated: December 14, 2026'))
+  assert.ok(privacy.includes('Last Updated: December 16, 2026'))
   assert.ok(privacy.includes('ayush501garg@gmail.com'))
   assert.ok(privacy.includes('11. Contact Us'))
 })

@@ -1,6 +1,7 @@
 import { studioGames,androidGames,browserGames } from '../data/games.js'
 import {gameCollections,gamesForCatalogue} from '../data/game-collections.js'
 import {gameGuides} from '../data/game-guides.js'
+import {playingGuides} from '../data/playing-guides.js'
 import { services } from '../data/site.js'
 import { portfolio } from '../data/portfolio.js'
 import { devotionalPages,bhaktiStoreUrl } from '../data/devotional.js'
@@ -23,6 +24,8 @@ export const pageMetadata = {
 }
 for(const game of browserGames){const guide=gameGuides[game.slug||game.id],title=game.browserTitle||game.title;pageMetadata[game.playPath]=[guide?guide.title+' | SmartXApp Studio':`Play ${title} Online Free | SmartXApp Studio`,guide?.description||game.instructions]}
 for(const topic of gameCollections)pageMetadata[topic.path]=[topic.heading+' - No Download | SmartXApp Studio',topic.description]
+pageMetadata['/guides']=['Game Guides: Chess, Blockade, Water Sort & Fruit | SmartXApp Studio','Learn how to play our browser games. Read Chess, Blockade strategy, Water Sort and fruit game guides, then open the matching free game.']
+for(const guide of playingGuides)pageMetadata[guide.path]=[guide.seoTitle+' | SmartXApp Studio',guide.description]
 for(const page of devotionalPages)pageMetadata[page.path]=[page.seoTitle,page.description]
 pageMetadata['/apps/games']=['Android Puzzle & Casual Games | SmartXApp Studio','Explore official Android puzzle, emoji, fruit merge, arcade and board games by SmartXApp Studio. Visit Google Play to download each game.']
 for (const service of services) pageMetadata[`/services/${service.slug}`] = [`${service.title} Services in India | SmartXApp Studio`, service.detail]
@@ -34,8 +37,11 @@ pageMetadata['/portfolio/arrow-blast'][0]='Arrow Puzzle: Arrow Blast | SmartXApp
 export function metadataFor(path) {
   const info = pageMetadata[path]
   const game=browserGames.find(game=>game.playPath===path)
+  const guide=playingGuides.find(guide=>guide.path===path)
+  const guideGame=guide&&browserGames.find(game=>game.id===guide.gameId)
   const androidGame=androidGames.find(game=>path==='/portfolio/'+game.id)
-  const image=game?siteUrl+(game.browserFeatureGraphic||game.featureGraphic||game.image):androidGame?siteUrl+androidGame.featureGraphic:siteUrl+'/social-card.png'
+  const imageGame=game||guideGame
+  const image=imageGame?siteUrl+(imageGame.browserFeatureGraphic||imageGame.featureGraphic||imageGame.image):androidGame?siteUrl+androidGame.featureGraphic:siteUrl+'/social-card.png'
   if(path==='/apps'||path==='/apps/games')return {...metadataFor('/games'),title:info[0],description:info[1]}
   if(path==='/portfolio')return {...metadataFor('/websites'),canonical:siteUrl+'/websites'}
   if(/^\/portfolio\/[a-f\d]{24}$/i.test(path))return {title:'Project Details | SmartXApp Studio',description:'Explore this SmartXApp Studio project, its design and development details, and the live project link.',canonical:siteUrl+path,noindex:false}
@@ -43,9 +49,12 @@ export function metadataFor(path) {
   return {image,title: info?.[0] || (path.startsWith('/admin') ? 'Admin | SmartXApp Studio' : 'Page not found | SmartXApp Studio'), description:info?.[1] || 'SmartXApp Studio website.', canonical:siteUrl+(path==='/'?'':path), noindex:!info}
 }
 export function structuredData(path, metadata) {
+  const guide=playingGuides.find(guide=>guide.path===path)
   const collection=gameCollections.find(topic=>topic.path===path)
   const organization = {'@type':'Organization','@id':`${siteUrl}/#organization`,name:'SmartXApp Studio',url:siteUrl,logo:`${siteUrl}/favicon.svg`,sameAs:['https://play.google.com/store/apps/developer?id=SmartAxis']}
   const graph = [organization, {'@type':'WebSite','@id':`${siteUrl}/#website`,name:'SmartXApp Studio',url:siteUrl,publisher:{'@id':organization['@id']}}, {'@type':'WebPage','@id':`${metadata.canonical}#page`,url:metadata.canonical,name:metadata.title,description:metadata.description,isPartOf:{'@id':`${siteUrl}/#website`}}]
+  if(guide){graph[2].mainEntity={'@id':metadata.canonical+'#article'};graph.push({'@type':'Article','@id':metadata.canonical+'#article',headline:guide.title,description:guide.description,image:metadata.image,datePublished:guide.published,dateModified:guide.modified,inLanguage:'en',author:{'@id':organization['@id']},publisher:{'@id':organization['@id']},mainEntityOfPage:{'@id':graph[2]['@id']}})}
+  if(path==='/guides'){graph[2]['@type']='CollectionPage';graph.push({'@type':'ItemList',name:'SmartXApp Studio game guides',itemListElement:playingGuides.map((guide,index)=>({'@type':'ListItem',position:index+1,name:guide.title,url:siteUrl+guide.path}))})}
   const service=services.find(value=>path===`/services/${value.slug}`)
   if(service)graph.push({'@type':'Service',name:service.title,description:service.detail,url:metadata.canonical,areaServed:{'@type':'Country',name:'India'},provider:{'@id':organization['@id']}})
   if(path==='/apps/sanatan-wallpapers')graph.push({'@type':'SoftwareApplication',name:'Sanatan Wallpaper: Hindu Gods',operatingSystem:'Android',applicationCategory:'LifestyleApplication',url:metadata.canonical,installUrl:'https://play.google.com/store/apps/details?id=com.sanatan.hindu.wallpapers',image:siteUrl+'/portfolio/apps/sanatan-wallpaper.webp',publisher:{'@id':organization['@id']}})
@@ -72,12 +81,13 @@ export function structuredData(path, metadata) {
     else if(project)crumbs.push([project.category==='Mobile apps'?'Apps':'Websites',project.category==='Mobile apps'?'/apps':'/websites'],[project.displayTitle||project.title,path])
     else if(browserGame)crumbs.push(['Play online','/play'],[browserGame.browserTitle||browserGame.title,path])
     else if(collection)crumbs.push(['Play online','/play'],[collection.label,path])
+    else if(guide)crumbs.push(['Game guides','/guides'],[guide.title,path])
     else if(path==='/apps/games')crumbs.push(['Apps','/apps'],['Games',path])
     else if(path!=='/'&&pageMetadata[path])crumbs.push([metadata.title.split(' | ')[0],path])
     if(crumbs.length>1)graph.push({'@type':'BreadcrumbList',itemListElement:crumbs.map(([name,url],index)=>({'@type':'ListItem',position:index+1,name,item:siteUrl+(url==='/'?'':url)}))})
   }
   if(path==='/privacy'){
-    graph[2].dateModified='2026-12-14'
+    graph[2].dateModified='2026-12-16'
     graph[2].about={'@id':organization['@id']}
   }
   return {'@context':'https://schema.org','@graph':graph}
@@ -103,4 +113,4 @@ export function updateMetadata(path, overrides={}) {
 
 // Keep the discovery sitemap focused on the active gaming site. Legacy app
 // and client portfolio URLs remain available for existing external links.
-export const gamingSitemapRoutes=Object.keys(pageMetadata).filter(route=>['/','/games','/play','/about','/contact','/privacy','/terms'].includes(route)||gameCollections.some(topic=>route===topic.path)||browserGames.some(game=>route===game.playPath)||studioGames.some(game=>route==='/portfolio/'+game.id))
+export const gamingSitemapRoutes=Object.keys(pageMetadata).filter(route=>['/','/games','/play','/about','/contact','/privacy','/terms','/guides'].includes(route)||playingGuides.some(guide=>guide.path===route)||gameCollections.some(topic=>route===topic.path)||browserGames.some(game=>route===game.playPath)||studioGames.some(game=>route==='/portfolio/'+game.id))

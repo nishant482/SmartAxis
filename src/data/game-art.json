@@ -1,0 +1,322 @@
+{
+  "/games/fruit-rush-feature.webp": {
+    "width": 1024,
+    "height": 500,
+    "srcSet": "/games/responsive/art-01-320.webp 320w, /games/responsive/art-01-640.webp 640w, /games/fruit-rush-feature.webp 1024w"
+  },
+  "/games/roll-dice-feature.webp": {
+    "width": 1024,
+    "height": 500,
+    "srcSet": "/games/responsive/art-02-320.webp 320w, /games/responsive/art-02-640.webp 640w, /games/roll-dice-feature.webp 1024w"
+  },
+  "/games/catalogue/blockade-feature.webp": {
+    "width": 1024,
+    "height": 500,
+    "srcSet": "/games/responsive/art-03-320.webp 320w, /games/responsive/art-03-640.webp 640w, /games/catalogue/blockade-feature.webp 1024w"
+  },
+  "/games/catalogue/fruit-drop-feature.webp": {
+    "width": 1024,
+    "height": 500,
+    "srcSet": "/games/responsive/art-04-320.webp 320w, /games/responsive/art-04-640.webp 640w, /games/catalogue/fruit-drop-feature.webp 1024w"
+  },
+  "/games/catalogue/emoji-puzzle-feature.webp": {
+    "width": 1024,
+    "height": 500,
+    "srcSet": "/games/responsive/art-05-320.webp 320w, /games/responsive/art-05-640.webp 640w, /games/catalogue/emoji-puzzle-feature.webp 1024w"
+  },
+  "/games/catalogue/guess-emoji-feature.webp": {
+    "width": 1024,
+    "height": 500,
+    "srcSet": "/games/responsive/art-06-320.webp 320w, /games/responsive/art-06-640.webp 640w, /games/catalogue/guess-emoji-feature.webp 1024w"
+  },
+  "/games/emoji-quiz-feature.webp": {
+    "width": 1024,
+    "height": 500,
+    "srcSet": "/games/responsive/art-07-320.webp 320w, /games/responsive/art-07-640.webp 640w, /games/emoji-quiz-feature.webp 1024w"
+  },
+  "/games/catalogue/block-blast-feature.webp": {
+    "width": 1024,
+    "height": 500,
+    "srcSet": "/games/responsive/art-08-320.webp 320w, /games/responsive/art-08-640.webp 640w, /games/catalogue/block-blast-feature.webp 1024w"
+  },
+  "/games/catalogue/blockade-board-feature.webp": {
+    "width": 1024,
+    "height": 500,
+    "srcSet": "/games/responsive/art-09-320.webp 320w, /games/responsive/art-09-640.webp 640w, /games/catalogue/blockade-board-feature.webp 1024w"
+  },
+  "/games/catalogue/crazy-eights-feature.webp": {
+    "width": 1024,
+    "height": 500,
+    "srcSet": "/games/responsive/art-10-320.webp 320w, /games/responsive/art-10-640.webp 640w, /games/catalogue/crazy-eights-feature.webp 1024w"
+  },
+  "/games/catalogue/dice-multiplayer-feature.webp": {
+    "width": 1024,
+    "height": 500,
+    "srcSet": "/games/responsive/art-11-320.webp 320w, /games/responsive/art-11-640.webp 640w, /games/catalogue/dice-multiplayer-feature.webp 1024w"
+  },
+  "/games/catalogue/dice-roller-feature.webp": {
+    "width": 1024,
+    "height": 500,
+    "srcSet": "/games/responsive/art-12-320.webp 320w, /games/responsive/art-12-640.webp 640w, /games/catalogue/dice-roller-feature.webp 1024w"
+  },
+  "/games/catalogue/pixel-shoot-feature.webp": {
+    "width": 1024,
+    "height": 500,
+    "srcSet": "/games/responsive/art-13-320.webp 320w, /games/responsive/art-13-640.webp 640w, /games/catalogue/pixel-shoot-feature.webp 1024w"
+  },
+  "/games/catalogue/hole-in-feature.webp": {
+    "width": 1024,
+    "height": 500,
+    "srcSet": "/games/responsive/art-14-320.webp 320w, /games/responsive/art-14-640.webp 640w, /games/catalogue/hole-in-feature.webp 1024w"
+  },
+  "/games/catalogue/hungry-ball-feature.webp": {
+    "width": 1024,
+    "height": 500,
+    "srcSet": "/games/responsive/art-15-320.webp 320w, /games/responsive/art-15-640.webp 640w, /games/catalogue/hungry-ball-feature.webp 1024w"
+  },
+  "/games/catalogue/arrow-puzzle-io-feature.webp": {
+    "width": 1024,
+    "height": 500,
+    "srcSet": "/games/responsive/art-16-320.webp 320w, /games/responsive/art-16-640.webp 640w, /games/catalogue/arrow-puzzle-io-feature.webp 1024w"
+  },
+  "/games/catalogue/chess-feature.webp": {
+    "width": 1024,
+    "height": 500,
+    "srcSet": "/games/responsive/art-17-320.webp 320w, /games/responsive/art-17-640.webp 640w, /games/catalogue/chess-feature.webp 1024w"
+  },
+  "/games/catalogue/bus-jam-feature.webp": {
+    "width": 1024,
+    "height": 500,
+    "srcSet": "/games/responsive/art-18-320.webp 320w, /games/responsive/art-18-640.webp 640w, /games/catalogue/bus-jam-feature.webp 1024w"
+  },
+  "/games/catalogue/swarm-blaster-feature.webp": {
+    "width": 1024,
+    "height": 500,
+    "srcSet": "/games/responsive/art-19-320.webp 320w, /games/responsive/art-19-640.webp 640w, /games/catalogue/swarm-blaster-feature.webp 1024w"
+  },
+  "/games/catalogue/arrow-blast-feature.webp": {
+    "width": 1024,
+    "height": 500,
+    "srcSet": "/games/responsive/art-20-320.webp 320w, /games/responsive/art-20-640.webp 640w, /games/catalogue/arrow-blast-feature.webp 1024w"
+  },
+  "/games/catalogue/worm-fight-feature.webp": {
+    "width": 1024,
+    "height": 500,
+    "srcSet": "/games/responsive/art-21-320.webp 320w, /games/responsive/art-21-640.webp 640w, /games/catalogue/worm-fight-feature.webp 1024w"
+  },
+  "/games/catalogue/water-sort-feature.webp": {
+    "width": 1024,
+    "height": 500,
+    "srcSet": "/games/responsive/art-22-320.webp 320w, /games/responsive/art-22-640.webp 640w, /games/catalogue/water-sort-feature.webp 1024w"
+  },
+  "/games/catalogue/tidy-house-feature.webp": {
+    "width": 1024,
+    "height": 500,
+    "srcSet": "/games/responsive/art-23-320.webp 320w, /games/responsive/art-23-640.webp 640w, /games/catalogue/tidy-house-feature.webp 1024w"
+  },
+  "/games/catalogue/arrow-puzzle-feature.webp": {
+    "width": 1024,
+    "height": 500,
+    "srcSet": "/games/responsive/art-24-320.webp 320w, /games/responsive/art-24-640.webp 640w, /games/catalogue/arrow-puzzle-feature.webp 1024w"
+  },
+  "/games/catalogue/color-connect-feature.webp": {
+    "width": 1024,
+    "height": 500,
+    "srcSet": "/games/responsive/art-25-320.webp 320w, /games/responsive/art-25-640.webp 640w, /games/catalogue/color-connect-feature.webp 1024w"
+  },
+  "/games/catalogue/knife-hit-feature.webp": {
+    "width": 1024,
+    "height": 500,
+    "srcSet": "/games/responsive/art-26-320.webp 320w, /games/responsive/art-26-640.webp 640w, /games/catalogue/knife-hit-feature.webp 1024w"
+  },
+  "/games/catalogue/gold-shredder-feature.webp": {
+    "width": 1024,
+    "height": 500,
+    "srcSet": "/games/responsive/art-27-320.webp 320w, /games/responsive/art-27-640.webp 640w, /games/catalogue/gold-shredder-feature.webp 1024w"
+  },
+  "/games/catalogue/fruit-wallpapers-feature.webp": {
+    "width": 1024,
+    "height": 500,
+    "srcSet": "/games/responsive/art-28-320.webp 320w, /games/responsive/art-28-640.webp 640w, /games/catalogue/fruit-wallpapers-feature.webp 1024w"
+  },
+  "/games/catalogue/fruit-merge-drop-feature.webp": {
+    "width": 1024,
+    "height": 500,
+    "srcSet": "/games/responsive/art-29-320.webp 320w, /games/responsive/art-29-640.webp 640w, /games/catalogue/fruit-merge-drop-feature.webp 1024w"
+  },
+  "/games/catalogue/cannon-clash-feature.webp": {
+    "width": 1024,
+    "height": 500,
+    "srcSet": "/games/responsive/art-30-320.webp 320w, /games/responsive/art-30-640.webp 640w, /games/catalogue/cannon-clash-feature.webp 1024w"
+  },
+  "/games/catalogue/alien-evolution-feature.webp": {
+    "width": 1024,
+    "height": 500,
+    "srcSet": "/games/responsive/art-31-320.webp 320w, /games/responsive/art-31-640.webp 640w, /games/catalogue/alien-evolution-feature.webp 1024w"
+  },
+  "/games/catalogue/rotate-rings-feature.webp": {
+    "width": 1024,
+    "height": 500,
+    "srcSet": "/games/responsive/art-32-320.webp 320w, /games/responsive/art-32-640.webp 640w, /games/catalogue/rotate-rings-feature.webp 1024w"
+  },
+  "/games/fruit-rush-icon.webp": {
+    "width": 128,
+    "height": 128,
+    "srcSet": "/games/responsive/art-33-48.webp 48w, /games/responsive/art-33-96.webp 96w, /games/fruit-rush-icon.webp 128w"
+  },
+  "/games/roll-dice-icon.webp": {
+    "width": 160,
+    "height": 160,
+    "srcSet": "/games/responsive/art-34-48.webp 48w, /games/responsive/art-34-96.webp 96w, /games/responsive/art-34-144.webp 144w, /games/roll-dice-icon.webp 160w"
+  },
+  "/games/catalogue/blockade-icon.webp": {
+    "width": 192,
+    "height": 192,
+    "srcSet": "/games/responsive/art-35-48.webp 48w, /games/responsive/art-35-96.webp 96w, /games/responsive/art-35-144.webp 144w, /games/catalogue/blockade-icon.webp 192w"
+  },
+  "/games/catalogue/fruit-drop-icon.webp": {
+    "width": 192,
+    "height": 192,
+    "srcSet": "/games/responsive/art-36-48.webp 48w, /games/responsive/art-36-96.webp 96w, /games/responsive/art-36-144.webp 144w, /games/catalogue/fruit-drop-icon.webp 192w"
+  },
+  "/games/catalogue/emoji-puzzle-icon.webp": {
+    "width": 192,
+    "height": 192,
+    "srcSet": "/games/responsive/art-37-48.webp 48w, /games/responsive/art-37-96.webp 96w, /games/responsive/art-37-144.webp 144w, /games/catalogue/emoji-puzzle-icon.webp 192w"
+  },
+  "/games/catalogue/guess-emoji-icon.webp": {
+    "width": 192,
+    "height": 192,
+    "srcSet": "/games/responsive/art-38-48.webp 48w, /games/responsive/art-38-96.webp 96w, /games/responsive/art-38-144.webp 144w, /games/catalogue/guess-emoji-icon.webp 192w"
+  },
+  "/games/emoji-quiz-icon.webp": {
+    "width": 128,
+    "height": 128,
+    "srcSet": "/games/responsive/art-39-48.webp 48w, /games/responsive/art-39-96.webp 96w, /games/emoji-quiz-icon.webp 128w"
+  },
+  "/games/catalogue/block-blast-icon.webp": {
+    "width": 192,
+    "height": 192,
+    "srcSet": "/games/responsive/art-40-48.webp 48w, /games/responsive/art-40-96.webp 96w, /games/responsive/art-40-144.webp 144w, /games/catalogue/block-blast-icon.webp 192w"
+  },
+  "/games/catalogue/blockade-board-icon.webp": {
+    "width": 192,
+    "height": 192,
+    "srcSet": "/games/responsive/art-41-48.webp 48w, /games/responsive/art-41-96.webp 96w, /games/responsive/art-41-144.webp 144w, /games/catalogue/blockade-board-icon.webp 192w"
+  },
+  "/games/catalogue/crazy-eights-icon.webp": {
+    "width": 192,
+    "height": 192,
+    "srcSet": "/games/responsive/art-42-48.webp 48w, /games/responsive/art-42-96.webp 96w, /games/responsive/art-42-144.webp 144w, /games/catalogue/crazy-eights-icon.webp 192w"
+  },
+  "/games/catalogue/dice-multiplayer-icon.webp": {
+    "width": 192,
+    "height": 192,
+    "srcSet": "/games/responsive/art-43-48.webp 48w, /games/responsive/art-43-96.webp 96w, /games/responsive/art-43-144.webp 144w, /games/catalogue/dice-multiplayer-icon.webp 192w"
+  },
+  "/games/catalogue/dice-roller-icon.webp": {
+    "width": 192,
+    "height": 192,
+    "srcSet": "/games/responsive/art-44-48.webp 48w, /games/responsive/art-44-96.webp 96w, /games/responsive/art-44-144.webp 144w, /games/catalogue/dice-roller-icon.webp 192w"
+  },
+  "/games/catalogue/pixel-shoot-icon.webp": {
+    "width": 192,
+    "height": 192,
+    "srcSet": "/games/responsive/art-45-48.webp 48w, /games/responsive/art-45-96.webp 96w, /games/responsive/art-45-144.webp 144w, /games/catalogue/pixel-shoot-icon.webp 192w"
+  },
+  "/games/catalogue/hole-in-icon.webp": {
+    "width": 192,
+    "height": 192,
+    "srcSet": "/games/responsive/art-46-48.webp 48w, /games/responsive/art-46-96.webp 96w, /games/responsive/art-46-144.webp 144w, /games/catalogue/hole-in-icon.webp 192w"
+  },
+  "/games/catalogue/hungry-ball-icon.webp": {
+    "width": 192,
+    "height": 192,
+    "srcSet": "/games/responsive/art-47-48.webp 48w, /games/responsive/art-47-96.webp 96w, /games/responsive/art-47-144.webp 144w, /games/catalogue/hungry-ball-icon.webp 192w"
+  },
+  "/games/catalogue/arrow-puzzle-io-icon.webp": {
+    "width": 192,
+    "height": 192,
+    "srcSet": "/games/responsive/art-48-48.webp 48w, /games/responsive/art-48-96.webp 96w, /games/responsive/art-48-144.webp 144w, /games/catalogue/arrow-puzzle-io-icon.webp 192w"
+  },
+  "/games/catalogue/chess-icon.webp": {
+    "width": 192,
+    "height": 192,
+    "srcSet": "/games/responsive/art-49-48.webp 48w, /games/responsive/art-49-96.webp 96w, /games/responsive/art-49-144.webp 144w, /games/catalogue/chess-icon.webp 192w"
+  },
+  "/games/catalogue/bus-jam-icon.webp": {
+    "width": 192,
+    "height": 192,
+    "srcSet": "/games/responsive/art-50-48.webp 48w, /games/responsive/art-50-96.webp 96w, /games/responsive/art-50-144.webp 144w, /games/catalogue/bus-jam-icon.webp 192w"
+  },
+  "/games/catalogue/swarm-blaster-icon.webp": {
+    "width": 192,
+    "height": 192,
+    "srcSet": "/games/responsive/art-51-48.webp 48w, /games/responsive/art-51-96.webp 96w, /games/responsive/art-51-144.webp 144w, /games/catalogue/swarm-blaster-icon.webp 192w"
+  },
+  "/games/catalogue/arrow-blast-icon.webp": {
+    "width": 192,
+    "height": 192,
+    "srcSet": "/games/responsive/art-52-48.webp 48w, /games/responsive/art-52-96.webp 96w, /games/responsive/art-52-144.webp 144w, /games/catalogue/arrow-blast-icon.webp 192w"
+  },
+  "/games/catalogue/worm-fight-icon.webp": {
+    "width": 192,
+    "height": 192,
+    "srcSet": "/games/responsive/art-53-48.webp 48w, /games/responsive/art-53-96.webp 96w, /games/responsive/art-53-144.webp 144w, /games/catalogue/worm-fight-icon.webp 192w"
+  },
+  "/games/catalogue/water-sort-icon.webp": {
+    "width": 192,
+    "height": 192,
+    "srcSet": "/games/responsive/art-54-48.webp 48w, /games/responsive/art-54-96.webp 96w, /games/responsive/art-54-144.webp 144w, /games/catalogue/water-sort-icon.webp 192w"
+  },
+  "/games/catalogue/tidy-house-icon.webp": {
+    "width": 192,
+    "height": 192,
+    "srcSet": "/games/responsive/art-55-48.webp 48w, /games/responsive/art-55-96.webp 96w, /games/responsive/art-55-144.webp 144w, /games/catalogue/tidy-house-icon.webp 192w"
+  },
+  "/games/catalogue/arrow-puzzle-icon.webp": {
+    "width": 192,
+    "height": 192,
+    "srcSet": "/games/responsive/art-56-48.webp 48w, /games/responsive/art-56-96.webp 96w, /games/responsive/art-56-144.webp 144w, /games/catalogue/arrow-puzzle-icon.webp 192w"
+  },
+  "/games/catalogue/color-connect-icon.webp": {
+    "width": 192,
+    "height": 192,
+    "srcSet": "/games/responsive/art-57-48.webp 48w, /games/responsive/art-57-96.webp 96w, /games/responsive/art-57-144.webp 144w, /games/catalogue/color-connect-icon.webp 192w"
+  },
+  "/games/catalogue/knife-hit-icon.webp": {
+    "width": 192,
+    "height": 192,
+    "srcSet": "/games/responsive/art-58-48.webp 48w, /games/responsive/art-58-96.webp 96w, /games/responsive/art-58-144.webp 144w, /games/catalogue/knife-hit-icon.webp 192w"
+  },
+  "/games/catalogue/gold-shredder-icon.webp": {
+    "width": 192,
+    "height": 192,
+    "srcSet": "/games/responsive/art-59-48.webp 48w, /games/responsive/art-59-96.webp 96w, /games/responsive/art-59-144.webp 144w, /games/catalogue/gold-shredder-icon.webp 192w"
+  },
+  "/games/catalogue/fruit-wallpapers-icon.webp": {
+    "width": 192,
+    "height": 192,
+    "srcSet": "/games/responsive/art-60-48.webp 48w, /games/responsive/art-60-96.webp 96w, /games/responsive/art-60-144.webp 144w, /games/catalogue/fruit-wallpapers-icon.webp 192w"
+  },
+  "/games/catalogue/fruit-merge-drop-icon.webp": {
+    "width": 192,
+    "height": 192,
+    "srcSet": "/games/responsive/art-61-48.webp 48w, /games/responsive/art-61-96.webp 96w, /games/responsive/art-61-144.webp 144w, /games/catalogue/fruit-merge-drop-icon.webp 192w"
+  },
+  "/games/catalogue/cannon-clash-icon.webp": {
+    "width": 192,
+    "height": 192,
+    "srcSet": "/games/responsive/art-62-48.webp 48w, /games/responsive/art-62-96.webp 96w, /games/responsive/art-62-144.webp 144w, /games/catalogue/cannon-clash-icon.webp 192w"
+  },
+  "/games/catalogue/alien-evolution-icon.webp": {
+    "width": 192,
+    "height": 192,
+    "srcSet": "/games/responsive/art-63-48.webp 48w, /games/responsive/art-63-96.webp 96w, /games/responsive/art-63-144.webp 144w, /games/catalogue/alien-evolution-icon.webp 192w"
+  },
+  "/games/catalogue/rotate-rings-icon.webp": {
+    "width": 192,
+    "height": 192,
+    "srcSet": "/games/responsive/art-64-48.webp 48w, /games/responsive/art-64-96.webp 96w, /games/responsive/art-64-144.webp 144w, /games/catalogue/rotate-rings-icon.webp 192w"
+  }
+}
