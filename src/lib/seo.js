@@ -19,7 +19,7 @@ export const pageMetadata = {
   '/blogs': ['Blogs & Guides by Category | SmartAxis', 'Read articles about Sanatan bhakti and devotional content, games, study material and studio updates.'],
   '/about': ['About SmartAxis | Independent Game Studio', 'Meet SmartAxis, an independent game studio creating colourful puzzles, casual games and browser adventures for everyday play.'],
   '/contact': ['Player Support & Contact | SmartAxis', 'Contact SmartAxis for game support, bug reports, privacy requests and enquiries. Get help with our browser and Android games.'],
-  '/privacy': ['Privacy Policy | SmartAxis', 'Read the SmartAxis privacy policy for Google Play apps, games and wallpapers, including data use, advertising, permissions and privacy requests.'],
+  '/privacy': ['SmartAxis Privacy Policy', 'Read the SmartAxis privacy policy for Google Play apps, games and wallpapers, including data use, advertising, permissions and privacy requests.'],
   '/terms': ['Website & Game Information | SmartAxis', 'Information about using SmartAxis games, browser progress, Google Play links and player support.'],
 }
 for(const game of browserGames){const guide=gameGuides[game.slug||game.id],title=game.browserTitle||game.title;pageMetadata[game.playPath]=[guide?guide.title+' | SmartAxis':`Play ${title} Online Free | SmartAxis`,guide?.description||game.instructions]}
