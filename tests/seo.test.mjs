@@ -95,7 +95,7 @@ test('prerendered routes, metadata, sitemap and crawler responses', async()=>{
     for(const route of ['/admin','/admin/games','/admin/visitors','/admin/google']){
       const response=await fetch(base+route),html=await response.text()
       assert.equal(response.status,200,route)
-      assert.match(html,/<title>Admin Panel \| SmartXApp Studio<\/title>/)
+      assert.match(html,/<title>Admin Panel \| SmartAxis<\/title>/)
       assert.match(html,/<meta name="robots" content="noindex, nofollow"/)
       assert.ok(!html.includes('rel="canonical"'),route+' does not inherit a homepage canonical')
     }
@@ -122,11 +122,9 @@ test('Vercel serves prerendered project HTML before the dynamic shell', async()=
     assert.ok(html.includes('BreadcrumbList'),route)
     assert.ok(html.includes('href="'+siteUrl+route+'"'),route)
   }
-  const redirect=config.redirects.find(rule=>rule.has?.some(condition=>condition.type==='host'&&condition.value==='smart-axis.vercel.app'))
-  assert.equal(redirect?.destination,siteUrl+'/:path*')
-  assert.equal(redirect?.permanent,true)
-  const privacy=await readFile('dist/privacy.html','utf8')
-  assert.ok(privacy.includes('Last Updated: December 16, 2026'))
+  assert.equal(config.redirects.some(rule=>rule.has?.some(condition=>condition.type==='host')),false,'The separate SmartAxis site must not redirect to SmartXApp')
+  const privacy=(await readFile('dist/privacy.html','utf8')).replace(/<!--.*?-->/gs,'')
+  assert.ok(privacy.includes('Last Updated: December 23, 2026'))
   assert.ok(privacy.includes('ayush501garg@gmail.com'))
-  assert.ok(privacy.includes('11. Contact Us'))
+  assert.ok(privacy.includes('14. Contact Us'))
 })

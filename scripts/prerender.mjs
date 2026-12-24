@@ -16,7 +16,7 @@ function documentFor(route,content) {
     <meta name="robots" content="${m.noindex?'noindex, follow':'index, follow, max-image-preview:large'}" />
     <link rel="canonical" href="${escape(m.canonical)}" />
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="SmartXApp Studio" />
+    <meta property="og:site_name" content="SmartAxis" />
     <meta property="og:title" content="${escape(m.title)}" />
     <meta property="og:description" content="${escape(m.description)}" />
     <meta property="og:url" content="${escape(m.canonical)}" />
@@ -37,7 +37,7 @@ await writeFile('dist/404.html',documentFor('/404',render('/404')))
 // Dynamic project/admin routes retain the client shell without a misleading
 // homepage canonical or homepage content.
 await writeFile('dist/shell.html',template)
-const adminShell=template.replace(/<title>.*?<\/title>/s,'<title>Admin Panel | SmartXApp Studio</title>').replace(/<meta name="description"[^>]*>/,'').replace('</head>','<meta name="robots" content="noindex, nofollow" /></head>')
+const adminShell=template.replace(/<title>.*?<\/title>/s,'<title>Admin Panel | SmartAxis</title>').replace(/<meta name="description"[^>]*>/,'').replace('</head>','<meta name="robots" content="noindex, nofollow" /></head>')
 await writeFile('dist/admin-shell.html',adminShell)
 await writeFile('dist/sitemap-pages.xml',`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">${gamingSitemapRoutes.map(route=>{const metadata=metadataFor(route),modified=playingGuides.find(guide=>guide.path===route)?.modified;return `<url><loc>${escape(metadata.canonical)}</loc>${modified?`<lastmod>${modified}</lastmod>`:""}${metadata.image&&!metadata.image.endsWith('/social-card.png')?`<image:image><image:loc>${escape(metadata.image)}</image:loc></image:image>`:''}</url>`}).join('')}</urlset>`)
 console.log(`Prerendered ${Object.keys(pageMetadata).length} public pages and 404.`)

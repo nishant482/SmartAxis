@@ -33,7 +33,7 @@ export async function googleReports(requestedDays,{env=process.env,fetcher=fetch
   return {status:'connected',property,totals:totals.rows?.[0]?.metricValues?.map(v=>Number(v.value))||[0,0,0],countries:(countries.rows||[]).map(r=>({name:r.dimensionValues[0].value,value:Number(r.metricValues[0].value)})),channels:(channels.rows||[]).map(r=>({name:r.dimensionValues[0].value,value:Number(r.metricValues[0].value)}))}
  }
  const search=async()=>{
-  const site=env.SEARCH_CONSOLE_SITE_URL||'https://smartxapp-studio.vercel.app/'
+  const site=env.SEARCH_CONSOLE_SITE_URL||'https://smartaxis-studio.vercel.app/'
   const run=dimensions=>post(`https://www.googleapis.com/webmasters/v3/sites/${encodeURIComponent(site)}/searchAnalytics/query`,{startDate,endDate,dimensions,type:'web',dataState:'final',rowLimit:20})
   const [totals,queries,pages,countries]=await Promise.all([run([]),run(['query']),run(['page']),run(['country'])])
   return {status:'connected',site,totals:totals.rows?.[0]||null,queries:queries.rows||[],pages:pages.rows||[],countries:countries.rows||[]}

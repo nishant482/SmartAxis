@@ -432,17 +432,6 @@
   ],
   "redirects": [
     {
-      "source": "/:path*",
-      "has": [
-        {
-          "type": "host",
-          "value": "smart-axis.vercel.app"
-        }
-      ],
-      "destination": "https://smartxapp-studio.vercel.app/:path*",
-      "permanent": true
-    },
-    {
       "destination": "/",
       "permanent": true,
       "source": "/process"

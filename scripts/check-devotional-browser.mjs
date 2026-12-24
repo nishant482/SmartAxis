@@ -15,7 +15,7 @@ for(const width of [1440,768,390,320]){
   await page.locator('h1').waitFor();assert.equal(await page.locator('h1').count(),1)
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),route+' overflow at '+width)
   if(route.includes('sanatan-bhakti')){
-   assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'),'https://smartxapp-studio.vercel.app'+route)
+   assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'),'https://smartaxis-studio.vercel.app'+route)
    assert.equal(await page.locator('.banner-actions a').first().getAttribute('href'),bhaktiStoreUrl)
    assert.equal(await page.locator('.guide-screens img').count(),4)
    await page.locator('details').first().locator('summary').click();assert.ok(await page.locator('details').first().getAttribute('open')!==null)

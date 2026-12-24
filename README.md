@@ -1,3 +1,11 @@
+# SmartAxis website
+
+This separate `smartaxis` branch clones the SmartXApp gaming website for SmartAxis, with its own supplied 23 December 2026 privacy policy at `/privacy`. The original `main` branch and SmartXApp Vercel project are unchanged. Public origin: https://smartaxis-studio.vercel.app.
+
+The separate Vercel project is `smartaxis`. Backend storage, admin access and Google reporting require separate configuration; no original production secrets or database have been copied. Analytics host restrictions are retained, so the original site's tracking does not run on this new domain.
+
+---
+
 # SmartAxis
 
 React/Vite website with a MongoDB-backed Express API and a private admin workspace.

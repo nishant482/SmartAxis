@@ -1,0 +1,396 @@
+{
+  "effective": "December 23, 2026",
+  "updated": "December 23, 2026",
+  "sections": [
+    {
+      "title": "1. Introduction",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Welcome to SmartAxis."
+        },
+        {
+          "type": "paragraph",
+          "text": "SmartAxis develops and publishes mobile applications, including games, entertainment applications, wallpaper applications, puzzle games, board games and other mobile experiences."
+        },
+        {
+          "type": "paragraph",
+          "text": "Your privacy is important to us. This Privacy Policy explains how information may be collected, used, stored, shared and protected when you use applications developed and published by SmartAxis."
+        },
+        {
+          "type": "paragraph",
+          "text": "This Privacy Policy applies to all mobile applications published under the SmartAxis developer account on Google Play, unless an application provides a separate privacy policy."
+        },
+        {
+          "type": "paragraph",
+          "text": "By using our applications, you acknowledge that you have read this Privacy Policy."
+        }
+      ]
+    },
+    {
+      "title": "2. Information We May Collect",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "The information collected depends on the features, functionality and services available in each application."
+        },
+        {
+          "type": "paragraph",
+          "text": "Depending on the application, the following types of information may be collected:"
+        },
+        {
+          "type": "heading",
+          "text": "A. Device and Technical Information"
+        },
+        {
+          "type": "paragraph",
+          "text": "We or our third-party service providers may collect certain technical information, including:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Device type and model.",
+            "Operating system and version.",
+            "App version and installation information.",
+            "Device identifiers and advertising identifiers, where applicable.",
+            "Language and general device settings.",
+            "IP address and approximate location derived from it.",
+            "App performance, diagnostics and crash reports."
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "B. App Usage Information"
+        },
+        {
+          "type": "paragraph",
+          "text": "Depending on the application and its features, information may include:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "App interactions and usage activity.",
+            "Game progress, scores and achievements.",
+            "Features accessed within the application.",
+            "Session duration and application performance.",
+            "Error reports and diagnostic information."
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "C. Information You Provide"
+        },
+        {
+          "type": "paragraph",
+          "text": "Some applications may allow users to voluntarily provide information, such as:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Name or display name.",
+            "Email address.",
+            "Profile information.",
+            "Feedback, support requests or other information submitted by users."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Only applications that offer relevant features may collect this information."
+        }
+      ]
+    },
+    {
+      "title": "3. Advertising and Third-Party Services",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Some SmartAxis applications may display advertisements through third-party advertising providers, including Google AdMob."
+        },
+        {
+          "type": "paragraph",
+          "text": "These advertising providers may collect or process certain information, such as:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Advertising identifiers.",
+            "Device information.",
+            "IP address.",
+            "Advertising interactions.",
+            "General usage information."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "This information may be used to provide, measure and improve advertisements, including personalized or non-personalized advertising, depending on applicable settings, user consent and legal requirements."
+        },
+        {
+          "type": "paragraph",
+          "text": "Our applications may also use third-party services for analytics, crash reporting, performance monitoring and other technical functions."
+        },
+        {
+          "type": "paragraph",
+          "text": "These third-party providers process information according to their respective privacy policies and applicable terms."
+        },
+        {
+          "type": "paragraph",
+          "text": "Google Privacy Policy:\r\nhttps://policies.google.com/privacy"
+        },
+        {
+          "type": "paragraph",
+          "text": "Google AdMob:\r\nhttps://support.google.com/admob/"
+        }
+      ]
+    },
+    {
+      "title": "4. How We Use Information",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Depending on the application, information may be used for the following purposes:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "To provide and maintain application functionality.",
+            "To save or manage game progress where supported.",
+            "To improve app performance and user experience.",
+            "To identify and fix technical issues and crashes.",
+            "To understand application usage and improve features.",
+            "To display and measure advertisements.",
+            "To respond to user feedback and support requests.",
+            "To maintain application security and prevent misuse.",
+            "To comply with applicable legal obligations."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "We use information only for purposes relevant to the application's functionality and services."
+        }
+      ]
+    },
+    {
+      "title": "5. Offline Applications",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Some SmartAxis applications are designed to work offline and may not require an internet connection, registration or an account."
+        },
+        {
+          "type": "paragraph",
+          "text": "However, certain features, such as advertising, analytics, online multiplayer, cloud services or support functionality, may require an internet connection."
+        },
+        {
+          "type": "paragraph",
+          "text": "The information processed depends on the features available in the specific application and the third-party services integrated into it."
+        }
+      ]
+    },
+    {
+      "title": "6. Data Sharing and Disclosure",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "We do not sell users' personal information."
+        },
+        {
+          "type": "paragraph",
+          "text": "Depending on the application, information may be shared with or processed by trusted third-party service providers when necessary to operate, maintain and improve our applications."
+        },
+        {
+          "type": "paragraph",
+          "text": "These providers may include:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Advertising service providers.",
+            "Analytics and measurement providers.",
+            "Crash reporting and diagnostic providers.",
+            "Cloud hosting and technical infrastructure providers.",
+            "Customer support and communication service providers."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Information may also be disclosed when required by applicable law, legal proceedings or valid governmental requests, or when necessary to protect the security and rights of users and our services."
+        },
+        {
+          "type": "paragraph",
+          "text": "Third-party providers are responsible for handling information according to their applicable privacy policies and legal obligations."
+        }
+      ]
+    },
+    {
+      "title": "7. Data Storage and Security",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "We take reasonable technical and organizational measures to protect information against unauthorized access, disclosure, alteration or destruction."
+        },
+        {
+          "type": "paragraph",
+          "text": "Depending on the application, certain information may be stored locally on your device or processed and stored by third-party service providers."
+        },
+        {
+          "type": "paragraph",
+          "text": "Although we take reasonable steps to protect information, no electronic storage or transmission method can be guaranteed to be completely secure."
+        }
+      ]
+    },
+    {
+      "title": "8. Data Retention and Deletion",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "We retain information only for as long as necessary to fulfil the purposes described in this Privacy Policy, provide relevant services, resolve technical issues and meet applicable legal obligations."
+        },
+        {
+          "type": "paragraph",
+          "text": "The retention period may vary depending on the type of information and the application."
+        },
+        {
+          "type": "paragraph",
+          "text": "Users may request deletion of personal information that is under our control by contacting us at the email address provided below."
+        },
+        {
+          "type": "paragraph",
+          "text": "Information processed by third-party service providers may also be subject to their respective retention and deletion policies."
+        },
+        {
+          "type": "paragraph",
+          "text": "Where an application supports account creation, applicable account and data deletion options will be provided in accordance with the relevant Google Play requirements."
+        }
+      ]
+    },
+    {
+      "title": "9. Children's Privacy",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Our applications may be used by different age groups, depending on their intended audience and Google Play content rating."
+        },
+        {
+          "type": "paragraph",
+          "text": "We do not knowingly collect personal information from children in violation of applicable laws."
+        },
+        {
+          "type": "paragraph",
+          "text": "Where an application is intended for children or families, we take appropriate measures to comply with applicable children's privacy requirements and Google Play Families policies."
+        },
+        {
+          "type": "paragraph",
+          "text": "If you believe that a child has provided personal information inappropriately, please contact us so that we can review the matter and take appropriate action."
+        }
+      ]
+    },
+    {
+      "title": "10. Permissions",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Some applications may request access to certain device permissions to provide specific features."
+        },
+        {
+          "type": "paragraph",
+          "text": "Depending on the application, these may include:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Internet access for online services and advertisements.",
+            "Notifications for relevant app updates or reminders.",
+            "Photos, media or storage access for wallpaper downloads or other app features.",
+            "Other permissions necessary for specific application functionality."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Permissions are requested only when required by the relevant application features."
+        },
+        {
+          "type": "paragraph",
+          "text": "You can review or change application permissions through your device settings."
+        }
+      ]
+    },
+    {
+      "title": "11. Third-Party Links and Services",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Our applications may contain links to third-party websites, services or platforms."
+        },
+        {
+          "type": "paragraph",
+          "text": "We do not control the privacy practices, content or security of third-party websites and services."
+        },
+        {
+          "type": "paragraph",
+          "text": "We encourage users to review the privacy policies of third-party services before providing personal information to them."
+        }
+      ]
+    },
+    {
+      "title": "12. Your Privacy Choices",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Depending on your device, location and the features available in an application, you may have certain privacy choices, including:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Managing application permissions through device settings.",
+            "Managing advertising preferences through your device settings.",
+            "Resetting or limiting advertising identifiers where supported.",
+            "Choosing whether to use optional app features that require personal information.",
+            "Requesting access to or deletion of applicable personal information by contacting us."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Your available rights may vary depending on applicable privacy laws."
+        }
+      ]
+    },
+    {
+      "title": "13. Changes to This Privacy Policy",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "We may update this Privacy Policy from time to time to reflect changes in our applications, services, third-party integrations or applicable legal requirements."
+        },
+        {
+          "type": "paragraph",
+          "text": "Any updates will be published on this page with a revised Last Updated date."
+        },
+        {
+          "type": "paragraph",
+          "text": "We encourage users to review this page periodically to stay informed about our privacy practices."
+        }
+      ]
+    },
+    {
+      "title": "14. Contact Us",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "If you have questions, concerns or requests regarding this Privacy Policy or the handling of your information in any SmartAxis application, please contact us:"
+        },
+        {
+          "type": "paragraph",
+          "text": "Developer / Publisher: SmartAxis"
+        },
+        {
+          "type": "paragraph",
+          "text": "Email: ayush501garg@gmail.com"
+        },
+        {
+          "type": "paragraph",
+          "text": "We will review privacy-related requests and respond as appropriate."
+        }
+      ]
+    }
+  ]
+}

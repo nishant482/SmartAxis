@@ -83,7 +83,7 @@ test('priority keyword targets match playable games and visible player guidance'
   const game=browserGames.find(game=>(game.slug||game.id)===slug)
   assert.ok(game,'Keyword target has a playable edition: '+slug)
   const meta=metadataFor(game.playPath),html=await readFile('dist'+game.playPath+'.html','utf8')
-  assert.equal(meta.title,content.title+' | SmartXApp Studio')
+  assert.equal(meta.title,content.title+' | SmartAxis')
   assert.equal(meta.description,content.description)
   for(const [question] of content.faqs)assert.ok(html.includes(question),'Player question appears in initial HTML: '+question)
   for(const [target,label] of content.related){

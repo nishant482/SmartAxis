@@ -95,7 +95,7 @@ try{
  await page.getByRole('navigation',{name:'Game platform'}).getByRole('link',{name:'Offline Games',exact:true}).click()
  assert.equal(await page.locator('.game-card').count(),browserGames.length,'platform tabs clear a stale search')
  await page.getByRole('searchbox',{name:'Search games'}).fill('Chess')
- await page.getByRole('link',{name:'SmartXApp Studio home',exact:true}).click()
+ await page.getByRole('link',{name:'SmartAxis home',exact:true}).click()
  assert.equal(await page.locator('.game-card').count(),browserGames.length,'logo navigation restores the complete home catalogue')
  assert.equal(await page.locator('.game-card').first().getAttribute('href'),'/play/blockade')
  await page.getByRole('searchbox',{name:'Search games'}).fill('')
