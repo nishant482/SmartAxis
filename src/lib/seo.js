@@ -6,7 +6,7 @@ import { services } from '../data/site.js'
 import { portfolio } from '../data/portfolio.js'
 import { devotionalPages,bhaktiStoreUrl } from '../data/devotional.js'
 
-export const siteUrl = 'https://smartaxis-studio.vercel.app'
+export const siteUrl = 'https://smartaxis-zeta.vercel.app'
 export const pageMetadata = {
   '/': ['Free Online Games - No Download | SmartAxis', 'Play free online games in your browser on mobile or PC. Try Chess, Blockade, Water Sort, Block Blast, fruit merge and emoji puzzles. No app download needed.'],
   '/games': ['Android Games - Puzzle, Board & Arcade | SmartAxis', 'Browse Android puzzle, arcade, merge and board games by SmartAxis. Open the official Google Play listings directly from the collection.'],

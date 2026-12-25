@@ -122,7 +122,11 @@ test('Vercel serves prerendered project HTML before the dynamic shell', async()=
     assert.ok(html.includes('BreadcrumbList'),route)
     assert.ok(html.includes('href="'+siteUrl+route+'"'),route)
   }
-  assert.equal(config.redirects.some(rule=>rule.has?.some(condition=>condition.type==='host')),false,'The separate SmartAxis site must not redirect to SmartXApp')
+  const hostRedirects=config.redirects.filter(rule=>rule.has?.some(condition=>condition.type==='host'))
+  assert.equal(hostRedirects.length,1)
+  assert.equal(hostRedirects[0].has[0].value,'smartaxis-studio.vercel.app')
+  assert.equal(hostRedirects[0].destination,siteUrl+'/:path*')
+  assert.equal(hostRedirects[0].permanent,true)
   const privacy=(await readFile('dist/privacy.html','utf8')).replace(/<!--.*?-->/gs,'')
   assert.ok(privacy.includes('Last Updated: December 23, 2026'))
   assert.ok(privacy.includes('ayush501garg@gmail.com'))

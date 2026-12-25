@@ -432,6 +432,17 @@
   ],
   "redirects": [
     {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "smartaxis-studio.vercel.app"
+        }
+      ],
+      "destination": "https://smartaxis-zeta.vercel.app/:path*",
+      "permanent": true
+    },
+    {
       "destination": "/",
       "permanent": true,
       "source": "/process"
